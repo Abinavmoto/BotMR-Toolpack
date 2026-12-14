@@ -11,7 +11,7 @@ This report separates deterministic data/protocol checks, actual GitHub API acce
 - All six original offline fixture-suite cases met their declared outcomes, including intentionally broken views.
 - The actual executable passed three stdio process-level tests covering lifecycle, tool discovery, projection, on-demand details, invalid arguments, malformed/oversized message recovery, and EOF shutdown.
 - The standalone Python MCP smoke passed its nine checks over all twelve synthetic records.
-- Seven offline release-guard tests passed, including refusal of existing tags, incorrect commit metadata, unsafe archive paths, and corrupted uploaded downloads. These tests use fake release assets, not live uploads.
+- Nine offline release-guard tests passed, including refusal of existing tags, an advanced main branch, incorrect commit metadata, unsafe archive paths, corrupted uploaded downloads, and secret-bearing API diagnostics. These tests use fake release assets, not live uploads.
 - Dependency integrity verification covers 370 real notice files for all 198 third-party locked packages.
 
 The example list removes bodies before sending its tool result. A body-only sentinel is absent from the list and present in the explicit detail response. List rows are not dropped or reordered. Tool errors remain errors; missing records do not become fabricated records.
@@ -72,6 +72,8 @@ The repeatable runner [scripts/codex_trial.py](../scripts/codex_trial.py) contai
 A successful run of those four examples would establish a narrow integration result. It would still not be a representative agent-quality study or paired cost benchmark. Claude Code and Gemini CLI end-to-end runs have not been performed; their guides are documented configuration examples.
 
 ## 5. Downloadable artifact checks
+
+[The first release run](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49214668410) passed all three target builds and extracted-archive checks. Publication then stopped at tag creation with HTTP 403; no tag or release was created. The CI credential fix had advanced the default branch's workflow files while the older release commit was building, consistent with [GitHub's documented workflow-permission restriction](https://docs.github.com/en/rest/releases/releases#create-a-release). A new request rebuilds the exact updated source. Publication now also checks that remote main still equals the triggering commit before creating any tag. Keep main unchanged through publication; if it advances, create a fresh request and rerun the gates.
 
 The release workflow tests stable Rust and Rust 1.88, then builds Linux x86-64 musl, macOS Apple silicon, and Windows x86-64. On each runner it executes the target tests, extracts the archive, runs the actual binary, checks the offline fixture suite, and opens an MCP session. It verifies uploaded draft downloads before publication. The release and workflow links are the evidence of completed remote platform runs; merely having a workflow file is not execution evidence.
 

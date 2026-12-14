@@ -225,7 +225,7 @@ python scripts/release_test.py
 
 Useful contributions include a minimal failing fixture, a clearer diagnostic, or a new real-world response shape with sensitive data removed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-CI checks stable Rust and Rust 1.88, formatting, linting, unit/integration tests, fixture examples, MCP transport, source-package contents, and release guards. An explicit main-branch release manifest requests a three-platform prerelease. Each archive is extracted and tested on its target runner; assets are downloaded and checksum-verified before a draft becomes public. See the [workflow runs](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for completed results. Checksums are not code signing or notarisation.
+CI checks stable Rust and Rust 1.88, formatting, linting, unit/integration tests, fixture examples, MCP transport, source-package contents, and release guards. An explicit main-branch release manifest requests a three-platform prerelease. Each archive is extracted and tested on its target runner; assets are downloaded and checksum-verified before a draft becomes public. The triggering commit must remain at `main` through publication; if main advances, the script stops before creating a tag and requires a fresh request/build. See the [workflow runs](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for completed results. Checksums are not code signing or notarisation.
 
 ## Project direction
 

@@ -1,7 +1,7 @@
 {
-  "schema": 1,
-  "version": "0.2.0-alpha.1",
-  "prerelease": true,
-  "publish": true,
-  "source": "triggering_commit"
+    "version": "0.2.0-alpha.1",
+    "schema": 1,
+    "publish": true,
+    "prerelease": true,
+    "source": "triggering_commit"
 }

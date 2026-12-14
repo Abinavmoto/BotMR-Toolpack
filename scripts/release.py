@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from urllib.parse import urlsplit, urlunsplit
 import zipfile
 
 
@@ -110,6 +111,41 @@ def workflow_context(commit: str) -> None:
         fail("Push event does not identify the source commit")
 
 
+def safe_github_error_detail(response: str) -> str:
+    """Keep only bounded error text and a GitHub Docs URL, never raw headers/body."""
+    parts = re.split(r"\r?\n\r?\n", response, maxsplit=1)
+    if len(parts) != 2 or len(parts[1]) > 8192:
+        return ""
+    try:
+        data = json.loads(parts[1])
+    except (ValueError, TypeError):
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    secrets = [os.environ[name] for name in ("GH_TOKEN", "GITHUB_TOKEN") if os.environ.get(name)]
+    details = []
+    message = data.get("message")
+    if isinstance(message, str):
+        for secret in secrets:
+            message = message.replace(secret, "[REDACTED]")
+        message = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b", "[REDACTED]", message)
+        message = re.sub(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]+", "[REDACTED AUTH]", message)
+        message = re.sub(r"(?i)\b(?:token|authorization)\s*[:=]\s*\S+", "[REDACTED AUTH]", message)
+        message = " ".join("".join(char if char.isprintable() else " " for char in message).split())
+        if message:
+            details.append(message[:320])
+    documentation = data.get("documentation_url")
+    if isinstance(documentation, str) and len(documentation) <= 512 and all(char.isprintable() for char in documentation):
+        parsed = urlsplit(documentation)
+        if (parsed.scheme == "https" and parsed.netloc == "docs.github.com"
+                and re.fullmatch(r"/(?:en/)?rest/[A-Za-z0-9/_@.\-]*", parsed.path)
+                and re.fullmatch(r"[A-Za-z0-9_\-]*", parsed.fragment)
+                and not any(secret in documentation for secret in secrets)):
+            # Queries can contain arbitrary values; keep only the documented path/anchor.
+            details.append(urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", parsed.fragment)))
+    return "; ".join(details)
+
+
 def github(method: str, endpoint: str, payload: dict | None = None,
            *, allow_missing: bool = False) -> dict | list | None:
     command = ["gh", "api", "--include", "--method", method, endpoint]
@@ -122,8 +158,9 @@ def github(method: str, endpoint: str, payload: dict | None = None,
     if status_code == 404 and allow_missing:
         return None
     if result.returncode or status_code is None or status_code >= 400:
-        # Do not dump authenticated request/response data into logs on failure.
-        fail(f"GitHub API {method} {endpoint} failed (HTTP {status_code}, exit {result.returncode})")
+        detail = safe_github_error_detail(result.stdout)
+        suffix = f": {detail}" if detail else ""
+        fail(f"GitHub API {method} {endpoint} failed (HTTP {status_code}, exit {result.returncode}){suffix}")
     parts = re.split(r"\r?\n\r?\n", result.stdout, maxsplit=1)
     if len(parts) != 2 or not parts[1].strip():
         return None
@@ -139,10 +176,23 @@ def ensure_new_release(version: str) -> None:
         fail(f"Release {tag} already exists; releases and assets are never replaced")
 
 
+def ensure_main_head(commit: str) -> None:
+    reference = github("GET", f"repos/{REPOSITORY}/git/ref/heads/main")
+    target = reference.get("object") if isinstance(reference, dict) else None
+    current = target.get("sha") if isinstance(target, dict) else None
+    if not isinstance(current, str) or not re.fullmatch(r"[0-9a-f]{40}", current):
+        fail("Could not verify the remote main commit; no publication mutations were attempted")
+    if current != commit:
+        fail(f"Remote main advanced: release source {commit}, current main {current}. "
+             "This attempt created no tag or release. Re-request the unpublished version "
+             "from current main and rebuild; keep main unchanged through publication.")
+
+
 def gate(root: Path, args: argparse.Namespace) -> None:
     data = manifest(root)
     verify_commit(root, args.commit)
     workflow_context(args.commit)
+    ensure_main_head(args.commit)
     ensure_new_release(data["version"])
     if args.output:
         with Path(args.output).open("a", encoding="utf-8") as output:
@@ -293,6 +343,7 @@ def publish(root: Path, args: argparse.Namespace) -> None:
         fail("Collected checksums do not match the publication assets")
     notes = (dist / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     prefix = f"repos/{REPOSITORY}"
+    ensure_main_head(args.commit)
     github("POST", f"{prefix}/git/refs", {"ref": f"refs/tags/{tag}", "sha": args.commit})
     tagged = github("GET", f"{prefix}/git/ref/tags/{tag}")
     if not isinstance(tagged, dict) or tagged.get("object", {}).get("sha") != args.commit:

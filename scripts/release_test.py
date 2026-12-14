@@ -104,6 +104,51 @@ class ReleaseGuards(unittest.TestCase):
                 release.publish(self.root, argparse.Namespace(commit=COMMIT))
         self.assertEqual([method for method, _ in calls], ["GET"])
 
+    def test_advanced_main_stops_publication_before_tag_or_release(self):
+        self.make_archives()
+        calls = []
+
+        def github(method, endpoint, payload=None, **kwargs):
+            calls.append((method, endpoint))
+            if method == "GET" and endpoint.endswith("/git/ref/heads/main"):
+                return {"object": {"sha": "b" * 40}}
+            if method == "GET" and ("/git/ref/tags/" in endpoint or "/releases/tags/" in endpoint):
+                return None
+            self.fail(f"Unexpected mutation or API operation: {method} {endpoint}")
+
+        with patch.object(release, "verify_commit"), patch.object(release, "workflow_context"), \
+                patch.object(release, "github", side_effect=github):
+            with self.assertRaisesRegex(RuntimeError, "Remote main advanced"):
+                release.publish(self.root, argparse.Namespace(commit=COMMIT))
+        self.assertTrue(any(endpoint.endswith("/git/ref/heads/main") for _, endpoint in calls))
+        self.assertTrue(all(method == "GET" for method, _ in calls))
+
+    def test_api_error_diagnostics_exclude_secrets_headers_and_other_body_fields(self):
+        secret = "TEST_SECRET_NEVER_LOG_THIS_VALUE"
+        body = {
+            "message": f"Resource not accessible by integration. Bearer {secret} ghp_EXAMPLE_SECRET_VALUE\n" + "x" * 500,
+            "documentation_url": "https://docs.github.com/rest/git/refs?unsafe=value#create-a-reference",
+            "private_payload": "NEVER_LOG_OTHER_FIELDS",
+        }
+        response = SimpleNamespace(
+            returncode=1,
+            stdout="HTTP/2.0 403 Forbidden\nX-Private: NEVER_LOG_HEADERS\n\n" + json.dumps(body),
+            stderr="NEVER_LOG_STDERR",
+        )
+        with patch.dict(os.environ, {"GH_TOKEN": secret}), \
+                patch.object(release.subprocess, "run", return_value=response):
+            with self.assertRaises(RuntimeError) as caught:
+                release.github("POST", "repos/example/project/git/refs", {"sha": COMMIT})
+        text = str(caught.exception)
+        self.assertIn("Resource not accessible by integration", text)
+        self.assertIn("https://docs.github.com/rest/git/refs#create-a-reference", text)
+        for excluded in (secret, "ghp_EXAMPLE_SECRET_VALUE", "NEVER_LOG_OTHER_FIELDS", "NEVER_LOG_HEADERS", "NEVER_LOG_STDERR", "unsafe=value"):
+            self.assertNotIn(excluded, text)
+        self.assertLess(len(text), 600)
+        body["documentation_url"] = "https://untrusted.invalid/private?token=value"
+        detail = release.safe_github_error_detail("HTTP/2.0 403 Forbidden\n\n" + json.dumps(body))
+        self.assertNotIn("untrusted.invalid", detail)
+
     def test_archives_bind_source_commit(self):
         dist = self.make_archives()
         target = next(iter(release.TARGETS))
@@ -129,6 +174,8 @@ class ReleaseGuards(unittest.TestCase):
 
         def github(method, endpoint, payload=None, **kwargs):
             nonlocal tag_created
+            if method == "GET" and endpoint.endswith("/git/ref/heads/main"):
+                return {"object": {"sha": COMMIT}}
             if method == "GET" and "/git/ref/tags/" in endpoint:
                 return {"object": {"sha": COMMIT}} if tag_created else None
             if method == "GET" and "/releases/tags/" in endpoint:
