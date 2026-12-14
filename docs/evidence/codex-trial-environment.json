@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-14",
+  "toolpack_version": "0.2.0-alpha.1",
+  "client": "codex-cli 0.172.0-alpha.2",
+  "status": "blocked_before_model_and_tool_execution",
+  "model_tasks_completed": 0,
+  "mcp_tool_calls": 0,
+  "reason": "Local Codex app-server initialization failed with read-only filesystem; supported sqlite_home override did not resolve remaining startup failure.",
+  "model_quality_result": null,
+  "billing_comparison": false
+}

@@ -2,27 +2,18 @@
 
 **Smaller tool responses. Explicit checks for what stays.**
 
-Toolpack is an offline Rust CLI and library for preparing task-specific JSON views of AI tool responses. Choose the fields an agent needs, keep every record in its original order, check required values, and put the resulting view under a token budget in CI.
+Toolpack is a Rust CLI, library, and local MCP server that prepares smaller, checked JSON responses **before an AI agent receives them**. Its first live connector reads GitHub issues: the agent gets a compact issue list, then asks for an individual issue body only when the task needs it.
 
-The CLI is `toolpack`; the crate is `botmr-toolpack`. Version 0.1.0 is an alpha. Source, local checks, projections, snapshots, and test suites are all free under [Apache-2.0](LICENSE), with no account or usage quota.
+The CLI is `toolpack`; the crate is `botmr-toolpack`. **0.2.0-alpha.1 is an early public alpha.** The complete local core and GitHub connector are free under [Apache-2.0](LICENSE), with no Toolpack account or usage quota. No model call is needed to select and check fields.
 
-## What it does
+## Start here
 
-- Measures JSON using the explicitly selected `o200k_base` or `cl100k_base` encoding.
-- Projects the direct fields of objects inside selected arrays.
-- Preserves array length and record order, along with data outside those projections.
-- Checks required JSON pointer patterns and exact agreement with the policy's expected view.
-- Enforces byte, token, and minimum-reduction budgets.
-- Saves the original bytes, the proposed view, the policy, hashes, and a review report.
-- Runs fixture suites with expected passing and failing cases.
+1. [Download an alpha release](https://github.com/Abinavmoto/BotMR-Toolpack/releases) for Linux x86-64, macOS Apple silicon, or Windows x86-64. See [installation and checksum instructions](docs/INSTALL.md).
+2. Run `toolpack --version` and the included offline demo.
+3. Connect the binary to a local MCP-capable agent using [the agent guide](docs/AGENT_INTEGRATION.md).
+4. [Report a reproducible problem or use case](https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose).
 
-For example, a search tool may return issue IDs, titles, URLs, author metadata, rendered HTML, and large activity histories. A task that lists issues may need only `id`, `title`, and `url` for each issue. Toolpack lets the developer declare that view and verify it against recorded responses.
-
-**A projection deliberately removes information.** Passing the checks proves the declared comparisons and budgets on the supplied fixture. It does not prove that the view is sufficient for every agent task. Keep the original response and evaluate the intended downstream task.
-
-## Install from this source checkout
-
-Use Rust 1.88 or newer, with Cargo:
+Source installation requires Rust 1.88 or newer:
 
 ```sh
 git clone https://github.com/Abinavmoto/BotMR-Toolpack.git
@@ -31,9 +22,49 @@ cargo install --path . --locked
 toolpack --help
 ```
 
-You can also use `cargo run --locked --` in place of `toolpack` while developing. This is the initial public-source alpha. A GitHub binary release and crates.io package have not yet been published; install from source using the commands above.
+A crates.io package is not published. Use the binary release or source command above.
 
-The project repository is [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). The initial source commit passed [GitHub Actions CI](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241), including formatting, Clippy, Rust tests, and the fixture suite. Additional validation is recorded in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
+## What the GitHub connector changes
+
+When an agent calls `list_issues`, Toolpack fetches one page from GitHub, validates the records, selects the declared list fields, checks their values and order, and returns that view. Issue bodies never enter that list result. If the agent needs a body, it calls `get_issue` with the issue number.
+
+```sh
+# Live public repository; run through your MCP client.
+toolpack mcp github --repo Abinavmoto/BotMR-Toolpack
+
+# Synthetic offline demonstration; no GitHub credential or network needed.
+toolpack mcp github --repo demo/toolpack --fixture examples/github-demo.json
+```
+
+These are **MCP server commands**, so they wait for a client on standard input. They are not interactive chat commands. For a quick automated first run after extracting an archive:
+
+```sh
+python scripts/mcp_smoke.py --binary ./toolpack
+```
+
+Use `./toolpack.exe` on Windows. The smoke runner uses Python 3's standard library; the server itself does not require Python.
+
+| Tool | Result |
+|---|---|
+| `list_issues` | One page with issue number, ID, title, state, URL, labels, assignees, comment count, dates, kind, and explicit paging metadata |
+| `get_issue` | The full issue record and body by number; comments are not fetched |
+
+The server is bound to one repository at startup. It makes read-only GitHub API requests, has no write tools, and accepts no repository override, arbitrary URL, or token in tool arguments. Private repositories need a narrowly scoped `GITHUB_TOKEN` in the **server process environment**. It uses direct HTTPS and does not inherit HTTP proxy settings in this alpha.
+
+Lists preserve every record in the fetched page, including pull requests marked with `kind: "pull_request"`. The output is rejected if it exceeds 12,000 `o200k_base` tokens or 256 KiB; it is never silently shortened by dropping records. Reduce `per_page` if that happens. Full issue responses have a 1 MiB output limit. These bounds apply to JSON tool text, not the complete MCP envelope or a provider's bill.
+
+The connector has a deterministic [MCP smoke test](scripts/mcp_smoke.py) and process-level tests. Actual agent findings and remaining limits are recorded in [the evaluation report](docs/EVALUATION.md). Passing a protocol test alone does not prove compatibility with every agent.
+
+## The reusable offline core
+
+- Measures JSON with explicitly selected `o200k_base` or `cl100k_base` encodings.
+- Projects direct fields from records while preserving array length, order, and untouched data.
+- Checks required JSON pointer patterns and exact agreement with the declared view.
+- Enforces byte, token, and minimum-reduction budgets.
+- Saves the original bytes, view, policy, hashes, and report when you explicitly run `optimize`.
+- Runs fixture suites with expected passing and failing cases.
+
+**A projection deliberately removes information.** Its checks establish the declared comparisons and budgets on the supplied data. They do not prove that the view is sufficient for every task. The GitHub adapter gives the agent a separate detail tool so body-dependent questions can retrieve the omitted content. General task quality still needs evaluation.
 
 ## Try the example
 
@@ -106,6 +137,8 @@ The projection does not select the first N records, sort records, or discard row
 ## Commands
 
 ```text
+toolpack mcp github --repo OWNER/REPO [--fixture FILE]
+
 toolpack measure FILE [--encoding o200k_base|cl100k_base] [--json]
 
 toolpack optimize FILE --policy POLICY --out NEW_DIRECTORY
@@ -171,7 +204,7 @@ The supplied encodings come from [tiktoken-rs](https://github.com/zurawiki/tikto
 
 ## Scope and limits
 
-Version 0.1.0 processes JSON files. It is not a live MCP client, an MCP proxy, or an agent runtime. It does not invoke external tools, benchmark server latency, or fetch data from a server. There is no model/API requirement.
+Version 0.2.0-alpha.1 includes the offline JSON core and one read-only GitHub MCP server over local stdio. It is not a universal MCP proxy, an agent runtime, a hosted HTTPS endpoint, or a transparent intercept of every tool in a chat. The agent must call Toolpack's tools for these views to be used. The offline core and fixture mode need no model or API. Live mode needs network access to GitHub.
 
 File reads are bounded to 16 MiB and require UTF-8. Projection and verification reject duplicate object keys and unsupported parser-reserved keys. `measure` can count supplied UTF-8 text without treating a successful count as JSON validation.
 
@@ -186,11 +219,13 @@ cargo fmt --all -- --check
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets --all-features
 cargo run --locked -- test examples/suite.json --json
+python scripts/mcp_smoke.py --binary target/debug/toolpack
+python scripts/release_test.py
 ```
 
 Useful contributions include a minimal failing fixture, a clearer diagnostic, or a new real-world response shape with sensitive data removed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The CI workflow checks formatting, linting, tests, and the example suite on stable Rust. Tagged release infrastructure builds Linux x86-64 with musl, macOS Apple silicon, and Windows x86-64 archives with source, examples, notices, and SHA-256 checksums, then prepares a draft prerelease. The Linux job uses Ubuntu 24.04 and a musl target to avoid a glibc dependency in that release executable. Locally built GNU-target binaries retain their host-library requirements. The existence of a workflow does not mean those platforms have already been exercised.
+CI checks stable Rust and Rust 1.88, formatting, linting, unit/integration tests, fixture examples, MCP transport, source-package contents, and release guards. An explicit main-branch release manifest requests a three-platform prerelease. Each archive is extracted and tested on its target runner; assets are downloaded and checksum-verified before a draft becomes public. See the [workflow runs](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for completed results. Checksums are not code signing or notarisation.
 
 ## Project direction
 

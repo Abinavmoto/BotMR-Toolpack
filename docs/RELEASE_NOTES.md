@@ -1,74 +1,40 @@
-# BotMR Toolpack 0.1.0 — release notes
+# BotMR Toolpack 0.2.0-alpha.1
 
-Created 14 December 2026. Status: initial public-source alpha with completed local validation and a successful initial GitHub Actions CI run. A GitHub binary release and crates.io publication are pending.
+Prepared 14 December 2026. This alpha adds a working local MCP transport and one read-only GitHub connector to the existing JSON projection/checking core. Download published artifacts from [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases); inspect [Actions](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for the actual release run and platform results.
 
-## What was built
+## New behavior
 
-An original Rust CLI and library for AI tool authors. It creates explicit JSON views, preserves all array records in order, verifies required values and complete agreement with the declared view, and enforces encoding-specific token and byte budgets. It saves the original byte-for-byte with the policy, optimized output, hashes and reports. No model, API key or VPS is required for the local tool.
+- `toolpack mcp github --repo OWNER/REPO` serves one bound repository through stdio MCP.
+- `list_issues` returns checked fields and pagination before the result reaches the agent. All fetched rows and their order remain, including PRs identified by kind.
+- `get_issue` retrieves the full record and body when needed. It does not retrieve comments.
+- `--fixture examples/github-demo.json` runs the same MCP tools with synthetic local data and no network.
+- Request and response limits fail explicitly without quietly dropping rows or truncating bodies.
+- GitHub credentials are read only from the server environment. There are no write tools, arbitrary URL inputs, automatic retries, or automatic disk snapshots in MCP mode.
 
-The complete local core is Apache-2.0. Dependencies keep their own licences, included in THIRD_PARTY_LICENSES. There is no hosted service or paid plan in this release.
+The original `measure`, `optimize`, `verify`, and `test` commands remain available. `optimize` deliberately writes the original input and review artifacts to a new directory.
 
-## Measured synthetic demonstration
+## Installation and first use
 
-The fixture is a title-and-link issue triage response containing twelve fictional records. It contains no customer data. The declared view keeps ID, title, state, URL and labels for every record and retains top-level pagination and error metadata.
+See [INSTALL.md](INSTALL.md) for the Linux x86-64 musl, macOS Apple silicon, and Windows x86-64 archives, checksums, and source installation. The native executable needs neither Rust nor Python to serve MCP. Python 3 is used by the optional smoke runner; release-maintenance scripts require Python 3.11 or newer.
 
-| Representation | o200k_base tokens |
-| --- | ---: |
-| Original supplied JSON | 3960 |
-| Original minified JSON | 2925 |
-| Generated view, minified | 525 |
-| Broken view with a required URL removed, minified | 511 |
+See [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md) for local Codex, Claude Code, and Gemini CLI configuration. Client examples are distinguished from completed live agent tests in [EVALUATION.md](EVALUATION.md).
 
-Field selection alone reduced the minified representation by **82.05%**. The generated view passed 63 preservation-value checks. The broken view failed, despite being smaller. Four expected-failure scenarios reject an oversized/unprojected original, missing URL, dropped row and altered error flag. Both positive cases pass.
+## Release gates
 
-These figures measure specific supplied documents with the named encoding. They do not establish total API spend, end-to-end agent accuracy or latency. Projection is task-specific information removal; only the stated requirements and budget are checked.
+An explicit release manifest opts into publication from its immutable main-branch commit. The workflow checks stable Rust and minimum Rust 1.88, builds and tests all three targets, packages the tracked source and executable, extracts each archive and runs its examples and MCP smoke test, creates a draft, and verifies uploaded downloads before publishing the prerelease. Existing tags/releases are refused rather than silently replaced.
 
-## Validation completed
+Every archive includes `BUILD_INFO.json` with the source commit, compiler, target, and executable hash. `SHA256SUMS` checks transfer integrity. The release does not include code signing or macOS notarisation.
 
-- 40 Rust tests passed, including CLI workflows, original-byte preservation, refusal to overwrite, JSON duplicate-key rejection, arbitrary-precision numbers, escaped pointers, row order, required evidence and budgets.
-- Formatting and Clippy with warnings denied passed.
-- All six demonstration cases matched their declared pass/fail expectations.
-- Rust token counts matched reference Python tiktoken 0.14.0 in ten comparisons across two encodings, including Japanese, Tamil, emoji, literal special-token text and JSON fixtures.
-- Built and executed a stripped, static PIE Linux x86-64 binary using Rust 1.100.1 and the musl target. It has no glibc runtime dependency.
-- The initial source commit passed [GitHub Actions CI on Linux](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241): formatting, Clippy, Rust tests, and the fixture suite all succeeded.
-- Draft prerelease workflows are included for Linux x86-64, macOS Apple silicon and Windows x86-64. The release matrix, Windows, and macOS execution have not yet been performed.
+## Evidence and limits
 
-## Use the Linux package
+The deterministic transport tests establish protocol behavior, selected-value preservation, row retention, field omission, and detail recovery for their fixtures. [The evaluation report](EVALUATION.md) records actual execution and measurements. A short result is not automatically a sufficient result: body-dependent tasks need the detail tool, and comment-dependent tasks are outside this connector's current coverage.
 
-Unpack the Linux archive, change into its directory, and run:
+Counts use a named tokenizer and measure supplied JSON text. They are not measured reductions in total provider billing. End-to-end agent evaluation, including retries, tool schemas, all turns, task correctness, and billed usage, remains separate work. No universal agent compatibility or production support commitment is claimed.
 
-```sh
-chmod +x toolpack
-./toolpack --version
-./toolpack test examples/suite.json
-./toolpack optimize examples/issues.raw.json --policy examples/issues.policy.json --out issues-demo
-```
+There is no hosted endpoint, remote chat connector URL, paid plan, or crates.io package in this alpha. The complete local core and GitHub connector remain Apache-2.0. Dependencies retain their own notices in `THIRD_PARTY_LICENSES`.
 
-Use a new output directory for each optimize run. The source-only archive works with Rust 1.88 or newer:
+## First users
 
-```sh
-cargo install --path . --locked
-toolpack test examples/suite.json
-```
+Follow [FIRST_USERS.md](FIRST_USERS.md) for the test-user path and [PRODUCT_AND_DISTRIBUTION.md](PRODUCT_AND_DISTRIBUTION.md) for the commercial hypothesis. Bug and use-case forms are available in the repository. No external users, customers, sales, or outreach are implied by this release.
 
-`verify` returns 0 on pass, 3 on a contract/budget failure, and 2 on invalid direct input or usage. A suite returns 3 if an expectation is unmet; malformed per-case input never satisfies an expected contract failure.
-
-## Current scope
-
-Input is UTF-8 JSON, bounded at 16 MiB per input. This release does not connect to MCP servers, rewrite agent configuration, invoke tools, redact secrets or validate full MCP output schemas. Integration authors must declare a suitable output schema for an optimized view. Wildcard preservation rules that match no source values fail conservatively. Reports contain property paths and metadata; snapshots retain complete source content.
-
-## Why this direction
-
-[MCP discussion 1709](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/1709) shows developers asking for field projection. [RTK issue 2420](https://github.com/rtk-ai/rtk/issues/2420) reports an older-version case where condensed test output hid a failure. These are motivation, not current competitor reproduction or customer validation. Toolpack tests JSON views and does not claim to fix RTK shell-output behavior.
-
-[MCP Inspector](https://github.com/modelcontextprotocol/inspector), [mcp-size](https://github.com/zororaka00/mcp-size), [mcp-eval-gate](https://github.com/Umer-2612/mcp-eval-gate), jq and tokenizer libraries already solve related problems. The experiment is whether developers value a small packaged workflow combining projection, preserved facts, original snapshots and budget gates.
-
-## Distribution and paid extension
-
-Use the source repository and this reproducible failure demo for distribution. Draft X posts show the exact fixture and checks, with documentation for MCP/tool authors. No posts, direct messages or community outreach have been sent.
-
-Keep local optimization and checks free. A possible paid extension is managed private fixture runs, history and reports across repositories. It remains a demand hypothesis; no customer, revenue or price acceptance is claimed. The complete distribution plan and draft X posts are in docs/PRODUCT_AND_DISTRIBUTION.md.
-
-## Publishing status
-
-This is the initial public-source alpha in [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). Source commit `c2b62d5e136dc0a1cb5d26099397c8f611a998b9` passed the initial remote CI run linked above. Local Linux release artifacts have also been prepared and validated as described above. A GitHub binary release and crates.io package have not yet been published.
+Historical 0.1.0 implementation and measurements remain available in [the earlier source](https://github.com/Abinavmoto/BotMR-Toolpack/tree/e59a2f9211fe56c2da5341bf17a29b5fce6c9721).

@@ -12,7 +12,11 @@ Include the affected version, a minimal synthetic reproduction, expected behavio
 
 ## Data handling
 
-Toolpack 0.1.0 operates on local JSON files and does not need a model API or live MCP server. Building and installing dependencies may require network access through Cargo.
+The offline JSON commands operate on local files. The MCP GitHub adapter either reads a fixed local fixture or makes HTTPS GET requests to `api.github.com` for a repository selected at startup. It has no issue write tools, arbitrary URL tool arguments, or remote listener. Fixture mode does not construct an HTTP client or use credentials. Building and installing dependencies may require network access through Cargo.
+
+Live mode optionally reads `GITHUB_TOKEN` from its process environment. Use repository-limited read permissions where possible. Toolpack does not print the token or upstream error bodies, follow HTTP redirects, or inherit proxy settings. A client may log successful tool results, and those results are sent to the client's model provider according to that client's behavior. Read-only access does not make private issue content public-safe.
+
+MCP mode keeps responses in process memory and does not create automatic disk snapshots. It bounds incoming protocol frames to 64 KiB, active tool calls to four, upstream responses to 4 MiB, compact lists to 256 KiB/12,000 `o200k_base` tokens, and full detail results to 1 MiB. Oversized results fail explicitly; the token budget is not a bound on all client/model conversation overhead.
 
 `optimize` saves the **entire original input** along with the view, policy, and reports. This is deliberate review evidence, not redaction. Failed checks also leave snapshots for review. Treat the output directory with the same access restrictions as the source data.
 
@@ -28,6 +32,10 @@ Reports do not embed source values, but paths, field names, and policy names can
 
 Policies determine which fields remain. A policy can intentionally remove facts the task needs, even when its own checks pass. Review policy changes as application changes.
 
-The preservation checker is not a full JSON Schema validator. It does not enforce an upstream MCP output schema, redact secrets, evaluate prompt injection, or certify privacy compliance. Unknown or malicious JSON should be handled as untrusted input, and reasonable file-size limits should be used in calling environments.
+The preservation checker is not a full JSON Schema validator. It does not enforce an arbitrary upstream MCP output schema, redact secrets, neutralize prompt injection, or certify privacy compliance. Issue titles, bodies, labels, and URLs are untrusted repository content. The server describes them as data, but the agent still needs to enforce its own instruction boundary. A full issue body can contain malicious instructions.
 
-Release archives include checksums for transfer verification. The draft release workflow does not currently provide code signing, macOS notarisation, or a signed software attestation.
+The local server exposes only its two declared tools and returns each result once as JSON text. Its input schemas reject extra tool arguments. It does not advertise an output schema for these alpha tools. An MCP `readOnlyHint` is descriptive metadata; the actual implementation must continue to make read-only requests.
+
+Public-repository mode works without credentials but remains subject to GitHub rate limits. Errors expose safe status/retry metadata without automatically retrying. There is no atomic multi-page snapshot; new or edited issues can change a later page or detail call.
+
+Release archives include checksums for transfer verification. The release workflow does not currently provide code signing, macOS notarisation, or a signed software attestation.

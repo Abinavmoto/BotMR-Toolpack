@@ -19,6 +19,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Run a local, read-only MCP connector over standard input/output.
+    Mcp {
+        #[command(subcommand)]
+        command: McpCommand,
+    },
     /// Count UTF-8 bytes and named-encoder tokens; '-' reads stdin.
     Measure {
         file: PathBuf,
@@ -55,6 +60,19 @@ enum Command {
         json: bool,
         #[arg(long)]
         report: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum McpCommand {
+    /// Expose checked issue lists and explicit issue details for one repository.
+    Github {
+        /// Exactly one GitHub repository in owner/name form.
+        #[arg(long)]
+        repo: String,
+        /// Use a synthetic fixture instead of making any network requests.
+        #[arg(long)]
+        fixture: Option<PathBuf>,
     },
 }
 
@@ -166,6 +184,27 @@ fn run_case(case: &Case, parent: &Path, encoding: &str) -> Result<report::Report
 
 fn run(cli: Cli) -> Result<u8, String> {
     match cli.command {
+        Command::Mcp {
+            command: McpCommand::Github { repo, fixture },
+        } => {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .map_err(|_| "cannot initialize the MCP runtime".to_owned())?;
+            runtime.block_on(async {
+                let service = match fixture {
+                    Some(path) => toolpack::github::GithubService::fixture(&repo, &path),
+                    None => toolpack::github::GithubService::live(
+                        &repo,
+                        std::env::var("GITHUB_TOKEN").ok(),
+                    ),
+                }
+                .map_err(|error| error.to_string())?;
+                toolpack::mcp::serve(service).await?;
+                Ok(0)
+            })
+        }
         Command::Measure {
             file,
             encoding,

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and first example
+    url: https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/INSTALL.md
+    about: Download or build Toolpack and run the offline example.
+  - name: Security reporting policy
+    url: https://github.com/Abinavmoto/BotMR-Toolpack/security/policy
+    about: Read the private reporting guidance before sharing a sensitive vulnerability.

@@ -1,0 +1,479 @@
+{
+  "repository": "demo/toolpack",
+  "issues": [
+    {
+      "id": 10001,
+      "node_id": "DEMO_ISSUE_1",
+      "number": 1,
+      "title": "Preserve Unicode filenames",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/1",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/1",
+      "body": "Synthetic fixture for issue 1. The test resolution code is FIX-001. DETAIL_ONLY_SENTINEL: this description must be absent from the list view and available from get_issue. The affected filename is café_தமிழ்.txt. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 1,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 1,
+        "+1": 1,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10002,
+      "node_id": "DEMO_ISSUE_2",
+      "number": 2,
+      "title": "Handle rate limits explicitly",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/2",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/2",
+      "body": "Synthetic fixture for issue 2. The test resolution code is FIX-002. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 2,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 2,
+      "created_at": "2026-12-02T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 2,
+        "+1": 2,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10003,
+      "node_id": "DEMO_ISSUE_3",
+      "number": 3,
+      "title": "Return an honest empty page",
+      "state": "closed",
+      "html_url": "https://github.com/demo/toolpack/issues/3",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/3",
+      "body": "Synthetic fixture for issue 3. The test resolution code is FIX-003. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 3,
+          "name": "documentation",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 0,
+      "created_at": "2026-12-03T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 3,
+        "+1": 3,
+        "-1": 0
+      },
+      "state_reason": "completed"
+    },
+    {
+      "id": 10004,
+      "node_id": "DEMO_ISSUE_4",
+      "number": 4,
+      "title": "Add an issue details command",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/pull/4",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/4",
+      "body": "Synthetic fixture for issue 4. The test resolution code is FIX-004. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 4,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 1,
+      "created_at": "2026-12-04T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 4,
+        "+1": 4,
+        "-1": 0
+      },
+      "state_reason": null,
+      "pull_request": {
+        "url": "https://api.github.com/repos/demo/toolpack/pulls/4",
+        "html_url": "https://github.com/demo/toolpack/pull/4",
+        "diff_url": "https://github.com/demo/toolpack/pull/4.diff",
+        "patch_url": "https://github.com/demo/toolpack/pull/4.patch"
+      }
+    },
+    {
+      "id": 10005,
+      "node_id": "DEMO_ISSUE_5",
+      "number": 5,
+      "title": "Bound oversized responses",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/5",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/5",
+      "body": "Synthetic fixture for issue 5. The test resolution code is FIX-005. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 5,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 2,
+      "created_at": "2026-12-05T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 5,
+        "+1": 5,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10006,
+      "node_id": "DEMO_ISSUE_6",
+      "number": 6,
+      "title": "Keep issue URLs unchanged",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/6",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/6",
+      "body": "Synthetic fixture for issue 6. The test resolution code is FIX-006. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 6,
+          "name": "documentation",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 0,
+      "created_at": "2026-12-06T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 6,
+        "+1": 6,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10007,
+      "node_id": "DEMO_ISSUE_7",
+      "number": 7,
+      "title": "Reject missing required fields",
+      "state": "closed",
+      "html_url": "https://github.com/demo/toolpack/issues/7",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/7",
+      "body": "Synthetic fixture for issue 7. The test resolution code is FIX-007. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 7,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 1,
+      "created_at": "2026-12-07T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 7,
+        "+1": 7,
+        "-1": 0
+      },
+      "state_reason": "completed"
+    },
+    {
+      "id": 10008,
+      "node_id": "DEMO_ISSUE_8",
+      "number": 8,
+      "title": "Make pagination visible",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/8",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/8",
+      "body": "Synthetic fixture for issue 8. The test resolution code is FIX-008. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 8,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 2,
+      "created_at": "2026-12-08T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 8,
+        "+1": 8,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10009,
+      "node_id": "DEMO_ISSUE_9",
+      "number": 9,
+      "title": "Use stable issue identifiers",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/9",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/9",
+      "body": "Synthetic fixture for issue 9. The test resolution code is FIX-009. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 9,
+          "name": "documentation",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 0,
+      "created_at": "2026-12-09T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 9,
+        "+1": 9,
+        "-1": 0
+      },
+      "state_reason": null
+    },
+    {
+      "id": 10010,
+      "node_id": "DEMO_ISSUE_10",
+      "number": 10,
+      "title": "Document source installation",
+      "state": "closed",
+      "html_url": "https://github.com/demo/toolpack/issues/10",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/10",
+      "body": "Synthetic fixture for issue 10. The test resolution code is FIX-010. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 10,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 1,
+      "created_at": "2026-12-10T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 10,
+        "+1": 10,
+        "-1": 0
+      },
+      "state_reason": "completed"
+    },
+    {
+      "id": 10011,
+      "node_id": "DEMO_ISSUE_11",
+      "number": 11,
+      "title": "Close the initial fixture review",
+      "state": "closed",
+      "html_url": "https://github.com/demo/toolpack/issues/11",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/11",
+      "body": "Synthetic fixture for issue 11. The test resolution code is FIX-011. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 11,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [],
+      "comments": 2,
+      "created_at": "2026-12-11T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 11,
+        "+1": 11,
+        "-1": 0
+      },
+      "state_reason": "completed"
+    },
+    {
+      "id": 10012,
+      "node_id": "DEMO_ISSUE_12",
+      "number": 12,
+      "title": "Add original response checks",
+      "state": "open",
+      "html_url": "https://github.com/demo/toolpack/issues/12",
+      "url": "https://api.github.com/repos/demo/toolpack/issues/12",
+      "body": "Synthetic fixture for issue 12. The test resolution code is FIX-012. Reproduction note 1: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 2: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 3: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter. Reproduction note 4: this is fictional issue data for a repeatable offline demonstration. Keep detailed prose outside the issue-list response; request this issue explicitly when details matter.",
+      "labels": [
+        {
+          "id": 12,
+          "name": "documentation",
+          "color": "d73a4a",
+          "description": "Synthetic demonstration label"
+        }
+      ],
+      "assignees": [
+        {
+          "login": "demo-maintainer",
+          "id": 500,
+          "html_url": "https://github.com/demo-maintainer"
+        }
+      ],
+      "comments": 0,
+      "created_at": "2026-12-12T10:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z",
+      "user": {
+        "login": "fixture-author",
+        "id": 501,
+        "avatar_url": "https://example.invalid/avatar.png",
+        "type": "User"
+      },
+      "locked": false,
+      "author_association": "NONE",
+      "reactions": {
+        "total_count": 12,
+        "+1": 12,
+        "-1": 0
+      },
+      "state_reason": null
+    }
+  ]
+}

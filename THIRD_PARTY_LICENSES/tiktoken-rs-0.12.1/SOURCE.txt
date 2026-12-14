@@ -1,2 +1,0 @@
-https://raw.githubusercontent.com/zurawiki/tiktoken-rs/v0.12.1/LICENSE
-MIT licence from upstream; dependency version locked at 0.12.1.

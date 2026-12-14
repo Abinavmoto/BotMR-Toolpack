@@ -1,6 +1,6 @@
 # BotMR Toolpack: product and distribution notes
 
-Research and initial plan: 14 December 2026. This document accompanies the initial public-source alpha and separates implemented behaviour from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. The initial source commit passed [GitHub Actions CI](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241). A GitHub binary release and crates.io publication are pending.
+Updated 14 December 2026 for 0.2.0-alpha.1. This document separates implemented behavior from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. The current release adds a repository-bound GitHub MCP connector to the offline core; current installation, measured evidence, and release status are in [INSTALL.md](INSTALL.md), [EVALUATION.md](EVALUATION.md), and [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases). A crates.io package remains unpublished.
 
 ## The product decision
 
@@ -8,7 +8,7 @@ Build a small, original Rust tool for developers who maintain AI tool responses:
 
 The first customer hypothesis is a developer or small team maintaining several tools that return long lists of issues, search results, repository metadata, or API records. They already have fixtures and can decide which fields a task needs. They want a reviewable check in their own development workflow.
 
-The implemented alpha combines JSON measurement, opt-in projections, preserved-value checks, exact expected-view comparison, budget gates, original-byte snapshots, and fixture suites. It runs offline. It does not need a VPS, AI subscription, or provider API key to deliver this first result.
+The implemented alpha combines JSON measurement, opt-in projections, preserved-value checks, exact expected-view comparison, budget gates, original-byte snapshots, and fixture suites. Its local GitHub MCP server now applies the same checks before a list reaches an agent and provides full issue details separately. The core and synthetic demo run offline; live GitHub mode needs network access and optionally a GitHub token. Toolpack itself needs no VPS, AI subscription, or model API key.
 
 Rust supports a native CLI distribution and a reusable library. It is an implementation choice, not evidence of a market or a benchmark advantage. Performance claims require a published workload and measurements against alternatives.
 
@@ -74,7 +74,7 @@ The initial channels are Moto's [X account](https://x.com/abinavmoto), a public 
 
 Use relevant community show-and-tell spaces only when their rules permit it. The contribution should be a useful example with runnable files and a clear limitation. A closed standards issue is not a distribution permission or a reason to post unsolicited promotion. No posts, direct messages, comments, or outreach have been sent as part of this build.
 
-Add ecosystem packaging after the source workflow works: a public release with checksums, crates.io after name availability is checked, and then a package-manager recipe if users request it. Do not advertise unavailable install commands or fabricated badges.
+The release workflow now produces native archives and checksums after its gates pass. Keep crates.io and package-manager recipes as later distribution work based on actual user demand; no unpublished install command should be advertised.
 
 ### Stage 3: learn from usage
 

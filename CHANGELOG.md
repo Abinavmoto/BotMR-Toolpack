@@ -1,6 +1,24 @@
 # Changelog
 
-## 0.1.0 — unreleased alpha
+## 0.2.0-alpha.1 — 2026-12-14
+
+### Added
+
+- Local stdio MCP server using the official Rust MCP SDK.
+- Repository-bound, read-only GitHub `list_issues` and `get_issue` tools.
+- Checked issue-list projection before tool delivery, explicit pagination, PR identification, and on-demand full issue bodies.
+- Offline synthetic fixture mode, transport smoke runner, process-level protocol tests, and bounded HTTP/error handling.
+- Native release workflow for Linux x86-64 musl, macOS Apple silicon, and Windows x86-64 with extracted-package checks, checksums, and verified draft publication.
+- Stable and Rust 1.88 CI, installation/client guides, and bug/use-case forms.
+
+### Scope
+
+- Lists retain every fetched row; size violations return an explicit error.
+- Detail records can have changed since a live list. Comments are not fetched.
+- No hosted endpoint, universal tool interception, crates.io publication, or measured general billing savings is implied.
+- The historical offline core and its policy semantics remain available.
+
+## 0.1.0 — initial public source
 
 ### Added
 
