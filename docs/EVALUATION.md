@@ -46,9 +46,11 @@ Fetching many details can remove the apparent savings or increase total cost. A 
 
 The earlier offline projection example remains independently reproducible with `toolpack test examples/suite.json`: minified 2,925 to 525 `o200k_base` tokens for its own narrower policy. Do not mix its 82.05% result with the new MCP list's 64.95% result; they use different fixtures and retained fields.
 
-## 3. Live public GitHub access: release gate
+## 3. Live public GitHub access: passed in CI
 
-The local attempt stopped before receiving an HTTP response because this workspace could not resolve `api.github.com`. That is an environment/network failure, not successful live API validation.
+[CI run 49214325083](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49214325083) passed on source commit `c79411a0df244155797d31edb8ae07e1c87c448c`. Stable Rust 1.100.1 and minimum Rust 1.88.0 both passed their 60 offline tests, fixture suite, and MCP protocol smoke. The stable job also passed the separate live public GitHub list-and-detail test, reading a real issue page and the selected full record without authentication.
+
+The earlier local attempt stopped before receiving an HTTP response because this workspace could not resolve `api.github.com`; moving that specific check to the hosted CI runner resolved the environmental restriction.
 
 The stable CI job explicitly runs:
 

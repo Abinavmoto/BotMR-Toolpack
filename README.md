@@ -229,7 +229,7 @@ CI checks stable Rust and Rust 1.88, formatting, linting, unit/integration tests
 
 ## Project direction
 
-The local core remains fully usable and open. A possible later service would manage private fixture sets, scheduled regression runs, and reports across repositories. It is a hypothesis, not an available paid plan. The product and distribution notes are in [docs/PRODUCT_AND_DISTRIBUTION.md](docs/PRODUCT_AND_DISTRIBUTION.md).
+The local core remains fully usable and open. A possible later service would manage private fixture sets, scheduled regression runs, and reports across repositories. It is a hypothesis, not an available paid plan. The product and distribution notes are in [docs/PRODUCT_AND_DISTRIBUTION.md](docs/PRODUCT_AND_DISTRIBUTION.md). The [launch draft and first-tester questions](docs/LAUNCH.md) are ready for the maintainer's build-in-public posts.
 
 ## License and acknowledgements
 
