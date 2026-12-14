@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "issue-title-and-link-view",
+  "projections": [
+    {
+      "array_pointer": "/items",
+      "keep": [
+        "id",
+        "title",
+        "state",
+        "url",
+        "labels"
+      ]
+    }
+  ],
+  "preserve": [
+    "/isError",
+    "/total_count",
+    "/next_cursor",
+    "/items/*/id",
+    "/items/*/title",
+    "/items/*/state",
+    "/items/*/url",
+    "/items/*/labels"
+  ],
+  "budget": {
+    "max_tokens": 1100,
+    "min_reduction_percent": 30
+  }
+}

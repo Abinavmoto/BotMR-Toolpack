@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "encoding": "o200k_base",
+  "cases": [
+    {
+      "name": "generated-view",
+      "original": "issues.raw.json",
+      "policy": "issues.policy.json",
+      "expect": "pass"
+    },
+    {
+      "name": "reviewed-compact-view",
+      "original": "issues.raw.json",
+      "candidate": "issues.compact.json",
+      "policy": "issues.policy.json",
+      "expect": "pass"
+    },
+    {
+      "name": "verbose-result-rejected",
+      "original": "issues.raw.json",
+      "candidate": "issues.raw.json",
+      "policy": "issues.policy.json",
+      "expect": "fail"
+    },
+    {
+      "name": "required-url-missing",
+      "original": "issues.raw.json",
+      "candidate": "issues.broken-url.json",
+      "policy": "issues.policy.json",
+      "expect": "fail"
+    },
+    {
+      "name": "dropped-row-rejected",
+      "original": "issues.raw.json",
+      "candidate": "issues.dropped-row.json",
+      "policy": "issues.policy.json",
+      "expect": "fail"
+    },
+    {
+      "name": "error-flag-changed",
+      "original": "issues.raw.json",
+      "candidate": "issues.changed-error.json",
+      "policy": "issues.policy.json",
+      "expect": "fail"
+    }
+  ]
+}

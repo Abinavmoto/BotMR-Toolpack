@@ -1,0 +1,70 @@
+[
+  {
+    "command": [
+      "cargo",
+      "clippy",
+      "--fix",
+      "--allow-dirty",
+      "--allow-no-vcs",
+      "--locked",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "    Checking botmr-toolpack v0.1.0 (/workspace/scratch/ce9393b158e7/botmr-toolpack)\n       Fixed src/input.rs (1 fix)\n       Fixed src/report.rs (3 fixes)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.60s\n"
+  },
+  {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "    Checking botmr-toolpack v0.1.0 (/workspace/scratch/ce9393b158e7/botmr-toolpack)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.72s\n"
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--all-targets",
+      "--all-features"
+    ],
+    "exit_code": 0,
+    "stdout": "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 5 tests\ntest smaller_broken_candidate_fails_despite_reduction ... ok\ntest stdin_preserves_unicode_and_special_token_text_is_ordinary ... ok\ntest example_suite_accepts_expected_contract_failures ... ok\ntest malformed_input_never_counts_as_expected_contract_failure ... ok\ntest optimization_saves_original_exactly_and_refuses_to_overwrite ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.14s\n\n\nrunning 5 tests\ntest null_is_a_value_not_a_missing_field ... ok\ntest handles_bom_unicode_escapes_and_trailing_junk ... ok\ntest preserves_large_integer_and_decimal_spellings ... ok\ntest rejects_duplicate_keys_at_any_depth ... ok\ntest rejects_parser_sentinel_spoofing_but_accepts_it_as_text ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 17 tests\ntest direct_fields_are_not_paths_and_kept_subtrees_remain_complete ... ok\ntest dropped_and_reordered_rows_fail_even_with_no_preserve_patterns ... ok\ntest empty_array_contract_is_unexercised_and_fails_conservatively ... ok\ntest error_flags_pagination_and_additional_fields_cannot_change_unannounced ... ok\ntest escaped_pointer_keys_and_empty_keys_round_trip ... ok\ntest missing_arrays_nonarrays_and_nonobject_rows_are_rejected ... ok\ntest nested_array_wildcards_exercise_available_rows_without_inventing_empty_rows ... ok\ntest altered_fact_violates_both_projection_and_preservation ... ok\ntest object_order_is_irrelevant_but_duplicate_policy_fields_are_rejected ... ok\ntest optional_keep_fields_may_be_absent_but_required_original_facts_may_not ... ok\ntest pointer_syntax_and_array_index_rules_are_strict ... ok\ntest root_array_projection_and_empty_keep_are_explicit_and_valid ... ok\ntest projection_preserves_rows_order_and_every_unselected_sibling ... ok\ntest removing_a_required_field_is_detected_even_when_policy_explicitly_projects_it_out ... ok\ntest wildcard_does_not_expand_object_properties ... ok\ntest reports_never_include_removed_or_changed_secret_values ... ok\ntest projections_must_be_nonoverlapping_after_pointer_decoding ... ok\n\ntest result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 13 tests\ntest a_smaller_result_with_a_changed_large_integer_still_fails ... ok\ntest candidate_budget_boundaries_are_inclusive ... ok\ntest exact_known_token_counts_for_both_named_encodings ... ok\ntest formatting_savings_do_not_count_as_projection_savings ... ok\ntest policy_fingerprint_is_stable_across_input_key_order ... ok\ntest metrics_count_supplied_whitespace_instead_of_reserializing_json ... ok\ntest arbitrary_precision_integer_facts_remain_distinct ... ok\ntest unicode_counts_distinguish_encodings_and_utf8_bytes ... ok\ntest reduction_budget_uses_tokens_and_rejects_invalid_configuration ... ok\ntest zero_budgets_are_valid_and_fail_nonempty_candidates ... ok\ntest special_token_spellings_are_counted_as_ordinary_text ... ok\ntest unexercised_assertions_cannot_claim_a_pass ... ok\ntest valid_projection_reports_reduction_and_no_private_values ... ok\n\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s\n\n",
+    "stderr": "   Compiling botmr-toolpack v0.1.0 (/workspace/scratch/ce9393b158e7/botmr-toolpack)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.19s\n     Running unittests src/lib.rs (target/debug/build/botmr-toolpack/cd98c996a7cdca3f/out/toolpack-cd98c996a7cdca3f)\n     Running unittests src/main.rs (target/debug/build/botmr-toolpack/a544025b4862dfea/out/toolpack-a544025b4862dfea)\n     Running tests/cli_workflow.rs (target/debug/build/botmr-toolpack/ee1f8efb6fbabc34/out/cli_workflow-ee1f8efb6fbabc34)\n     Running tests/input_integrity.rs (target/debug/build/botmr-toolpack/80281d848b98f157/out/input_integrity-80281d848b98f157)\n     Running tests/projection_contracts.rs (target/debug/build/botmr-toolpack/753c4680feadca3b/out/projection_contracts-753c4680feadca3b)\n     Running tests/report_metrics.rs (target/debug/build/botmr-toolpack/f4cd015685b83633/out/report_metrics-f4cd015685b83633)\n"
+  },
+  {
+    "command": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "--target",
+      "x86_64-unknown-linux-musl"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "   Compiling proc-macro2 v1.0.107\n   Compiling version_check v0.9.5\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling memchr v2.8.4\n   Compiling typenum v1.20.1\n   Compiling regex-syntax v0.8.12\n   Compiling serde_core v1.0.230\n   Compiling utf8parse v0.2.2\n   Compiling anstyle v1.0.15\n   Compiling anstyle-parse v1.0.1\n   Compiling bit-vec v0.8.0\n   Compiling colorchoice v1.0.6\n   Compiling zmij v1.0.23\n   Compiling is_terminal_polyfill v1.70.2\n   Compiling generic-array v0.14.7\n   Compiling anyhow v1.0.105\n   Compiling anstyle-query v1.1.6\n   Compiling bit-set v0.8.0\n   Compiling serde_json v1.0.157\n   Compiling strsim v0.11.1\n   Compiling anstream v1.0.1\n   Compiling heck v0.5.0\n   Compiling aho-corasick v1.1.5\n   Compiling clap_lex v1.1.2\n   Compiling syn v3.0.10\n   Compiling serde v1.0.230\n   Compiling clap_builder v4.6.10\n   Compiling itoa v1.0.19\n   Compiling cpufeatures v0.2.17\n   Compiling rustc-hash v2.1.4\n   Compiling block-buffer v0.10.4\n   Compiling crypto-common v0.1.7\n   Compiling digest v0.10.7\n   Compiling cfg-if v1.0.5\n   Compiling base64 v0.22.1\n   Compiling sha2 v0.10.9\n   Compiling regex-automata v0.4.19\n   Compiling serde_derive v1.0.230\n   Compiling clap_derive v4.6.9\n   Compiling clap v4.6.10\n   Compiling fancy-regex v0.19.2\n   Compiling regex v1.13.2\n   Compiling bstr v1.14.0\n   Compiling tiktoken-rs v0.12.1\n   Compiling botmr-toolpack v0.1.0 (/workspace/scratch/ce9393b158e7/botmr-toolpack)\n    Finished `release` profile [optimized] target(s) in 1m 18s\n"
+  }
+]

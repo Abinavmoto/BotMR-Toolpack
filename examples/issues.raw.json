@@ -1,0 +1,404 @@
+{
+  "isError": false,
+  "total_count": 12,
+  "next_cursor": "page-2",
+  "items": [
+    {
+      "id": 1001,
+      "title": "Bound retries for failed tool calls",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1001",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-1",
+        "avatar_url": "https://example.invalid/avatars/1.png",
+        "profile_url": "https://example.invalid/users/1",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1001/events",
+        "comments": "https://example.invalid/issues/1001/comments",
+        "reactions": "https://example.invalid/issues/1001/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1002,
+      "title": "Keep pagination cursor in search results",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1002",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-2",
+        "avatar_url": "https://example.invalid/avatars/2.png",
+        "profile_url": "https://example.invalid/users/2",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1002/events",
+        "comments": "https://example.invalid/issues/1002/comments",
+        "reactions": "https://example.invalid/issues/1002/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1003,
+      "title": "Handle Unicode tool descriptions",
+      "state": "closed",
+      "url": "https://example.invalid/agent-demo/issues/1003",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-3",
+        "avatar_url": "https://example.invalid/avatars/3.png",
+        "profile_url": "https://example.invalid/users/3",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1003/events",
+        "comments": "https://example.invalid/issues/1003/comments",
+        "reactions": "https://example.invalid/issues/1003/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1004,
+      "title": "Preserve source URLs in compact output",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1004",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-4",
+        "avatar_url": "https://example.invalid/avatars/4.png",
+        "profile_url": "https://example.invalid/users/4",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1004/events",
+        "comments": "https://example.invalid/issues/1004/comments",
+        "reactions": "https://example.invalid/issues/1004/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1005,
+      "title": "Return structured errors for rate limits",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1005",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-5",
+        "avatar_url": "https://example.invalid/avatars/5.png",
+        "profile_url": "https://example.invalid/users/5",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1005/events",
+        "comments": "https://example.invalid/issues/1005/comments",
+        "reactions": "https://example.invalid/issues/1005/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1006,
+      "title": "Avoid duplicate records across pages",
+      "state": "closed",
+      "url": "https://example.invalid/agent-demo/issues/1006",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-6",
+        "avatar_url": "https://example.invalid/avatars/6.png",
+        "profile_url": "https://example.invalid/users/6",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1006/events",
+        "comments": "https://example.invalid/issues/1006/comments",
+        "reactions": "https://example.invalid/issues/1006/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1007,
+      "title": "Keep exact large record identifiers",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1007",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-7",
+        "avatar_url": "https://example.invalid/avatars/7.png",
+        "profile_url": "https://example.invalid/users/7",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1007/events",
+        "comments": "https://example.invalid/issues/1007/comments",
+        "reactions": "https://example.invalid/issues/1007/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1008,
+      "title": "Make timeout values explicit",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1008",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-8",
+        "avatar_url": "https://example.invalid/avatars/8.png",
+        "profile_url": "https://example.invalid/users/8",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1008/events",
+        "comments": "https://example.invalid/issues/1008/comments",
+        "reactions": "https://example.invalid/issues/1008/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1009,
+      "title": "Show failed checks before passing logs",
+      "state": "closed",
+      "url": "https://example.invalid/agent-demo/issues/1009",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-9",
+        "avatar_url": "https://example.invalid/avatars/9.png",
+        "profile_url": "https://example.invalid/users/9",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1009/events",
+        "comments": "https://example.invalid/issues/1009/comments",
+        "reactions": "https://example.invalid/issues/1009/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1010,
+      "title": "Test empty result handling",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1010",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-10",
+        "avatar_url": "https://example.invalid/avatars/10.png",
+        "profile_url": "https://example.invalid/users/10",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1010/events",
+        "comments": "https://example.invalid/issues/1010/comments",
+        "reactions": "https://example.invalid/issues/1010/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1011,
+      "title": "Preserve result ordering",
+      "state": "open",
+      "url": "https://example.invalid/agent-demo/issues/1011",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-11",
+        "avatar_url": "https://example.invalid/avatars/11.png",
+        "profile_url": "https://example.invalid/users/11",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1011/events",
+        "comments": "https://example.invalid/issues/1011/comments",
+        "reactions": "https://example.invalid/issues/1011/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    },
+    {
+      "id": 1012,
+      "title": "Document optional fields",
+      "state": "closed",
+      "url": "https://example.invalid/agent-demo/issues/1012",
+      "labels": [
+        "tools",
+        "reliability"
+      ],
+      "author": {
+        "login": "demo-contributor-12",
+        "avatar_url": "https://example.invalid/avatars/12.png",
+        "profile_url": "https://example.invalid/users/12",
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "name": "agent-demo",
+        "owner": "fictional-examples",
+        "description": "Synthetic fixture for a title-and-link issue triage tool. This is not live customer data.",
+        "fork": false,
+        "visibility": "public",
+        "default_branch": "main"
+      },
+      "links": {
+        "events": "https://example.invalid/issues/1012/events",
+        "comments": "https://example.invalid/issues/1012/comments",
+        "reactions": "https://example.invalid/issues/1012/reactions"
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
+      "body": "Synthetic issue details deliberately excluded from this title-and-link view. A task that needs the full issue body must use a different policy or the original response."
+    }
+  ],
+  "fixture_note": "Synthetic data. Task: list issue IDs, titles, states, URLs and labels; retain pagination."
+}

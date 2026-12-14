@@ -1,0 +1,12 @@
+BotMR Toolpack
+Copyright 2026 BotMR Toolpack contributors
+
+Original BotMR Toolpack code is licensed under the Apache License, Version 2.0.
+See LICENSE for the full terms.
+
+Third-party dependencies remain subject to their own licenses and notices.
+Tokenizer functionality is provided by tiktoken-rs, based on OpenAI's tiktoken.
+See THIRD_PARTY_LICENSES, when included, and Cargo.lock for dependency details.
+
+References to MCP, OpenAI, and other projects describe compatibility or origins;
+they do not imply sponsorship or endorsement.

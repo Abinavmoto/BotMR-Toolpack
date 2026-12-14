@@ -1,0 +1,30 @@
+[package]
+name = "botmr-toolpack"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Explicit JSON views, preservation contracts and token budgets for AI tool responses"
+license = "Apache-2.0"
+repository = "https://github.com/Abinavmoto/BotMR-Toolpack"
+keywords = ["ai", "mcp", "tokens", "testing", "json"]
+categories = ["command-line-utilities", "development-tools::testing"]
+include = ["src/**", "tests/**", "examples/**", "docs/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md", "THIRD_PARTY_LICENSES/**"]
+
+[lib]
+name = "toolpack"
+
+[[bin]]
+name = "toolpack"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+tiktoken-rs = "=0.12.1"
+
+[profile.release]
+lto = "thin"
+strip = true
+
