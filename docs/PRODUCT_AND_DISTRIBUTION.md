@@ -1,6 +1,6 @@
 # BotMR Toolpack: product and distribution notes
 
-Research and initial plan: 14 December 2026. This document accompanies the initial public-source alpha and separates implemented behaviour from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. Remote CI verification, a GitHub binary release, and crates.io publication are pending.
+Research and initial plan: 14 December 2026. This document accompanies the initial public-source alpha and separates implemented behaviour from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. The initial source commit passed [GitHub Actions CI](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241). A GitHub binary release and crates.io publication are pending.
 
 ## The product decision
 
@@ -96,7 +96,7 @@ The first paid pilot should have one explicit outcome: scheduled runs and review
 
 ## Drafts for @abinavmoto
 
-These are unsent drafts for the initial public-source alpha. Review remote CI results before announcing it. A GitHub binary release and crates.io package are not yet available.
+These are unsent drafts for the initial public-source alpha. The initial source commit passed remote CI. A GitHub binary release and crates.io package are not yet available.
 
 ### Announcement
 

@@ -1,6 +1,6 @@
 # BotMR Toolpack 0.1.0 — release notes
 
-Created 14 December 2026. Status: initial public-source alpha with completed local validation. Remote CI verification, a GitHub binary release, and crates.io publication are pending.
+Created 14 December 2026. Status: initial public-source alpha with completed local validation and a successful initial GitHub Actions CI run. A GitHub binary release and crates.io publication are pending.
 
 ## What was built
 
@@ -30,7 +30,8 @@ These figures measure specific supplied documents with the named encoding. They 
 - All six demonstration cases matched their declared pass/fail expectations.
 - Rust token counts matched reference Python tiktoken 0.14.0 in ten comparisons across two encodings, including Japanese, Tamil, emoji, literal special-token text and JSON fixtures.
 - Built and executed a stripped, static PIE Linux x86-64 binary using Rust 1.100.1 and the musl target. It has no glibc runtime dependency.
-- CI and draft prerelease workflows are included for Linux x86-64, macOS Apple silicon and Windows x86-64. Remote CI, Windows and macOS execution have not been performed.
+- The initial source commit passed [GitHub Actions CI on Linux](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241): formatting, Clippy, Rust tests, and the fixture suite all succeeded.
+- Draft prerelease workflows are included for Linux x86-64, macOS Apple silicon and Windows x86-64. The release matrix, Windows, and macOS execution have not yet been performed.
 
 ## Use the Linux package
 
@@ -70,4 +71,4 @@ Keep local optimization and checks free. A possible paid extension is managed pr
 
 ## Publishing status
 
-This is the initial public-source alpha in [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). Local source and Linux release artifacts have been prepared and validated as described above. Remote CI verification is pending. A GitHub binary release and crates.io package have not yet been published.
+This is the initial public-source alpha in [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). Source commit `c2b62d5e136dc0a1cb5d26099397c8f611a998b9` passed the initial remote CI run linked above. Local Linux release artifacts have also been prepared and validated as described above. A GitHub binary release and crates.io package have not yet been published.

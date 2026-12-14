@@ -33,7 +33,7 @@ toolpack --help
 
 You can also use `cargo run --locked --` in place of `toolpack` while developing. This is the initial public-source alpha. A GitHub binary release and crates.io package have not yet been published; install from source using the commands above.
 
-The project repository is [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). Local validation is recorded in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); remote CI verification is pending.
+The project repository is [Abinavmoto/BotMR-Toolpack](https://github.com/Abinavmoto/BotMR-Toolpack). The initial source commit passed [GitHub Actions CI](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49208361241), including formatting, Clippy, Rust tests, and the fixture suite. Additional validation is recorded in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
 ## Try the example
 
