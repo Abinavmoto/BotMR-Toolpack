@@ -282,10 +282,14 @@ async fn the_page_limit_does_not_falsely_claim_the_repository_is_exhausted() {
 }
 
 #[tokio::test]
-#[ignore = "Read-only public GitHub smoke; requires network and consumes two unauthenticated requests"]
+#[ignore = "Read-only public GitHub smoke; requires network and consumes two API requests"]
 async fn live_public_list_and_detail_smoke() {
-    // Explicitly unauthenticated: never read tokens from the test environment.
-    let service = GithubService::live("rust-lang/rust", None).unwrap();
+    // CI may explicitly supply its short-lived job credential to avoid the
+    // shared runner's anonymous quota. Ordinary local runs remain anonymous;
+    // this test never discovers or reads an unrelated user credential.
+    let token = std::env::var("TOOLPACK_CI_GITHUB_TOKEN").ok();
+    let authenticated = token.is_some();
+    let service = GithubService::live("rust-lang/rust", token).unwrap();
     let list = service.list_issues(1, 1, "all").await.unwrap();
     let rows = list["items"].as_array().unwrap();
     assert_eq!(rows.len(), 1);
@@ -296,6 +300,6 @@ async fn live_public_list_and_detail_smoke() {
     assert_eq!(detail["comments_included"], false);
     assert!(detail["issue"].get("body").is_some());
     println!(
-        "Public GitHub smoke passed: repository=rust-lang/rust, one list row, one detail record, issue_number={number}, no authentication."
+        "Public GitHub smoke passed: repository=rust-lang/rust, one list row, one detail record, issue_number={number}, authenticated={authenticated}."
     );
 }

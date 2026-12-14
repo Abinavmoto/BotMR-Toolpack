@@ -59,7 +59,7 @@ cargo test --locked --test github_adapter \
   live_public_list_and_detail_smoke -- --ignored --nocapture
 ```
 
-It fetches one public `rust-lang/rust` list page and then that record, with no token or writes. Successful completion is a required CI gate for publication. Inspect the [Actions runs](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for observed results on the source commit. Minimum-Rust and platform test suites remain deterministic/offline apart from dependency installation.
+It fetches one public `rust-lang/rust` list page and then that record, without writes. Current CI supplies its temporary job token through `TOOLPACK_CI_GITHUB_TOKEN` to avoid shared-runner anonymous rate limits; local opt-in runs remain anonymous unless that test-specific variable is explicitly supplied. The successful initial source/release checks described above used anonymous access. Successful completion is a required CI gate for publication. Inspect the [Actions runs](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for observed results on the source commit. Minimum-Rust and platform test suites remain deterministic/offline apart from dependency installation. A separate normal-CI run on the release commit encountered an anonymous HTTP 403 rate limit after its offline tests passed; the release workflow's own live check passed. This prompted the explicit CI-credential change, without weakening assertions or altering the release binary.
 
 ## 4. Actual Codex-agent trial: blocked locally
 

@@ -39,6 +39,8 @@ jobs:
       - name: Check MCP protocol using the offline fixture
         run: python3 scripts/mcp_smoke.py --binary target/debug/toolpack
       - name: Check live public GitHub list and detail reads
+        env:
+          TOOLPACK_CI_GITHUB_TOKEN: ${{ github.token }}
         run: cargo test --locked --test github_adapter live_public_list_and_detail_smoke -- --ignored --nocapture
       - name: Check source package contents
         run: python3 scripts/release.py check-package
