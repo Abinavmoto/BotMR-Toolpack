@@ -30,6 +30,37 @@ function showView(view) {
   el("description").textContent = description;
 }
 
+// Exact cumulative get_issue token counts in docs/evidence/triage.json replay order.
+// Keep these inline so the guide also works when opened from an extracted ZIP.
+const cumulativeTokens = [
+  0, 1393, 2652, 3845, 4736, 6386, 7658, 9195, 10420, 11661,
+  13421, 15362, 21826, 23942, 25093, 27059, 28831, 30953, 32644, 34414,
+  35877, 37473, 39014, 40846, 42387, 46213, 48003, 49456, 52688, 54723,
+  56537, 59285, 60982, 62629, 68464, 71446, 74010, 75260, 76564, 78901,
+  80490, 82082, 83827, 87699, 90520, 92196, 98330, 99478, 101582, 103087,
+  104705
+];
+
+function updateTriage() {
+  const count = Number(el("bodies").value);
+  const rows = el("triage").querySelectorAll("tbody tr");
+  const extra = cumulativeTokens[count];
+  const raw = Number(rows[0].dataset.tokens);
+  el("requested").textContent = count + " of 50";
+  for (const row of rows) {
+    if (row.id === "raw") continue;
+    row.cells[1].textContent = 5 + count;
+    row.cells[2].textContent = (Number(row.dataset.tokens) + extra).toLocaleString("en-US");
+  }
+  const change = Number(el("brief").dataset.tokens) + extra - raw;
+  el("comparison").textContent = change === 0 ? "The brief view and raw arrays use the same number of tokens."
+    : "The brief view uses " + Math.abs(change).toLocaleString("en-US") +
+      (change < 0 ? " fewer" : " more") + " response tokens than the raw arrays.";
+}
+
+el("bodies").addEventListener("input", updateTriage);
+updateTriage();
+
 function switchGroup(id, key, update) {
   const buttons = el(id).querySelectorAll("button");
   for (const button of buttons) {
@@ -71,10 +102,10 @@ function commands() {
   el("smoke").textContent = python + " scripts/mcp_smoke.py --binary " + path;
   el("json-demo").textContent = path + " demo --json";
   el("measure").textContent = python + " scripts/measure_mcp_fixture.py --binary " + path + " --output new-measurements.json";
-  el("offline").textContent = ["measure examples/issues.raw.json --json",
-    "optimize examples/issues.raw.json --policy examples/issues.policy.json --out first-run",
-    "verify examples/issues.raw.json first-run/optimized.json --policy examples/issues.policy.json --json"
-  ].map(args => path + " " + args).join("\n");
+  el("offline").textContent = path + " measure examples/issues.raw.json --json";
+  el("optimize").textContent = path + " optimize examples/issues.raw.json --policy examples/issues.policy.json --out first-run";
+  el("verify").textContent = path + " verify examples/issues.raw.json first-run/optimized.json --policy examples/issues.policy.json --json";
+  el("reject").textContent = path + " verify examples/issues.raw.json examples/issues.broken-url.json --policy examples/issues.policy.json --json";
 
   if (client === "gemini") {
     const dir = win ? "C:\\Tools\\Toolpack\\" : "/absolute/path/to/Toolpack/";
