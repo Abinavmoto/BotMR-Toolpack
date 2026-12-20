@@ -15,7 +15,7 @@ https://abinavmoto.github.io/BotMR-Toolpack/
 
 ## Follow-up with the measurement
 
-Scanning 50 real Rust issues and opening five gave us 9,323 response tokens in brief mode. Selecting four fields by hand used 8,853.
+Scanning 50 real Rust issues and opening five gave us 13,030 response tokens in brief mode. Selecting four fields by hand used 12,560.
 
 The extra 470 tokens covered record kind, paging and checks. See the [study](TRIAGE.md) for the script and limits.
 

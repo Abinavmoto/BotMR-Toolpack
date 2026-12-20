@@ -11,7 +11,7 @@
   <meta property="og:title" content="BotMR Toolpack · List issues. Fetch details on demand.">
   <meta property="og:description" content="Compare GitHub issue lists, look up a body or recent comments on demand, and try the separate local JSON policy checks.">
   <meta property="og:image" content="https://abinavmoto.github.io/BotMR-Toolpack/preview.png">
-  <meta property="og:image:alt" content="Toolpack demo showing 1,541 tokens for a checked list of 12 synthetic records.">
+  <meta property="og:image:alt" content="Toolpack demo showing 1,203 tokens for a checked list of 12 synthetic records.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -54,8 +54,8 @@
         </div>
         <div aria-live="polite" aria-atomic="true">
           <div class="reading">
-            <strong id="count">1,541</strong> tokens
-            <span id="delta">64.95% fewer</span>
+            <strong id="count">1,203</strong> tokens
+            <span id="delta">72.64% fewer</span>
           </div>
           <div class="meter" aria-hidden="true"><div id="fill"></div></div>
           <div class="scale">Raw baseline · 4,397 tokens</div>
@@ -85,15 +85,15 @@
           <caption class="sr-only">Response tokens and calls for each list format</caption>
           <thead><tr><th scope="col">List format</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
           <tbody>
-            <tr id="raw" data-tokens="103715"><th scope="row">Raw arrays</th><td>5</td><td>103,715</td></tr>
-            <tr id="four_fields" data-tokens="2467"><th scope="row">Four fields</th><td>10</td><td>8,853</td></tr>
-            <tr id="default" data-tokens="31182"><th scope="row">Toolpack default</th><td>10</td><td>37,568</td></tr>
-            <tr id="brief" data-tokens="2937"><th scope="row">Toolpack brief</th><td>10</td><td>9,323</td></tr>
+            <tr id="raw" data-tokens="99360"><th scope="row">Raw arrays</th><td>5</td><td>99,360</td></tr>
+            <tr id="four_fields" data-tokens="2461"><th scope="row">Four fields</th><td>10</td><td>12,560</td></tr>
+            <tr id="default" data-tokens="7463"><th scope="row">Toolpack default</th><td>10</td><td>17,562</td></tr>
+            <tr id="brief" data-tokens="2931"><th scope="row">Toolpack brief</th><td>10</td><td>13,030</td></tr>
           </tbody>
         </table>
-        <p id="comparison" aria-live="polite">The brief view uses 94,392 fewer response tokens than the raw arrays.</p>
-        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The default view also keeps labels, assignees and dates.</p>
-        <p>One brief page of 50 used 2,709 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
+        <p id="comparison" aria-live="polite">The brief view uses 86,330 fewer response tokens than the raw arrays.</p>
+        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The default view also keeps compact label names, assignee logins and dates.</p>
+        <p>One brief page of 50 used 2,703 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
         <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
       </div>
     </section>

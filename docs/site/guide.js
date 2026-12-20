@@ -14,9 +14,9 @@ const targets = {
 const views = {
   raw: [4397, "Minified GitHub-style array",
     "The raw array includes all 12 records with their bodies, author profiles and reactions."],
-  list: [1541, "list_issues",
+  list: [1203, "list_issues",
     "All 12 rows stay in order, including one pull request. The list keeps titles and links and omits bodies."],
-  detail: [1938, "list_issues + get_issue(1)",
+  detail: [1600, "list_issues + get_issue(1)",
     "Reading issue #1 adds 397 tokens and reveals the resolution code FIX-001. The other 11 bodies stay out."]
 };
 
@@ -33,12 +33,12 @@ function showView(view) {
 // Exact cumulative get_issue token counts in docs/evidence/triage.json replay order.
 // Keep these inline so the guide also works when opened from an extracted ZIP.
 const cumulativeTokens = [
-  0, 1393, 2652, 3845, 4736, 6386, 7658, 9195, 10420, 11661,
-  13421, 15362, 21826, 23942, 25093, 27059, 28831, 30953, 32644, 34414,
-  35877, 37473, 39014, 40846, 42387, 46213, 48003, 49456, 52688, 54723,
-  56537, 59285, 60982, 62629, 68464, 71446, 74010, 75260, 76564, 78901,
-  80490, 82082, 83827, 87699, 90520, 92196, 98330, 99478, 101582, 103087,
-  104705
+  0, 1491, 2992, 5254, 7534, 10099, 12182, 15030, 16681, 20070,
+  21463, 22708, 24001, 25002, 26652, 27924, 29461, 30686, 31927, 33687,
+  35628, 37744, 39710, 41482, 43604, 45295, 47065, 48528, 50124, 51665,
+  53497, 55038, 58864, 60654, 62107, 65339, 67374, 69188, 71936, 73633,
+  75280, 81115, 84097, 86661, 87911, 89215, 91552, 93141, 94733, 96478,
+  100350
 ];
 
 function updateTriage() {
@@ -153,6 +153,7 @@ function addCopy(snippet) {
 }
 
 switchGroup("views", "view", showView);
+showView("list");
 switchGroup("platforms", "os", commands);
 switchGroup("clients", "client", commands);
 commands();

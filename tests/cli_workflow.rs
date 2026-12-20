@@ -176,8 +176,8 @@ fn demo_runs_from_an_empty_directory_and_leaves_no_files() {
     assert_eq!(fs::read_dir(&t.0).unwrap().count(), 0);
     let text = String::from_utf8(result.stdout).unwrap();
     assert!(text.contains("12/12 rows in order"));
-    assert!(text.contains("64.95% fewer"));
-    assert!(text.contains("55.92% fewer"));
+    assert!(text.contains("72.64% fewer"));
+    assert!(text.contains("63.61% fewer"));
     assert!(text.contains("Billing and task quality are unmeasured"));
 }
 
@@ -203,9 +203,9 @@ fn demo_payloads_match_the_recorded_stdio_measurements() {
             );
         }
     }
-    assert_eq!(demo["list_plus_one_detail_tokens"], 1938);
-    assert_eq!(demo["list_reduction_percent"], 64.95);
-    assert_eq!(demo["list_plus_one_detail_reduction_percent"], 55.92);
+    assert_eq!(demo["list_plus_one_detail_tokens"], 1600);
+    assert_eq!(demo["list_reduction_percent"], 72.64);
+    assert_eq!(demo["list_plus_one_detail_reduction_percent"], 63.61);
     assert_eq!(demo["checks"]["checked_values"], 141);
     assert_eq!(demo["checks"]["list_contains_body_fields"], false);
     assert_eq!(demo["checks"]["detail_record_matches_source"], true);

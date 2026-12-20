@@ -8,14 +8,14 @@ Toolpack runs locally as a read-only GitHub MCP server. It checks the rows on ea
 
 [**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md)
 
-[![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,541 and the list plus issue 1 takes 1,938.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
+[![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,203 and the list plus issue 1 takes 1,600.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 
 **What stayed in the list?** All 11 issues and one pull request, in order.
 The [recorded run](docs/evidence/mcp-fixture-beta.json) checked 141 values.
 Fetching issue 1 added 397 tokens and returned the complete original record.
 
 These are `o200k_base` counts for response text in a [synthetic example](examples/github-demo.json)
-with repetitive issue bodies. **The 64.95% figure compares the default list with a minified raw GitHub-style array.** An existing client may already strip issue bodies. A simple field selector can produce an even shorter list. The list includes paging and verification metadata. Asking for many
+with repetitive issue bodies. **The 72.64% figure compares the default list with a minified raw GitHub-style array.** An existing client may already strip issue bodies. A simple field selector can produce an even shorter list. The list includes paging and verification metadata. Asking for many
 details can erase the difference. The experiment excludes prompts, tool
 definitions, model output and provider billing.
 
@@ -27,20 +27,21 @@ The raw baseline already included all bodies, so it needed no detail calls.
 
 | Response format | List tokens | Detail tokens | Total |
 | --- | ---: | ---: | ---: |
-| Raw GitHub records, minified | 103,715 | 0 | 103,715 |
-| Four fields selected by hand | 2,467 | 6,386 | **8,853** |
-| Toolpack with `brief: true` | 2,937 | 6,386 | **9,323** |
-| Toolpack default | 31,182 | 6,386 | 37,568 |
+| Raw GitHub records, minified | 99,360 | 0 | 99,360 |
+| Four fields selected by hand | 2,461 | 10,099 | **12,560** |
+| Toolpack with `brief: true` | 2,931 | 10,099 | **13,030** |
+| Toolpack default | 7,463 | 10,099 | 17,562 |
 
 The four-field list was smallest. Toolpack's brief mode used 470 extra tokens
 to keep the record kind, pagination and checks. The default also includes
-labels, assignees and dates. Choose it when those fields affect your shortlist.
+compact label names, assignee logins and dates. Choose it when those fields
+affect your shortlist.
 These are `o200k_base` response counts from one sample. The script chose the
 five issues in advance and made no comment requests.
 
 ## Triage an issue queue
 
-1. **Scan.** For labels or assignees, start with 10 records per page on busy repositories. For titles, try `"per_page": 50` and `"brief": true` to keep number, title, URL, state and kind plus page and check metadata. GitHub includes pull requests, so filter on `kind` before counting issues.
+1. **Scan.** For titles, try `"per_page": 50` and `"brief": true` to keep number, title, URL, state and kind plus page and check metadata. For labels or assignees, the default list keeps compact names and logins; `"per_page": 50` fitted this repository's current open queue. GitHub includes pull requests, so filter on `kind` before counting issues.
 2. **Investigate.** Read the full issue only if the list leaves a question unanswered. Request recent conversation comments when you need the latest update. Neither call retrieves inline PR reviews.
 3. **Check coverage.** Follow `next_page` with the same page size and state. Report partial results if a page fails or a limit is reached. Compare total response size across all calls against your current tool.
 

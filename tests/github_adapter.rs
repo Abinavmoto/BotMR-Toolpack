@@ -72,27 +72,55 @@ async fn list_keeps_all_rows_order_and_declared_values_including_pull_requests()
             "title",
             "state",
             "html_url",
-            "labels",
-            "assignees",
             "comments",
             "created_at",
             "updated_at",
         ] {
             assert_eq!(row[key], source[key], "changed {key}");
         }
+        assert_eq!(row["labels"], json!([{"name": "bug"}]));
+        assert_eq!(row["assignees"], json!([{"login": "synthetic-maintainer"}]));
         assert!(row.get("body").is_none());
         assert!(row.get("extra_unselected").is_none());
         assert!(row.get("user").is_none());
+        assert!(
+            !serde_json::to_string(row)
+                .unwrap()
+                .contains("A reproducible defect")
+        );
     }
     assert_eq!(rows[0]["kind"], "issue");
     assert_eq!(rows[1]["kind"], "pull_request");
-    assert_eq!(rows[1]["pull_request"], original[1]["pull_request"]);
+    assert_eq!(
+        rows[1]["pull_request"],
+        json!({"url": original[1]["pull_request"]["url"]})
+    );
     assert_eq!(result["has_more"], false);
     assert_eq!(result["next_page"], Value::Null);
     assert!(result["checked_values"].as_u64().unwrap() > 0);
     let text = serde_json::to_string(&result).unwrap();
     assert!(!text.contains("PRIVATE_DETAIL_SENTINEL"));
     assert!(!text.contains("PRIVATE_EXTRA_SENTINEL"));
+}
+
+#[tokio::test]
+async fn default_list_compacts_string_labels_and_keeps_full_records_on_detail() {
+    let mut row = issue(1);
+    row["labels"] = json!(["bug", {"name": "triaged", "color": "00ff00", "node_id": "LABEL_NODE"}]);
+    row["assignees"] =
+        json!([{"id": 9, "login": "owner", "avatar_url": "https://example.invalid/a.png"}]);
+    let fixture = FixtureFile::new(vec![row.clone()]);
+    let service = fixture.service();
+    let list = service.list_issues(1, 30, "all").await.unwrap();
+    assert_eq!(
+        list["items"][0]["labels"],
+        json!([{"name": "bug"}, {"name": "triaged"}])
+    );
+    assert_eq!(list["items"][0]["assignees"], json!([{"login": "owner"}]));
+    let text = serde_json::to_string(&list).unwrap();
+    assert!(!text.contains("LABEL_NODE"));
+    assert!(!text.contains("avatar_url"));
+    assert_eq!(service.get_issue(1).await.unwrap()["issue"], row);
 }
 
 #[tokio::test]
@@ -109,6 +137,11 @@ async fn detail_returns_the_full_original_record_only_after_an_explicit_request(
     );
     let details = service.get_issue(1).await.unwrap();
     assert_eq!(details["issue"], original);
+    assert_eq!(
+        list["items"][0]["labels"],
+        json!([{"name": "bug"}]),
+        "list labels should keep names after the full record is fetched"
+    );
     assert_eq!(details["comments_included"], false);
     assert_eq!(details["kind"], "issue");
     assert_eq!(service.get_issue(999).await.unwrap_err().code, "not_found");

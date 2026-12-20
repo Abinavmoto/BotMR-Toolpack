@@ -151,7 +151,7 @@ For a scan of 50 open issue and PR titles, send these `list_issues` arguments.
 {"page":1,"per_page":50,"state":"open","brief":true}
 ```
 
-Brief rows keep `number`, `title`, `html_url`, `state` and `kind`, with paging and check metadata on the response. Omit `brief` when IDs, labels, assignees, dates or comment counts are needed. Both list modes omit bodies. Toolpack still reads the GitHub page before selecting fields, so a smaller response to the model does not imply fewer bytes from GitHub.
+Brief rows keep `number`, `title`, `html_url`, `state` and `kind`, with paging and check metadata on the response. Omit `brief` when IDs, label names, assignee logins, dates or comment counts are needed. Default list rows keep those triage fields and drop nested GitHub label, assignee and pull-request metadata. Call `get_issue` for the original nested record. Both list modes omit bodies. Toolpack still reads the GitHub page before selecting fields, so a smaller response to the model does not imply fewer bytes from GitHub.
 
 ### Cover a complete queue
 

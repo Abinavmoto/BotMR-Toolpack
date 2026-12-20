@@ -830,6 +830,48 @@ fn parse_pagination(
     })
 }
 
+/// Default list rows keep label names, assignee logins and PR links.
+/// Nested GitHub metadata stays on the full record from `get_issue`.
+fn compact_list_nested(row: &mut Value) -> Result<(), GithubError> {
+    let object = row.as_object_mut().ok_or_else(invalid_response)?;
+    if let Some(labels) = object.get("labels").and_then(Value::as_array) {
+        let compact = labels
+            .iter()
+            .map(|label| {
+                let name = label
+                    .as_str()
+                    .or_else(|| label.get("name").and_then(Value::as_str))
+                    .ok_or_else(invalid_response)?;
+                Ok(json!({ "name": name }))
+            })
+            .collect::<Result<Vec<_>, GithubError>>()?;
+        object.insert("labels".into(), Value::Array(compact));
+    }
+    if let Some(assignees) = object.get("assignees").and_then(Value::as_array) {
+        let compact = assignees
+            .iter()
+            .map(|assignee| {
+                let login = assignee
+                    .get("login")
+                    .and_then(Value::as_str)
+                    .ok_or_else(invalid_response)?;
+                Ok(json!({ "login": login }))
+            })
+            .collect::<Result<Vec<_>, GithubError>>()?;
+        object.insert("assignees".into(), Value::Array(compact));
+    }
+    if let Some(Value::Object(pull_request)) = object.get("pull_request") {
+        let mut compact = serde_json::Map::new();
+        for key in ["url", "html_url"] {
+            if let Some(value) = pull_request.get(key) {
+                compact.insert(key.to_owned(), value.clone());
+            }
+        }
+        object.insert("pull_request".into(), Value::Object(compact));
+    }
+    Ok(())
+}
+
 fn checked_list(
     repository: &Repository,
     mut rows: Vec<Value>,
@@ -848,6 +890,9 @@ fn checked_list(
         let kind = validate_issue(row, repository, None, false)?.to_owned();
         if state != "all" && row["state"].as_str() != Some(state) {
             return Err(invalid_response());
+        }
+        if !brief {
+            compact_list_nested(row)?;
         }
         row.as_object_mut()
             .ok_or_else(invalid_response)?
@@ -884,7 +929,7 @@ fn checked_list(
         } else if brief {
             "github-issue-list-brief-v1"
         } else {
-            "github-issue-list-v1"
+            "github-issue-list-v2"
         }
         .into(),
         projections: vec![Projection {
