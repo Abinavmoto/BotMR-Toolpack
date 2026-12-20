@@ -5,14 +5,13 @@ These are drafts for the maintainer's account; they have not been posted.
 
 ## Short X post
 
-Built Toolpack in Rust.
+Why send every issue body to a coding agent just to scan titles?
 
-It checks and trims GitHub issue-list fields before they reach an AI agent.
-Full issue bodies are a separate tool call.
+I built BotMR Toolpack in Rust. On 12 synthetic GitHub records, the list went from 4,397 to 1,541 tokens. All 12 stayed in order.
 
-Open-source alpha. Looking for 5 developers to try it with their MCP setup.
+Run `toolpack demo` offline or try it in your browser.
 
-https://github.com/Abinavmoto/BotMR-Toolpack
+https://abinavmoto.github.io/BotMR-Toolpack/
 
 ## Follow-up with the measurement
 

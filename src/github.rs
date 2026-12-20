@@ -260,7 +260,16 @@ impl GithubService {
                     "Unable to read the GitHub fixture file.",
                 )
             })?;
-        let document = parse_response(&data)?;
+        Self::parse_fixture(repository, &data)
+    }
+
+    /// Validate an in-memory fixture using the same bounds and checks as a local file.
+    pub fn fixture_bytes(repository: &str, data: &[u8]) -> Result<Self, GithubError> {
+        Self::parse_fixture(Repository::parse(repository)?, data)
+    }
+
+    fn parse_fixture(repository: Repository, data: &[u8]) -> Result<Self, GithubError> {
+        let document = parse_response(data)?;
         let object = document.as_object().ok_or_else(invalid_response)?;
         let configured = object
             .get("repository")

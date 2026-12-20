@@ -1,3 +1,5 @@
+mod demo;
+
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, OpenOptions};
@@ -19,6 +21,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Measure a compact issue list and one full detail using embedded offline data.
+    Demo {
+        #[arg(long)]
+        json: bool,
+    },
     /// Run a local, read-only MCP connector over standard input/output.
     Mcp {
         #[command(subcommand)]
@@ -184,6 +191,13 @@ fn run_case(case: &Case, parent: &Path, encoding: &str) -> Result<report::Report
 
 fn run(cli: Cli) -> Result<u8, String> {
     match cli.command {
+        Command::Demo { json } => {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .map_err(|_| "cannot initialize the demo runtime".to_owned())?;
+            runtime.block_on(demo::run(json))?;
+            Ok(0)
+        }
         Command::Mcp {
             command: McpCommand::Github { repo, fixture },
         } => {

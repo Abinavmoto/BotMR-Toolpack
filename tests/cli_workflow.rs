@@ -161,3 +161,52 @@ fn stdin_preserves_unicode_and_special_token_text_is_ordinary() {
     assert_eq!(report["metrics"]["bytes"], text.len());
     assert!(report["metrics"]["tokens"].as_u64().unwrap() > 0);
 }
+
+#[test]
+fn demo_runs_from_an_empty_directory_and_leaves_no_files() {
+    let t = Temp::new();
+    let result = cli()
+        .arg("demo")
+        .current_dir(&t.0)
+        .env("GITHUB_TOKEN", "invalid credential")
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    assert!(result.stderr.is_empty());
+    assert_eq!(fs::read_dir(&t.0).unwrap().count(), 0);
+    let text = String::from_utf8(result.stdout).unwrap();
+    assert!(text.contains("12/12 rows in order"));
+    assert!(text.contains("64.95% fewer"));
+    assert!(text.contains("55.92% fewer"));
+    assert!(text.contains("Billing and task quality are unmeasured"));
+}
+
+#[test]
+fn demo_payloads_match_the_recorded_stdio_measurements() {
+    let evidence: Value = serde_json::from_str(include_str!(
+        "../docs/evidence/mcp-fixture-measurements.json"
+    ))
+    .unwrap();
+    let result = cli().args(["demo", "--json"]).output().unwrap();
+    assert!(result.status.success());
+    let demo: Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(demo["encoding"], "o200k_base");
+    for key in [
+        "raw_github_array_minified",
+        "list_issues_text",
+        "get_issue_1_text",
+    ] {
+        for metric in ["sha256", "tokens", "bytes"] {
+            assert_eq!(
+                demo["payloads"][key][metric],
+                evidence["payloads"][key][metric]
+            );
+        }
+    }
+    assert_eq!(demo["list_plus_one_detail_tokens"], 1938);
+    assert_eq!(demo["list_reduction_percent"], 64.95);
+    assert_eq!(demo["list_plus_one_detail_reduction_percent"], 55.92);
+    assert_eq!(demo["checks"]["checked_values"], 141);
+    assert_eq!(demo["checks"]["list_contains_body_fields"], false);
+    assert_eq!(demo["checks"]["detail_record_matches_source"], true);
+}

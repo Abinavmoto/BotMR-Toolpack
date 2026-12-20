@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="372" viewBox="0 0 1140 372" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub response text measured with o200k_base</title>
+  <desc id="desc">For the same twelve synthetic records, the minified raw array takes 4,397 tokens, the checked list takes 1,541, and the list and issue 1 together take 1,938.</desc>
+  <rect width="1140" height="372" fill="#F8F8F5" rx="16"/>
+  <g transform="translate(40 32)">
+    <rect width="40" height="40" fill="#FF5E20" rx="8"/>
+    <path fill="#151714" d="M8 9h24v5H8zm0 8.5h18v5H8zM8 26h12v5H8z"/>
+  </g>
+  <g fill="#151714" font-family="Arial, Helvetica, sans-serif">
+    <text x="96" y="63" font-size="32" font-weight="700">GitHub response text</text>
+    <text x="1100" y="60" font-size="22" text-anchor="end" fill="#52564F">12 synthetic records</text>
+    <path d="M40 96H1100M40 295H1100" stroke="#D6D8D2" stroke-width="1.5"/>
+    <g font-size="26">
+      <text x="40" y="145">Raw array</text>
+      <text x="40" y="205">List only</text>
+      <text x="40" y="265">List + issue #1</text>
+    </g>
+    <g fill="#E7E8E2">
+      <rect x="270" y="122" width="580" height="30" rx="4"/>
+      <rect x="270" y="182" width="580" height="30" rx="4"/>
+      <rect x="270" y="242" width="580" height="30" rx="4"/>
+    </g>
+    <!-- Linear scale, in o200k_base tokens. See docs/evidence/mcp-fixture-measurements.json. -->
+    <rect x="270" y="122" width="580" height="30" rx="4" fill="#151714"/>
+    <rect x="270" y="182" width="203.27" height="30" rx="4" fill="#FF5E20"/>
+    <rect x="270" y="242" width="255.64" height="30" rx="4" fill="#FF5E20"/>
+    <path d="M473.27 242v30" stroke="#F8F8F5" stroke-width="3"/>
+    <g font-size="29" text-anchor="end" font-weight="700">
+      <text x="1100" y="147">4,397 tokens</text>
+      <text x="1100" y="207">1,541 tokens</text>
+      <text x="1100" y="267">1,938 tokens</text>
+    </g>
+    <text x="40" y="343" font-size="23" font-weight="700">64.95% fewer tokens in the list</text>
+    <text x="1100" y="343" text-anchor="end" font-family="monospace" font-size="21" fill="#52564F">o200k_base</text>
+  </g>
+</svg>

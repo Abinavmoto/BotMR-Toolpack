@@ -36,7 +36,10 @@ ROOT_FILES = {
 }
 SOURCE_DIRS = {"src", "tests", "examples", "docs", "scripts", "THIRD_PARTY_LICENSES", ".github"}
 REQUIRED_FILES = ROOT_FILES | {
-    "src/main.rs", "src/lib.rs", "docs/INSTALL.md", "docs/FIRST_USERS.md",
+    "src/main.rs", "src/lib.rs", "src/demo.rs",
+    "docs/RELEASE_NOTES.md", "docs/CLI.md", "docs/assets/comparison.svg",
+    "docs/INSTALL.md", "docs/FIRST_USERS.md", "docs/site/index.html",
+    "docs/site/style.css", "docs/site/mark.svg", "docs/site/guide.js",
     "examples/suite.json", "examples/github-demo.json", "scripts/mcp_smoke.py",
 }
 
@@ -284,6 +287,8 @@ def smoke(root: Path, args: argparse.Namespace) -> None:
             binary.chmod(binary.stat().st_mode | 0o111)
         if run([str(binary), "--version"], cwd=extracted) != f"toolpack {data['version']}":
             fail("Extracted executable reported an unexpected version")
+        # Run outside the archive to ensure the demo really is self-contained.
+        print(run([str(binary), "demo"], cwd=destination))
         print(run([str(binary), "test", "examples/suite.json", "--json"], cwd=extracted))
         print(run([sys.executable, "scripts/mcp_smoke.py", "--binary", str(binary)], cwd=extracted))
     print(f"Extracted archive smoke test passed: {archive_path.name}")
@@ -308,19 +313,10 @@ def assemble(root: Path, args: argparse.Namespace) -> None:
     if checksums.exists():
         fail("SHA256SUMS already exists; refusing to overwrite")
     checksums.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    notes = (
-        f"# BotMR Toolpack v{data['version']}\n\n"
-        "An alpha for explicit JSON views, required-value checks, token budgets, and a GitHub stdio MCP server.\n\n"
-        "Download the archive for Linux x86-64 (musl), macOS Apple silicon, or Windows x86-64. "
-        "Each archive includes the executable, offline examples, source, documentation, and dependency notices. "
-        "Start with `docs/INSTALL.md` inside the archive. Rust is not required to run a downloaded executable.\n\n"
-        "Publication is gated on CI, target tests, and execution of the extracted archives' fixture and MCP protocol smoke tests. "
-        "This is not certification for every MCP client or evidence of improved downstream agent answers. "
-        "Projections intentionally remove fields; evaluate the intended task.\n\n"
-        "SHA256SUMS checks transfer integrity. Executables are not code-signed or notarised. "
-        "There is no hosted service, telemetry account, or required model subscription.\n\n"
-        f"Source commit: `{args.commit}`\n"
-    )
+    notes = (root / "docs/RELEASE_NOTES.md").read_text(encoding="utf-8").rstrip()
+    if notes.splitlines()[:1] != [f"# BotMR Toolpack v{data['version']}"]:
+        fail("Release notes must start with the requested version")
+    notes += f"\n\nSource commit: `{args.commit}`\n"
     (dist / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
     print(checksums.read_text(encoding="utf-8"))
 

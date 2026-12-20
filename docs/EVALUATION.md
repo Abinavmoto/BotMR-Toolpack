@@ -1,6 +1,6 @@
 # Evaluation evidence and limits
 
-Date: 14 December 2026. Version: 0.2.0-alpha.1.
+The original measurements and test counts below describe **0.2.0-alpha.1**, recorded on 14 December 2026. Starting in **0.2.0-alpha.2**, run `toolpack demo` to reproduce the payload comparison directly inside the executable. The script in section 2 exercises the MCP transport separately.
 
 This report separates deterministic data/protocol checks, actual GitHub API access, and model behavior. They answer different questions; a passing fixture is not a passing agent task.
 
@@ -73,7 +73,7 @@ A successful run of those four examples would establish a narrow integration res
 
 ## 5. Downloadable artifact checks
 
-[The first release run](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49214668410) passed all three target builds and extracted-archive checks. Publication then stopped at tag creation with HTTP 403; no tag or release was created. The CI credential fix had advanced the default branch's workflow files while the older release commit was building, consistent with [GitHub's documented workflow-permission restriction](https://docs.github.com/en/rest/releases/releases#create-a-release). A new request rebuilds the exact updated source. Publication now also checks that remote main still equals the triggering commit before creating any tag. Keep main unchanged through publication; if it advances, create a fresh request and rerun the gates.
+[The first release run](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49214668410) passed all three target builds and extracted-archive checks. Publication then stopped at tag creation with HTTP 403; no tag or release was created. The CI credential fix had advanced the default branch's workflow files while the older release commit was building, consistent with [GitHub's documented workflow-permission restriction](https://docs.github.com/en/rest/releases/releases#create-a-release). The [subsequent release run](https://github.com/Abinavmoto/BotMR-Toolpack/actions/runs/49215994618) published [v0.2.0-alpha.1](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-alpha.1) from commit `96c11af`. Publication now also checks that remote main still equals the triggering commit before creating any tag. Keep main unchanged through publication; if it advances, create a fresh request and rerun the gates.
 
 The release workflow tests stable Rust and Rust 1.88, then builds Linux x86-64 musl, macOS Apple silicon, and Windows x86-64. On each runner it executes the target tests, extracts the archive, runs the actual binary, checks the offline fixture suite, and opens an MCP session. It verifies uploaded draft downloads before publication. The release and workflow links are the evidence of completed remote platform runs; merely having a workflow file is not execution evidence.
 

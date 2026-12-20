@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.2 — 2026-12-20
+
+- Run `toolpack demo` with just the executable to compare a minified GitHub-style array, a checked issue list and one retrieved detail. Use `--json` for machine-readable measurements.
+- Verify record order, body omission and exact detail recovery on the embedded synthetic data. The command uses the same GitHub service as the MCP server and makes no network requests.
+- Explore the [interactive usage guide](https://abinavmoto.github.io/BotMR-Toolpack/), follow the new README walkthrough or consult the [CLI reference](docs/CLI.md).
+- Exercise the demo from each extracted release archive alongside the existing fixture and MCP checks.
+
 ## 0.2.0-alpha.1 — 2026-12-14
 
 ### Added

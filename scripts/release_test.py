@@ -31,6 +31,10 @@ class ReleaseGuards(unittest.TestCase):
         self.request = {"schema": 1, "version": VERSION, "prerelease": True,
                         "publish": True, "source": "triggering_commit"}
         self.write_manifest()
+        (self.root / "docs").mkdir()
+        (self.root / "docs/RELEASE_NOTES.md").write_text(
+            f"# BotMR Toolpack v{VERSION}\n\nTest release notes.\n", encoding="utf-8"
+        )
         (self.root / "Cargo.toml").write_text(
             f'[package]\nname = "botmr-toolpack"\nversion = "{VERSION}"\n', encoding="utf-8"
         )
@@ -59,6 +63,11 @@ class ReleaseGuards(unittest.TestCase):
         with patch.object(release, "verify_commit"):
             release.assemble(self.root, argparse.Namespace(commit=COMMIT))
         return dist
+
+    def test_release_notes_match_the_manifest(self):
+        (self.root / "docs/RELEASE_NOTES.md").write_text("# Stale notes", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "Release notes"):
+            self.make_archives()
 
     def test_manifest_requires_explicit_alpha_and_exact_cargo_version(self):
         self.assertEqual(release.manifest(self.root)["version"], VERSION)
