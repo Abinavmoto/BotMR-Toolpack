@@ -72,7 +72,7 @@ Set-Location .\botmr-toolpack-0.2.0-beta.1-x86_64-pc-windows-msvc
 .\toolpack.exe test examples/suite.json
 ```
 
-The demo compares 4,397 tokens of minified synthetic records with a 1,541-token list and one 397-token detail. Use `demo --json` for the individual counts and checks. It measures JSON response text only. The [interactive guide](https://abinavmoto.github.io/BotMR-Toolpack/) walks through the same example. Open `docs/site/index.html` from the extracted archive to follow along offline.
+The demo compares 4,397 tokens of minified synthetic records with a 1,203-token list and one 397-token detail. Use `demo --json` for the individual counts and checks. It measures JSON response text only. The [interactive guide](https://abinavmoto.github.io/BotMR-Toolpack/) walks through the same example. Open `docs/site/index.html` from the extracted archive to follow along offline.
 
 The extracted ZIP contains one top-level folder. Run all file examples **inside that folder**, beside `toolpack` or `toolpack.exe`. The binary alone is sufficient for `demo`. Keep `examples/` and `scripts/` in place for the fixture and smoke tests.
 

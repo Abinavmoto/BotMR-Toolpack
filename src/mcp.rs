@@ -141,7 +141,7 @@ fn definitions() -> Vec<Tool> {
     vec![
         Tool::new(
             "list_issues",
-            "List one page of issues and pull requests in the configured repository. Default rows include labels and assignees. Set brief=true for number, title, URL, state and kind only. Both views include pagination. Bodies and comments are omitted. All rows in the fetched page are retained. Use get_issue for body-dependent questions.",
+            "List one page of issues and pull requests in the configured repository. Default rows include compact labels and assignees. Set brief=true for number, title, URL, state and kind only. Both views include pagination. Bodies and comments are omitted. All rows in the fetched page are retained. Use get_issue for bodies and the original nested fields.",
             list_schema.as_object().expect("literal schema is an object").clone(),
         )
         .with_annotations(ToolAnnotations::new().read_only(true)),

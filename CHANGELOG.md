@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Compact default `list_issues` rows to label names, assignee logins and pull-request links. Full nested GitHub objects remain available from `get_issue`.
+- Replayed 50 live rust-lang/rust issues and recorded the smaller default-list payload.
+
 ## 0.2.0-beta.1 — 2026-12-20
 
 - Added `list_issues` with optional `brief: true` to retain number, title, link, state and kind. Existing calls keep the richer row shape.

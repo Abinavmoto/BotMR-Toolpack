@@ -31,11 +31,11 @@ Source: [machine-readable evidence](evidence/mcp-fixture-measurements.json).
 | Payload | UTF-8 bytes | `o200k_base` tokens |
 |---|---:|---:|
 | Minified raw GitHub-style array, 12 synthetic records | 18,770 | 4,397 |
-| Actual MCP list JSON text, including paging/check metadata | 5,141 | 1,541 |
+| Actual MCP list JSON text, including paging/check metadata | 3,838 | 1,203 |
 | Actual full record #1 detail JSON text | 1,713 | 397 |
-| List plus one detail, measured separately and summed | 6,854 | 1,938 |
+| List plus one detail, measured separately and summed | 5,551 | 1,600 |
 
-For this fixture, the list text is **64.95% smaller** than the minified raw array. List plus one scripted detail response is **55.92% smaller**. The list preserves all 12 rows, one PR, and 141 checked values. The returned detail exactly matches its original record.
+For this fixture, the list text is **72.64% smaller** than the minified raw array. List plus one scripted detail response is **63.61% smaller**. The list preserves all 12 rows, one PR, and 141 checked values. The returned detail exactly matches its original record.
 
 Reproduce from a source checkout or extracted archive:
 
@@ -52,7 +52,7 @@ The fixture includes deliberately repeated demonstration prose. It is not a rand
 
 Fetching many details can remove the apparent savings or increase total cost. A shorter list can also omit facts needed for a task. These figures do not establish a percentage reduction in total context, billed tokens, money, latency, or errors across agents.
 
-The earlier offline projection example remains independently reproducible with `toolpack test examples/suite.json`: minified 2,925 to 525 `o200k_base` tokens for its own narrower policy. Do not mix its 82.05% result with the new MCP list's 64.95% result; they use different fixtures and retained fields.
+The earlier offline projection example remains independently reproducible with `toolpack test examples/suite.json`: minified 2,925 to 525 `o200k_base` tokens for its own narrower policy. Do not mix its 82.05% result with the new MCP list's 72.64% result; they use different fixtures and retained fields.
 
 ## 3. Live public GitHub access: passed in CI
 

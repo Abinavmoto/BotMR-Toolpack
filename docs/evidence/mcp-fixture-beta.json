@@ -22,7 +22,7 @@
   "provenance": {
     "repository": "demo/toolpack",
     "fixture_sha256": "5294c2591e89f9b6c7f76ed6db5857502b96777adf1b5a2a82a3e8fdb41bf0e2",
-    "binary_sha256": "7eda965c46688d531a80d438d1b91ca69efbb5affb174ede991d71b6189296fa",
+    "binary_sha256": "461a1598259c5715ffcd9228c97599c6cd63aa0273b0875a752c7bffb2805a93",
     "server_version": "0.2.0-beta.1",
     "mcp_protocol_version": "2025-11-25"
   },
@@ -51,9 +51,9 @@
     },
     "list_issues_text": {
       "representation": "Exact MCP text block, including list pagination and preservation metadata",
-      "bytes": 5141,
-      "sha256": "4b93667f0aa8c71e332c67ce9c7a125adf3181a94f2911f5f474713d2630bcde",
-      "tokens": 1541
+      "bytes": 3838,
+      "sha256": "8f9077fafe5e7329a89c73d85582b673539afd56e5e325f28b83a79c100a889e",
+      "tokens": 1203
     },
     "get_issue_1_text": {
       "representation": "Exact MCP text block, including full issue 1 and its response metadata",
@@ -65,17 +65,17 @@
   "comparisons": {
     "list_only": {
       "response_text_payloads": 1,
-      "response_text_bytes_sum": 5141,
-      "response_text_tokens_sum": 1541,
-      "fewer_text_tokens_than_raw_array": 2856,
-      "text_token_reduction_percent_vs_raw_array": 64.95
+      "response_text_bytes_sum": 3838,
+      "response_text_tokens_sum": 1203,
+      "fewer_text_tokens_than_raw_array": 3194,
+      "text_token_reduction_percent_vs_raw_array": 72.64
     },
     "list_plus_one_detail": {
       "response_text_payloads": 2,
-      "response_text_bytes_sum": 6854,
-      "response_text_tokens_sum": 1938,
-      "fewer_text_tokens_than_raw_array": 2459,
-      "text_token_reduction_percent_vs_raw_array": 55.92
+      "response_text_bytes_sum": 5551,
+      "response_text_tokens_sum": 1600,
+      "fewer_text_tokens_than_raw_array": 2797,
+      "text_token_reduction_percent_vs_raw_array": 63.61
     }
   },
   "checks": {

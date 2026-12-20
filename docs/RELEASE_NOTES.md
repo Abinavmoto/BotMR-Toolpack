@@ -18,7 +18,7 @@ The new tool returns up to 10 conversation comments, newest ID first, with a def
 
 ## A better comparison
 
-In a local replay of 50 public rust-lang/rust issues, we listed five pages of ten and read five full records. A four-field projection used **8,853** response tokens. Toolpack brief used **9,323** including record kind, paging and checks. The default used **37,568** and the raw arrays with every body used **103,715**.
+In a local replay of 50 public rust-lang/rust issues, we listed five pages of ten and read five full records. A four-field projection used **12,560** response tokens. Toolpack brief used **13,030** including record kind, paging and checks. The default used **17,562** and the raw arrays with every body used **99,360**.
 
 [Inspect the method, schema overhead and crossover points](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-beta.1/docs/TRIAGE.md) or [vary how many bodies you open](https://abinavmoto.github.io/BotMR-Toolpack/#triage). These are o200k_base response-text counts for one sample. They exclude agent prompts and completions. No billing or quality improvement is claimed.
 
