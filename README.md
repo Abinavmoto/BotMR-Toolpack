@@ -2,30 +2,56 @@
 
 **BotMR Toolpack lets coding agents scan GitHub issues without reading every issue body.**
 
-**Which issue mentions Unicode?** In the bundled demo, issue #1 is **Preserve Unicode filenames**. **Which filename broke?** Open that one issue to find `café_தமிழ்.txt`.
+**Which issue mentions Unicode?** In the demo, the title of issue 1 gives it away. **Which filename was affected?** Open that issue to find `café_தமிழ்.txt`. **When should I retry?** The newest comment on issue 2 says to wait for the reset time.
 
-Toolpack runs locally as a read-only GitHub MCP server. It checks every row, keeps the list compact and returns full records on demand. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
+Toolpack runs locally as a read-only GitHub MCP server. It checks the rows on each page and exposes issue details and recent conversation comments through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
 
-[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [Evidence](docs/EVALUATION.md)
+[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md)
 
 [![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,541 and the list plus issue 1 takes 1,938.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 
 **What stayed in the list?** All 11 issues and one pull request, in order.
-The [recorded run](docs/evidence/mcp-fixture-measurements.json) checked 141 values.
+The [recorded run](docs/evidence/mcp-fixture-beta.json) checked 141 values.
 Fetching issue 1 added 397 tokens and returned the complete original record.
 
 These are `o200k_base` counts for response text in a [synthetic example](examples/github-demo.json)
-with repetitive issue bodies. The baseline is a minified GitHub-style
-array. The list includes paging and verification metadata. Asking for many
+with repetitive issue bodies. **The 64.95% figure compares the default list with a minified raw GitHub-style array.** An existing client may already strip issue bodies. A simple field selector can produce an even shorter list. The list includes paging and verification metadata. Asking for many
 details can erase the difference. The experiment excludes prompts, tool
 definitions, model output and provider billing.
 
+## How many tokens did a 50-issue replay use?
+
+In a [replay of 50 open issues from rust-lang/rust](docs/TRIAGE.md), the script
+read five pages of ten issues and requested the first five full records.
+The raw baseline already included all bodies, so it needed no detail calls.
+
+| Response format | List tokens | Detail tokens | Total |
+| --- | ---: | ---: | ---: |
+| Raw GitHub records, minified | 103,715 | 0 | 103,715 |
+| Four fields selected by hand | 2,467 | 6,386 | **8,853** |
+| Toolpack with `brief: true` | 2,937 | 6,386 | **9,323** |
+| Toolpack default | 31,182 | 6,386 | 37,568 |
+
+The four-field list was smallest. Toolpack's brief mode used 470 extra tokens
+to keep the record kind, pagination and checks. The default also includes
+labels, assignees and dates. Choose it when those fields affect your shortlist.
+These are `o200k_base` response counts from one sample. The script chose the
+five issues in advance and made no comment requests.
+
+## Triage an issue queue
+
+1. **Scan.** For labels or assignees, start with 10 records per page on busy repositories. For titles, try `"per_page": 50` and `"brief": true` to keep number, title, URL, state and kind plus page and check metadata. GitHub includes pull requests, so filter on `kind` before counting issues.
+2. **Investigate.** Read the full issue only if the list leaves a question unanswered. Request recent conversation comments when you need the latest update. Neither call retrieves inline PR reviews.
+3. **Check coverage.** Follow `next_page` with the same page size and state. Report partial results if a page fails or a limit is reached. Compare total response size across all calls against your current tool.
+
+If every task needs full bodies or entire discussions, the extra calls can cost more. Toolpack works best when a small shortlist answers most of the question.
+
 ## Run the offline demo
 
-[Download the v0.2.0-alpha.2 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-alpha.2)
+[Download the v0.2.0-beta.1 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1)
 for macOS on Apple silicon, Linux x86-64 or Windows x86-64.
 [Check the archive against `SHA256SUMS`](docs/INSTALL.md), extract it and
-open a terminal in the extracted directory. The demo needs only the binary.
+open a terminal in the directory containing `toolpack` (or `toolpack.exe`), `examples/` and `docs/`. The demo needs only the binary.
 It works offline without GitHub credentials, Python or a model. You can also open `docs/site/index.html` in your browser to read the guide offline.
 
 **macOS and Linux**
@@ -81,16 +107,19 @@ The client starts the binary and talks to it over standard input and output.
 
 [Codex CLI, Claude Code and Gemini CLI examples](docs/AGENT_INTEGRATION.md) · [Usage guide](https://abinavmoto.github.io/BotMR-Toolpack/#connect)
 
-Reconnect the server and try these two requests. Check the calls your client makes.
+Reconnect the server and try these three requests. Check the calls your client makes.
 
 > Use Toolpack to list open and closed records, including pull requests, on page 1 with 100 records per page. Which title mentions Unicode? Use only the list.
 
 > Now read issue 1. Give me the exact filename and resolution code from the body.
 
+> For issue 2, read only the latest conversation comment. When should I retry? Are any earlier comments missing?
+
 | Tool | Arguments | Expected result |
 | --- | --- | --- |
 | `list_issues` | `{"state":"all","page":1,"per_page":100}` | 12 rows. Issue 1 is **Preserve Unicode filenames**. No bodies. |
 | `get_issue` | `{"number":1}` | The body contains `café_தமிழ்.txt` and `FIX-001`. The comment thread stays out. |
+| `get_recent_comments` | `{"number":2,"limit":1}` | Retry after the reset time. One older comment is omitted. |
 
 To check the protocol without an agent, run
 `python3 scripts/mcp_smoke.py --binary ./toolpack` from the extracted directory.
@@ -109,9 +138,10 @@ explicitly. Public reads are subject to GitHub rate limits. For private
 repositories, set `GITHUB_TOKEN` in the server environment with read access
 limited to that repository. Keep credentials out of prompts and committed files.
 
-- **Paging.** A default page holds up to 20 open records. Follow `next_page` and check `page_limit_reached` before claiming a complete list. Use `kind` to distinguish pull requests.
-- **Large results.** Reduce `per_page` if the list exceeds 12,000 tokens or 256 KiB. The server rejects oversized pages instead of silently dropping rows. Details have a 1 MiB limit.
-- **Connection.** This alpha uses direct HTTPS to GitHub and ignores HTTP proxy settings. Toolpack provides a local stdio server only.
+- **Paging.** A default page holds up to 20 open records. Try `{"state":"open","page":1,"per_page":50}` on a large queue. Follow `next_page` and check `page_limit_reached` before claiming a complete list. Use `kind` to distinguish pull requests.
+- **Comments.** The default is three, newest first. Ask for up to ten. If `incomplete` is true, check `has_more` for older comments and `truncated` for clipped text. Open GitHub for the complete conversation.
+- **Large results.** Restart from page 1 with a smaller `per_page` if the list exceeds 12,000 tokens or 256 KiB. The server rejects oversized pages instead of silently dropping rows. Details have a 1 MiB limit.
+- **Connection.** This beta uses direct HTTPS to GitHub and ignores HTTP proxy settings. Toolpack provides a local stdio server only.
 
 ## Test your own JSON responses
 
@@ -124,7 +154,7 @@ flag, total count and pagination cursor. Try it on a separate offline example.
 ./toolpack verify examples/issues.raw.json issues-demo/optimized.json --policy examples/issues.policy.json
 ```
 
-Read `issues-demo/report.md` alongside `optimized.json`. Use a **new directory**
+Compare `issues-demo/original.json` with `issues-demo/optimized.json` and read `issues-demo/report.md`. Use a **new directory**
 for each run. The directory contains the full original input even if a budget
 or field check fails. Keep sensitive data out of shared reports and fixtures.
 
@@ -138,6 +168,10 @@ Expect exit code **3**. Run `./toolpack test examples/suite.json` to check
 all six cases, including a dropped row and a changed error flag.
 A passing policy proves that the declared fields and budgets held.
 Test separately that the agent can still complete its task.
+
+For a botMR pipeline, call these commands explicitly on a saved tool response.
+Forward the checked view only on success, and retain a way to fetch omitted data.
+This repository ships standalone tools. It does not automatically change an existing botMR deployment.
 
 [Write a policy](docs/CLI.md) · [Add a fixture to CI](docs/FIRST_USERS.md) · [Read the security notes](SECURITY.md)
 

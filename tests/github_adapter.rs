@@ -282,7 +282,7 @@ async fn the_page_limit_does_not_falsely_claim_the_repository_is_exhausted() {
 }
 
 #[tokio::test]
-#[ignore = "Read-only public GitHub smoke; requires network and consumes two API requests"]
+#[ignore = "Read-only public GitHub smoke; requires network and consumes up to five API requests"]
 async fn live_public_list_and_detail_smoke() {
     // CI may explicitly supply its short-lived job credential to avoid the
     // shared runner's anonymous quota. Ordinary local runs remain anonymous;
@@ -299,7 +299,90 @@ async fn live_public_list_and_detail_smoke() {
     assert_eq!(detail["issue"]["number"], number);
     assert_eq!(detail["comments_included"], false);
     assert!(detail["issue"].get("body").is_some());
-    println!(
-        "Public GitHub smoke passed: repository=rust-lang/rust, one list row, one detail record, issue_number={number}, authenticated={authenticated}."
+    // The newest issue may have no comments. Use a long-standing public
+    // conversation to exercise pagination without depending on a specific ID.
+    let recent = service.get_recent_comments(1, 3).await.unwrap();
+    assert_eq!(recent["number"], 1);
+    assert_eq!(recent["has_more"], true);
+    assert_eq!(recent["incomplete"], true);
+    let comments = recent["comments"].as_array().unwrap();
+    assert_eq!(comments.len(), 3);
+    assert!(
+        comments
+            .windows(2)
+            .all(|pair| pair[0]["id"].as_u64().unwrap() > pair[1]["id"].as_u64().unwrap())
     );
+    println!(
+        "Public GitHub smoke passed: repository=rust-lang/rust, one list row, one detail record, issue_number={number}, three recent comments on #1, authenticated={authenticated}."
+    );
+}
+
+fn with_comments(comments: Vec<Value>) -> GithubService {
+    let mut row = issue(1);
+    row["comments"] = json!(comments.len());
+    let fixture =
+        json!({"repository": "demo/toolpack", "issues": [row], "comments":{"1": comments}});
+    GithubService::fixture_bytes("demo/toolpack", fixture.to_string().as_bytes()).unwrap()
+}
+
+fn comment(id: u64, body: &str) -> Value {
+    json!({"id":id, "body":body, "user":{"login":"fixture-user","email":"UNSELECTED_PRIVATE"},
+        "html_url":format!("https://github.com/demo/toolpack/issues/1#issuecomment-{id}"),
+        "created_at":"2026-12-01T00:00:00Z", "updated_at":"2026-12-01T01:00:00Z"})
+}
+
+#[tokio::test]
+async fn comments_bound_recent_window_and_clip_only_at_utf8_boundaries() {
+    let mut newest = comment(3, &format!("{}தமிழ்", "x".repeat(1999)));
+    newest["user"] = Value::Null;
+    let service = with_comments(vec![comment(1, "oldest"), comment(2, "second"), newest]);
+    let result = service.get_recent_comments(1, 2).await.unwrap();
+    assert_eq!(result["comments"][0]["id"], 3);
+    assert_eq!(result["comments"][0]["body"].as_str().unwrap().len(), 1999);
+    assert_eq!(result["comments"][0]["body_truncated"], true);
+    assert_eq!(result["comments"][0]["author"], Value::Null);
+    assert_eq!(result["comments"][1]["body"], "second");
+    assert_eq!(result["comments"][1]["author"], "fixture-user");
+    assert_eq!(result["returned_count"], 2);
+    assert_eq!(result["total_comments"], 3);
+    assert_eq!(result["has_more"], true);
+    assert_eq!(result["truncated"], true);
+    assert_eq!(result["incomplete"], true);
+    assert!(!result.to_string().contains("UNSELECTED_PRIVATE"));
+    let all = service.get_recent_comments(1, 10).await.unwrap();
+    assert_eq!(all["has_more"], false);
+    assert_eq!(all["incomplete"], true);
+}
+
+#[tokio::test]
+async fn comments_reject_cross_issue_links_unsorted_rows_missing_sets_and_oversize() {
+    let mut wrong = comment(1, "PRIVATE_BODY");
+    wrong["html_url"] = json!("https://github.com/demo/toolpack/issues/2#issuecomment-1");
+    for rows in [
+        vec![wrong],
+        vec![comment(2, ""), comment(1, "")],
+        vec![comment(1, ""), comment(1, "")],
+    ] {
+        let err = with_comments(rows)
+            .get_recent_comments(1, 3)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, "invalid_response");
+        assert!(!err.to_string().contains("PRIVATE_BODY"));
+    }
+    let old = FixtureFile::new(vec![issue(1)]);
+    let err = old.service().get_recent_comments(1, 3).await.unwrap_err();
+    assert_eq!(err.code, "fixture_comments_unavailable");
+    // Four escaped-control bodies exceed the token budget but fit in 64 KiB.
+    // Ten exceed the byte limit before tokenization.
+    for count in [4, 10] {
+        let rows = (1..=count)
+            .map(|id| comment(id, &"\u{0001}".repeat(2000)))
+            .collect();
+        let err = with_comments(rows)
+            .get_recent_comments(1, 10)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, "comments_output_too_large");
+    }
 }

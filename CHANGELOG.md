@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-beta.1 — 2026-12-20
+
+- Added `list_issues` with optional `brief: true` to retain number, title, link, state and kind. Existing calls keep the richer row shape.
+- Added bounded `get_recent_comments` for issues and PR discussions. The tool reports older comments and clipped bodies separately. Inline reviews remain out of scope.
+- Published a [50-issue replay](docs/TRIAGE.md) with four baselines, full-record crossover counts and separate transport measurements. The browser guide lets you vary the number of details.
+- Added extracted-archive checks for the MCP measurement script, saved original and verified CLI projection. Clarified where those files live, the distinction between fixture testing and normal pagination, and how to use the offline CLI in a pipeline.
+
 ## 0.2.0-alpha.2 — 2026-12-20
 
 - Run `toolpack demo` with just the executable to compare a minified GitHub-style array, a checked issue list and one retrieved detail. Use `--json` for machine-readable measurements.

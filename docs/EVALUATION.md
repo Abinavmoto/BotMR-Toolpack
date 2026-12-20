@@ -1,5 +1,13 @@
 # Evaluation evidence and limits
 
+## Beta evidence
+
+The [public issue replay](TRIAGE.md) compares two checked lists, a four-field projection and raw arrays for the same 50 issues. Start there for a triage workload. The [beta synthetic measurement](evidence/mcp-fixture-beta.json) reproduces the original 12-record payloads with the updated fixture. Its additional comment data stays out of both the list and the full issue record.
+
+The release workflow checks all three tools, exercises the CLI walkthrough from each extracted ZIP and compares demo hashes with the actual MCP responses. The live smoke check also reads the newest three conversation comments on rust-lang/rust issue 1. [Check the workflow results](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for each release.
+
+## Historical alpha results
+
 The original measurements and test counts below describe **0.2.0-alpha.1**, recorded on 14 December 2026. Starting in **0.2.0-alpha.2**, run `toolpack demo` to reproduce the payload comparison directly inside the executable. The script in section 2 exercises the MCP transport separately.
 
 This report separates deterministic data/protocol checks, actual GitHub API access, and model behavior. They answer different questions; a passing fixture is not a passing agent task.
@@ -67,9 +75,9 @@ The installed client is `codex-cli 0.172.0-alpha.2`, and its normal login-status
 
 **Zero model tasks completed. This is a blocked trial, not a 0% answer-accuracy score.** No native Codex compatibility or quality improvement is inferred from a saved configuration or a protocol test.
 
-The repeatable runner [scripts/codex_trial.py](../scripts/codex_trial.py) contains four small tasks: paged open-issue listing excluding PRs; an exact Unicode filename/code from a body; PR detail plus comments-coverage reporting; and a missing record. It checks actual tool-call events and final answers, and rejects non-Toolpack data tools. Running it needs an installed, authenticated Codex CLI with writable runtime state and model connectivity. It uses that account's model quota.
+The repeatable runner [scripts/codex_trial.py](../scripts/codex_trial.py) now contains five small tasks, including a bounded comment read. The original four covered paged open-issue listing excluding PRs; an exact Unicode filename/code from a body; PR detail plus comments-coverage reporting; and a missing record. It checks actual tool-call events and final answers, and rejects non-Toolpack data tools. Running it needs an installed, authenticated Codex CLI with writable runtime state and model connectivity. It uses that account's model quota.
 
-A successful run of those four examples would establish a narrow integration result. It would still not be a representative agent-quality study or paired cost benchmark. Claude Code and Gemini CLI end-to-end runs have not been performed; their guides are documented configuration examples.
+A successful run of those examples would establish a narrow integration result. It would still not be a representative agent-quality study or paired cost benchmark. Claude Code and Gemini CLI end-to-end runs have not been performed; their guides are documented configuration examples.
 
 ## 5. Downloadable artifact checks
 
@@ -81,4 +89,4 @@ The release workflow tests stable Rust and Rust 1.88, then builds Linux x86-64 m
 
 Use sanitized real responses and a fixed set of realistic tasks, including cases requiring omitted bodies and comments, not only list-only questions. Compare an unprojected baseline with Toolpack using the same model/client/version and task conditions. Measure task correctness, missing facts, calls/retries, end-to-end latency, all input/output usage, and provider-reported billing where available. Report failed tasks and uncertainty, not just an average token reduction.
 
-Start with a small number of real users and retain clear alpha status. This release has no hosted availability promise, production support SLA, or general guarantee about all agents.
+Start with a small number of real users and retain explicit prerelease status. This release has no hosted availability promise, production support SLA, or general guarantee about all agents.

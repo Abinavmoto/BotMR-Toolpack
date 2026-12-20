@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://abinavmoto.github.io/BotMR-Toolpack/">
   <meta property="og:title" content="BotMR Toolpack · List issues. Fetch details on demand.">
-  <meta property="og:description" content="Explore a 12-record comparison, install the Rust CLI and connect your agent to a read-only GitHub MCP server.">
+  <meta property="og:description" content="Compare GitHub issue lists, look up a body or recent comments on demand, and try the separate local JSON policy checks.">
   <meta property="og:image" content="https://abinavmoto.github.io/BotMR-Toolpack/preview.png">
   <meta property="og:image:alt" content="Toolpack demo showing 1,541 tokens for a checked list of 12 synthetic records.">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,12 +34,12 @@
   <main class="wrap">
     <section class="intro" id="demo" aria-labelledby="title">
       <div>
-        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.2.0-alpha.2</a></p>
+        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.2.0-beta.1</a></p>
         <h1 id="title">List issues.<br>Fetch details<br>on demand<span>.</span></h1>
-        <p class="lead">Give your agent a compact list of GitHub issues. Toolpack checks every row and returns a full issue body only on request.</p>
+        <p class="lead">Give your agent a compact list of GitHub issues. Toolpack checks every row. Ask for a body or recent comments only when you need them.</p>
         <div class="actions">
           <a class="button" href="#install">Get started <span aria-hidden="true">↓</span></a>
-          <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Releases</a>
+          <a href="#triage">Compare approaches</a>
         </div>
       </div>
       <div class="panel">
@@ -48,7 +48,7 @@
           <span>12 synthetic records</span>
         </div>
         <div class="switch" role="group" aria-label="Compare response payloads" id="views">
-          <button type="button" data-view="raw" aria-pressed="false">Raw GitHub</button>
+          <button type="button" data-view="raw" aria-pressed="false">Raw array</button>
           <button type="button" data-view="list" aria-pressed="true">List only</button>
           <button type="button" data-view="detail" aria-pressed="false">List + #1</button>
         </div>
@@ -58,13 +58,43 @@
             <span id="delta">64.95% fewer</span>
           </div>
           <div class="meter" aria-hidden="true"><div id="fill"></div></div>
-          <div class="scale row"><span>0</span><span>4,397 raw tokens</span></div>
+          <div class="scale">Raw baseline · 4,397 tokens</div>
           <div class="excerpt">
             <code id="operation">list_issues</code>
             <p id="description">All 12 rows stay in order, including one pull request. The list keeps titles and links and omits bodies.</p>
           </div>
         </div>
-        <p class="note"><code>o200k_base</code> payload counts. Actual agent usage varies. <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">Method</a></p>
+        <p class="note">Synthetic data with repeated issue text. Counts use <code>o200k_base</code> for response text only. We did not measure billing. <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">Method</a></p>
+      </div>
+    </section>
+
+    <section class="step" id="triage" aria-labelledby="triage-title">
+      <div>
+        <span class="eyebrow">Public data / Local replay</span>
+        <h2 id="triage-title">Compare 50 real issues</h2>
+        <p>We replayed 50 open issues from <a href="https://github.com/rust-lang/rust/issues">rust-lang/rust</a> in five pages of ten. Move the slider to read more bodies in the recorded order.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/TRIAGE.md">Method and data</a>
+      </div>
+      <div>
+        <div class="row slider-label">
+          <label for="bodies">Issue bodies needed</label>
+          <output for="bodies" id="requested">5 of 50</output>
+        </div>
+        <input id="bodies" type="range" min="0" max="50" value="5" step="1" aria-describedby="scope">
+        <table>
+          <caption class="sr-only">Response tokens and calls for each list format</caption>
+          <thead><tr><th scope="col">List format</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+          <tbody>
+            <tr id="raw" data-tokens="103715"><th scope="row">Raw arrays</th><td>5</td><td>103,715</td></tr>
+            <tr id="four_fields" data-tokens="2467"><th scope="row">Four fields</th><td>10</td><td>8,853</td></tr>
+            <tr id="default" data-tokens="31182"><th scope="row">Toolpack default</th><td>10</td><td>37,568</td></tr>
+            <tr id="brief" data-tokens="2937"><th scope="row">Toolpack brief</th><td>10</td><td>9,323</td></tr>
+          </tbody>
+        </table>
+        <p id="comparison" aria-live="polite">The brief view uses 94,392 fewer response tokens than the raw arrays.</p>
+        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The default view also keeps labels, assignees and dates.</p>
+        <p>One brief page of 50 used 2,709 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
+        <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
       </div>
     </section>
 
@@ -85,12 +115,12 @@
         </div>
         <div id="archive">
           <p>Download the <a id="download" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Linux x86-64 ZIP</a> and compare its hash with the matching entry in <a id="checksums" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">SHA256SUMS</a>. The binaries are unsigned.</p>
-          <div class="snippet"><pre><code id="hash">sha256sum botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl.zip</code></pre></div>
+          <div class="snippet"><pre><code id="hash">sha256sum botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl.zip</code></pre></div>
           <p>If the hashes match, extract the ZIP and run the offline demo.</p>
         </div>
         <p id="source" hidden>Use Git and Rust 1.88 or newer. These commands build the tagged source in a local checkout.</p>
-        <div class="snippet"><pre><code id="setup">unzip botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl.zip
-cd botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl
+        <div class="snippet"><pre><code id="setup">unzip botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl.zip
+cd botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo</code></pre></div>
@@ -107,7 +137,7 @@ chmod +x toolpack
       <div>
         <span class="eyebrow">02 / Local MCP</span>
         <h2 id="connect-title">Connect an agent</h2>
-        <p>Your local client starts Toolpack over standard input and output. This alpha has no hosted connector URL.</p>
+        <p>Your local client starts Toolpack over standard input and output. This beta has no hosted connector URL.</p>
         <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/AGENT_INTEGRATION.md">Client guide</a>
       </div>
       <div>
@@ -118,7 +148,7 @@ chmod +x toolpack
         </div>
         <p id="register">Run this in the same terminal to register the synthetic fixture with Codex.</p>
         <div class="snippet"><pre><code id="config">codex mcp add toolpack -- "$PWD/toolpack" mcp github --repo demo/toolpack --fixture "$PWD/examples/github-demo.json"</code></pre></div>
-        <p>Reconnect the client and confirm it discovers <code>list_issues</code> and <code>get_issue</code>. These are setup examples. End-to-end client tests are <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">still pending</a>.</p>
+        <p>Reconnect and check for <code>list_issues</code>, <code>get_issue</code> and <code>get_recent_comments</code>. Each tool reads from one repository. See the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">client test results and limits</a> before relying on a particular setup.</p>
         <details>
           <summary>The terminal appears to hang</summary>
           <p>Running <code>toolpack mcp github</code> with a repository starts a server that waits for protocol messages. Use the offline Python test above or let the MCP client launch the server.</p>
@@ -129,17 +159,26 @@ chmod +x toolpack
     <section class="step" id="usage" aria-labelledby="usage-title">
       <div>
         <span class="eyebrow">03 / Walkthrough</span>
-        <h2 id="usage-title">Try two prompts</h2>
+        <h2 id="usage-title">Try the GitHub tools</h2>
         <p>Use the synthetic repository first. Check which tools your agent calls and compare its answers below.</p>
         <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/examples/github-demo.json">View the fixture</a>
       </div>
       <div>
-        <h3>List open issues across pages</h3>
-        <div class="snippet prompt"><pre><code>Use Toolpack to list open issues, excluding pull requests. Call list_issues with state=open and per_page=3. Follow next_page until it is null. Return numbers, titles and links. Skip issue bodies.</code></pre></div>
-        <p>Expect three list calls and seven issues, numbered 1, 2, 5, 6, 8, 9 and 12. The agent should exclude pull request #4.</p>
+        <h3>Scan open issues in one call</h3>
+        <div class="snippet prompt"><pre><code>Use Toolpack to list open issues, excluding pull requests. Call list_issues with state=open, per_page=50 and brief=true. Follow next_page only if present. Return numbers, titles and links. Skip issue bodies and comments.</code></pre></div>
+        <p>One call returns all eight open records in the fixture. Excluding pull request #4 leaves issues 1, 2, 5, 6, 8, 9 and 12.</p>
+        <p>Use <code>brief=true</code> for number, title, link, state and record kind, plus paging and verification data. Omit it to include IDs, labels, assignees, comment counts and dates as in the demo.</p>
         <h3>Read a single issue body</h3>
         <div class="snippet prompt"><pre><code>Use Toolpack to read issue #1. What exact filename and test resolution code appear in its body?</code></pre></div>
         <p>Look for <code>get_issue</code> with <code>{"number":1}</code>. The body contains <code>café_தமிழ்.txt</code> and <code>FIX-001</code>. The tool includes a comment count but omits the thread.</p>
+        <h3>Read the latest reply only when needed</h3>
+        <div class="snippet prompt"><pre><code>Use Toolpack to call get_recent_comments with number=2 and limit=1. What does the latest reply say about retries? Is there an older reply?</code></pre></div>
+        <p>Expect one of two comments. The newest says to retry only after the reset time. <code>has_more</code> is true because the older reply is outside the requested limit.</p>
+        <p>The default is three recent conversation comments, with a maximum of ten. Check <code>incomplete</code> before summarizing the thread. A clipped body sets <code>body_truncated</code>. Inline review comments on code are outside this tool’s scope.</p>
+        <details>
+          <summary>Test pagination with smaller pages</summary>
+          <p>Repeat the first prompt with <code>per_page=3</code>. This forces three list calls on the same fixture. The agent should still return the same seven issues. For routine use, choose a page size that fits the response budget and avoids unnecessary calls.</p>
+        </details>
         <details>
           <summary>Switch to a live GitHub repository</summary>
           <p>Keep the executable path in your client settings. Replace its argument list with the following array, removing the fixture option and path. Reconnect the client.</p>
@@ -160,17 +199,27 @@ chmod +x toolpack
 
     <section class="step" id="cli" aria-labelledby="cli-title">
       <div>
-        <span class="eyebrow">04 / Optional</span>
+        <span class="eyebrow">04 / Offline CLI</span>
         <h2 id="cli-title">Check local JSON</h2>
-        <p>Use the CLI on its own to select fields, enforce token budgets and check a saved result against a policy.</p>
+        <p>This separate workflow reads local files. The policy you edit here has no effect on the GitHub MCP tools, which use their own built-in rules.</p>
         <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/examples/issues.policy.json">Example policy</a>
       </div>
       <div>
-        <p>From the same directory, measure the sample, create a smaller view and verify it. Pick a new output directory for every run.</p>
-        <div class="snippet"><pre><code id="offline">./toolpack measure examples/issues.raw.json --json
-./toolpack optimize examples/issues.raw.json --policy examples/issues.policy.json --out first-run
-./toolpack verify examples/issues.raw.json first-run/optimized.json --policy examples/issues.policy.json --json</code></pre></div>
-        <p>Inspect <code>first-run/report.md</code> and the exit code. A failed check can still save a report. Keep <code>original.json</code> private because it holds the full input.</p>
+        <h3>Measure the original text</h3>
+        <p>From the same directory, count the exact input, including whitespace.</p>
+        <div class="snippet"><pre><code id="offline">./toolpack measure examples/issues.raw.json --json</code></pre></div>
+        <h3>Apply the sample policy</h3>
+        <p>Keep IDs, titles, states, URLs and labels. The policy also checks the total count, error flag and pagination cursor. Choose a fresh output directory each time.</p>
+        <div class="snippet"><pre><code id="optimize">./toolpack optimize examples/issues.raw.json --policy examples/issues.policy.json --out first-run</code></pre></div>
+        <p>Inspect <code>first-run/report.md</code> and the exit code. Even a failed check can save the full input in <code>first-run/original.json</code>. Keep that copy private.</p>
+        <h3>Verify the saved result</h3>
+        <div class="snippet"><pre><code id="verify">./toolpack verify examples/issues.raw.json first-run/optimized.json --policy examples/issues.policy.json --json</code></pre></div>
+        <p>Expect exit code 0. The candidate must match the declared view, stay within 1,100 tokens and cut the input token count by at least 30%. Test separately that your agent can answer its question with those fields.</p>
+        <details>
+          <summary>Try a candidate with a missing URL</summary>
+          <div class="snippet"><pre><code id="reject">./toolpack verify examples/issues.raw.json examples/issues.broken-url.json --policy examples/issues.policy.json --json</code></pre></div>
+          <p>Expect exit code 3 because a required field is missing. The <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/CLI.md">CLI reference</a> explains policy syntax and exit codes.</p>
+        </details>
       </div>
     </section>
   </main>

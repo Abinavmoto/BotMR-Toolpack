@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "scope": "Local replay of public API list records. No model or billing measurements.",
+  "provenance": {
+    "repository": "rust-lang/rust",
+    "api_version": "2026-03-10",
+    "source_pages": [
+      {
+        "url": "https://api.github.com/repos/rust-lang/rust/issues?state=open&per_page=100&sort=created&direction=desc&page=1",
+        "sha256": "432c443b46e4e36473b40d20b9e39ebb2dec4aebdc236ae3c8d796ab299c5289",
+        "rows": 100,
+        "captured_utc": "2026-12-20T03:34:28+00:00"
+      },
+      {
+        "url": "https://api.github.com/repos/rust-lang/rust/issues?state=open&per_page=100&sort=created&direction=desc&page=2",
+        "sha256": "7ed9fd1a78a0967899e2ba6687ddb7a2d5e34b434f66af1a3ec4f30229b16d0d",
+        "rows": 100,
+        "captured_utc": "2026-12-20T03:34:32+00:00"
+      }
+    ],
+    "fixture_sha256": "a9aa9a16d82cfc63fa401baca29bf1a2da3af23a4391d1ac7a30f00e616e2803",
+    "binary_sha256": "7eda965c46688d531a80d438d1b91ca69efbb5affb174ede991d71b6189296fa",
+    "toolpack_version": "0.2.0-beta.1",
+    "protocol": "2025-11-25"
+  },
+  "encoding": "o200k_base",
+  "issue_numbers_in_replay_order": [
+    167903,
+    167899,
+    167895,
+    167894,
+    167890,
+    167888,
+    167885,
+    167883,
+    167882,
+    167881,
+    167874,
+    167873,
+    167870,
+    167869,
+    167863,
+    167854,
+    167849,
+    167841,
+    167840,
+    167838,
+    167837,
+    167836,
+    167835,
+    167834,
+    167830,
+    167828,
+    167822,
+    167818,
+    167796,
+    167795,
+    167794,
+    167791,
+    167788,
+    167783,
+    167782,
+    167781,
+    167780,
+    167779,
+    167778,
+    167777,
+    167773,
+    167770,
+    167758,
+    167754,
+    167753,
+    167752,
+    167744,
+    167740,
+    167730,
+    167711
+  ],
+  "per_page": 10,
+  "details_requested": 5,
+  "minimal_fields": [
+    "number",
+    "title",
+    "html_url",
+    "state"
+  ],
+  "results": {
+    "raw": {
+      "page_tokens": [
+        13223,
+        22258,
+        20462,
+        23755,
+        24017
+      ],
+      "list_tokens": 103715,
+      "detail_tokens": 0,
+      "workload_tokens": 103715,
+      "list_and_detail_calls": 5,
+      "workload_reduction_vs_raw_pct": 0.0,
+      "first_detail_count_at_or_above_raw": null
+    },
+    "four_fields": {
+      "page_tokens": [
+        466,
+        550,
+        532,
+        454,
+        465
+      ],
+      "list_tokens": 2467,
+      "detail_tokens": 6386,
+      "workload_tokens": 8853,
+      "list_and_detail_calls": 10,
+      "workload_reduction_vs_raw_pct": 91.46,
+      "first_detail_count_at_or_above_raw": 48
+    },
+    "default": {
+      "page_tokens": [
+        4637,
+        5525,
+        7376,
+        6968,
+        6676
+      ],
+      "list_tokens": 31182,
+      "detail_tokens": 6386,
+      "workload_tokens": 37568,
+      "list_and_detail_calls": 10,
+      "workload_reduction_vs_raw_pct": 63.78,
+      "first_detail_count_at_or_above_raw": 36
+    },
+    "brief": {
+      "page_tokens": [
+        560,
+        644,
+        626,
+        548,
+        559
+      ],
+      "list_tokens": 2937,
+      "detail_tokens": 6386,
+      "workload_tokens": 9323,
+      "list_and_detail_calls": 10,
+      "workload_reduction_vs_raw_pct": 91.01,
+      "first_detail_count_at_or_above_raw": 48
+    }
+  },
+  "cumulative_detail_tokens_from_zero": [
+    0,
+    1393,
+    2652,
+    3845,
+    4736,
+    6386,
+    7658,
+    9195,
+    10420,
+    11661,
+    13421,
+    15362,
+    21826,
+    23942,
+    25093,
+    27059,
+    28831,
+    30953,
+    32644,
+    34414,
+    35877,
+    37473,
+    39014,
+    40846,
+    42387,
+    46213,
+    48003,
+    49456,
+    52688,
+    54723,
+    56537,
+    59285,
+    60982,
+    62629,
+    68464,
+    71446,
+    74010,
+    75260,
+    76564,
+    78901,
+    80490,
+    82082,
+    83827,
+    87699,
+    90520,
+    92196,
+    98330,
+    99478,
+    101582,
+    103087,
+    104705
+  ],
+  "brief_pagination": {
+    "single_page_tokens": 2709,
+    "multiple_page_tokens": 2937,
+    "extra_tokens": 228,
+    "extra_calls": 4
+  },
+  "tool_names": [
+    "list_issues",
+    "get_issue",
+    "get_recent_comments"
+  ],
+  "minified_tool_definitions_tokens": 431,
+  "stdio": {
+    "default": {
+      "setup": {
+        "sent": {
+          "messages": 3,
+          "utf8_bytes": 273,
+          "tokens": 83
+        },
+        "received": {
+          "messages": 2,
+          "utf8_bytes": 2718,
+          "tokens": 602
+        }
+      },
+      "list": {
+        "sent": {
+          "messages": 5,
+          "utf8_bytes": 655,
+          "tokens": 210
+        },
+        "received": {
+          "messages": 5,
+          "utf8_bytes": 111362,
+          "tokens": 32383
+        }
+      },
+      "workload": {
+        "sent": {
+          "messages": 10,
+          "utf8_bytes": 1193,
+          "tokens": 375
+        },
+        "received": {
+          "messages": 10,
+          "utf8_bytes": 135320,
+          "tokens": 39129
+        }
+      }
+    },
+    "brief": {
+      "setup": {
+        "sent": {
+          "messages": 3,
+          "utf8_bytes": 273,
+          "tokens": 83
+        },
+        "received": {
+          "messages": 2,
+          "utf8_bytes": 2718,
+          "tokens": 602
+        }
+      },
+      "list": {
+        "sent": {
+          "messages": 5,
+          "utf8_bytes": 720,
+          "tokens": 230
+        },
+        "received": {
+          "messages": 5,
+          "utf8_bytes": 12667,
+          "tokens": 3192
+        }
+      },
+      "workload": {
+        "sent": {
+          "messages": 10,
+          "utf8_bytes": 1258,
+          "tokens": 395
+        },
+        "received": {
+          "messages": 10,
+          "utf8_bytes": 36625,
+          "tokens": 9938
+        }
+      }
+    }
+  }
+}

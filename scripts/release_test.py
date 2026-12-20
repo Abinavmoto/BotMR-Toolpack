@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True
 import release
 
 
-VERSION = "0.2.0-alpha.1"
+VERSION = "0.2.0-beta.1"
 COMMIT = "a" * 40
 
 
@@ -69,7 +69,7 @@ class ReleaseGuards(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Release notes"):
             self.make_archives()
 
-    def test_manifest_requires_explicit_alpha_and_exact_cargo_version(self):
+    def test_manifest_requires_explicit_prerelease_and_exact_cargo_version(self):
         self.assertEqual(release.manifest(self.root)["version"], VERSION)
         for field, value in [("publish", False), ("prerelease", 1), ("source", "main"),
                              ("version", "0.2.0"), ("version", "0.2.0-alpha.2")]:
@@ -81,6 +81,16 @@ class ReleaseGuards(unittest.TestCase):
                     release.manifest(self.root)
                 self.request[field] = original
         self.write_manifest()
+
+    def test_stable_and_unknown_channels_rejected_even_if_cargo_matches(self):
+        for version in ["0.2.0", "0.2.0-rc.1", "0.2.0-beta", "0.2.0-beta.1+build"]:
+            self.request["version"] = version
+            self.write_manifest()
+            (self.root / "Cargo.toml").write_text(
+                f'[package]\nname = "botmr-toolpack"\nversion = "{version}"\n', encoding="utf-8"
+            )
+            with self.assertRaisesRegex(RuntimeError, "explicit X.Y.Z"):
+                release.manifest(self.root)
 
     def test_publication_context_requires_main_push_and_matching_source(self):
         event = self.root / "event.json"

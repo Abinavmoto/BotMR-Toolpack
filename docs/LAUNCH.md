@@ -1,39 +1,30 @@
-# Alpha launch copy
+# Beta launch copy
 
-Use the release link only after the alpha and its platform downloads are public.
-These are drafts for the maintainer's account; they have not been posted.
+Use the release link only after the beta and its platform downloads are public.
+These are drafts for the maintainer's account. They have not been posted.
 
 ## Short X post
 
 Why send every issue body to a coding agent just to scan titles?
 
-I built BotMR Toolpack in Rust. On 12 synthetic GitHub records, the list went from 4,397 to 1,541 tokens. All 12 stayed in order.
+I built BotMR Toolpack, a local Rust MCP server. The beta lets you scan titles, open one issue and check its latest comments.
 
-Run `toolpack demo` offline or try it in your browser.
+Try the offline demo and see the 50-issue comparison.
 
 https://abinavmoto.github.io/BotMR-Toolpack/
 
 ## Follow-up with the measurement
 
-The included synthetic example:
+Scanning 50 real Rust issues and opening five gave us 9,323 response tokens in brief mode. Selecting four fields by hand used 8,853.
 
-- Raw records: 4,397 tokens
-- Checked list: 1,541
-- List + one full issue: 1,938
-
-All 12 records stay in order. A body-only marker appears only when the detail
-tool is called.
-
-These are `o200k_base` payload measurements on demo data. Real agent quality and
-total bills need separate testing. The fixture and measurement script are in
-the repo so anyone can reproduce it.
+The extra 470 tokens covered record kind, paging and checks. See the [study](TRIAGE.md) for the script and limits.
 
 ## What to ask early testers
 
-Try the bundled fixture first, then one repository you know. Tell us:
+Try the bundled fixture first, then one repository you know. Include the following in your feedback.
 
 1. Which client/version and OS did you use?
-2. Did it connect, discover both tools, and complete your actual task?
+2. Did it connect, discover all three tools, and complete your actual task?
 3. Did the task need issue bodies or comment threads?
 4. What made installation or use confusing?
 
@@ -45,7 +36,7 @@ count or forecast.
 ## Release links
 
 - [Repository](https://github.com/Abinavmoto/BotMR-Toolpack)
-- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases)
+- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1)
 - [Install](INSTALL.md)
 - [Agent setup](AGENT_INTEGRATION.md)
 - [Evidence and limits](EVALUATION.md)

@@ -1,11 +1,11 @@
 # Connect Toolpack to an agent
 
 Toolpack runs as a small local program that your MCP client starts. The client
-asks it for issues; Toolpack fetches and checks the data, then returns a smaller
-list. A separate request retrieves an issue body when needed. The model does not
+asks it for issues. Toolpack fetches and checks the data, then returns a smaller
+list. Separate requests retrieve a full record or recent conversation comments. The model does not
 perform the projection, and no model subscription is required by Toolpack itself.
 
-This alpha exposes **one repository-bound GitHub connector over local stdio**.
+This beta exposes **one repository-bound GitHub connector over local stdio**.
 It does not intercept unrelated tools in an agent, install itself into every
 conversation, or expose a hosted URL. If the agent calls a different GitHub tool,
 that response does not pass through Toolpack.
@@ -13,12 +13,11 @@ that response does not pass through Toolpack.
 ## 1. Install and check the binary
 
 Follow [INSTALL.md](INSTALL.md), then use the binary's absolute path below.
-On Windows, the executable is `toolpack.exe`. The example paths are placeholders;
-replace them with your actual extracted or installed paths.
+On Windows, the executable is `toolpack.exe`. The example paths are placeholders. Replace them with your actual extracted or installed paths.
 
 ```sh
 /absolute/path/to/toolpack --version
-python scripts/mcp_smoke.py --binary /absolute/path/to/toolpack
+python3 scripts/mcp_smoke.py --binary /absolute/path/to/toolpack
 ```
 
 Run the smoke command from the extracted release directory. It starts a real
@@ -27,7 +26,7 @@ this test, not for the Toolpack server itself.
 
 ## 2. Start with synthetic data
 
-The launch command your client must run is:
+Configure the client to launch Toolpack with the fixture path.
 
 ```sh
 /absolute/path/to/toolpack mcp github --repo demo/toolpack \
@@ -39,44 +38,44 @@ an agent client, or use the smoke test above to send those messages.
 
 ### Codex CLI
 
-The installed CLI's `codex mcp add --help` documents this registration syntax:
+Register the fixture server with Codex CLI. Check `codex mcp add --help` if your version uses different flags.
 
 ```sh
 codex mcp add toolpack -- /absolute/path/to/toolpack mcp github \
   --repo demo/toolpack --fixture /absolute/path/to/examples/github-demo.json
 ```
 
-Then open Codex and ask:
+Try the following **pagination test** with an MCP client. A page size of three forces multiple calls on the small fixture. For day-to-day triage, start with 50.
+
+Open Codex and ask the following questions.
 
 > Use Toolpack to list every open issue, excluding pull requests. Fetch three
 > records per page and follow the next-page information. Return issue numbers,
 > titles, and links. Do not fetch issue bodies for this task.
 
-Next ask:
-
 > Use Toolpack to read issue 1. What exact Unicode filename and test resolution
 > code appear in its body?
 
-The first task needs only `list_issues`. The second needs `get_issue`. Those
-prompts deliberately test the reason for having two tools.
+> Use Toolpack to get the newest conversation comment on issue 2. Request one comment. What did it suggest, and were any older comments omitted?
 
-For a repeatable four-task exercise using an installed, authenticated Codex CLI:
+Expect seven open issues (1, 2, 5, 6, 8, 9 and 12). Exclude pull request 4 by checking `kind`. The first task needs only `list_issues`. The second needs `get_issue` and should return `café_தமிழ்.txt` and `FIX-001`. The third uses `get_recent_comments` and should report that the caller must wait for the reset time, with one earlier comment omitted.
+
+Run the five-task exercise after signing in to Codex CLI.
 
 ```sh
-python scripts/codex_trial.py --binary /absolute/path/to/toolpack \
+python3 scripts/codex_trial.py --binary /absolute/path/to/toolpack \
   --output codex-trial.json
 ```
 
 This uses the account's model quota. It launches ephemeral read-only sessions,
 does not change persistent MCP configuration, and records actual tool calls and
-answers. It is a small integration exercise; it is not a provider billing or
-general answer-quality benchmark. See [EVALUATION.md](EVALUATION.md) for what was
+answers. It measures tool use on these examples only. Billing and broader answer quality need separate tests. See [EVALUATION.md](EVALUATION.md) for what was
 actually executed in the release environment and any blockers.
 
 ### Claude Code
 
 The official [local stdio setup guide](https://code.claude.com/docs/en/mcp)
-documents the following command form:
+covers the registration options used below.
 
 ```sh
 claude mcp add --transport stdio toolpack -- /absolute/path/to/toolpack \
@@ -84,14 +83,14 @@ claude mcp add --transport stdio toolpack -- /absolute/path/to/toolpack \
   --fixture /absolute/path/to/examples/github-demo.json
 ```
 
-Check `/mcp` in Claude Code and use the same two prompts. This is a documented
-configuration example; a Claude Code end-to-end test has not been completed for
+Check `/mcp` in Claude Code and use the same three prompts. This is a documented
+configuration example. A Claude Code end-to-end test has not been completed for
 this release. A saved configuration alone does not establish working tool calls.
 
 ### Gemini CLI
 
 The official [MCP server guide](https://geminicli.com/docs/tools/mcp-server/)
-supports a command and arguments under `mcpServers` in Gemini CLI settings:
+shows how to add a local command under `mcpServers` in Gemini CLI settings.
 
 ```json
 {
@@ -110,7 +109,7 @@ supports a command and arguments under `mcpServers` in Gemini CLI settings:
 Merge this entry into your settings rather than replacing existing settings.
 Check `gemini mcp list`, then use the same prompts. A Gemini CLI end-to-end test
 has not been completed for this release. Keep the client's normal permission
-prompts; the example does not enable automatic trust.
+prompts. The example does not enable automatic trust.
 
 ### ChatGPT, Claude chat, or Gemini mobile/web apps
 
@@ -122,7 +121,7 @@ access controls and client-specific compatibility checks.
 
 ## 3. Point at a real repository
 
-Replace the fixture launch arguments with:
+Remove the fixture path and launch the server with one live repository.
 
 ```sh
 /absolute/path/to/toolpack mcp github --repo Abinavmoto/BotMR-Toolpack
@@ -134,25 +133,41 @@ server process using the client's supported environment/secret configuration.
 Use repository-limited read access. Do not put a real token in a prompt, a tool
 argument, a public example, or a committed settings file.
 
-The connector uses direct HTTPS to `api.github.com`. This alpha deliberately
+The connector uses direct HTTPS to `api.github.com`. This beta deliberately
 does not use HTTP proxy environment variables. A network that requires a proxy
-may return a safe `network_error`; that is not an empty issue list.
+may return a safe `network_error`. Treat the result as unavailable.
 
-The server exposes only:
+## 4. Choose the smallest view that answers the question
 
 | Tool | Arguments | What the agent receives |
 |---|---|---|
-| `list_issues` | `page` 1–100, `per_page` 1–100, `state` open/closed/all; defaults 1/20/open | One checked list page and explicit pagination |
-| `get_issue` | Positive `number` | Full issue/PR record including body; no comment thread |
+| `list_issues` | `page` and `per_page` from 1 to 100, `state` open/closed/all, optional `brief` | One checked page. Defaults to page 1, 20 open records and `brief: false`. |
+| `get_issue` | Positive `number` | A full issue or PR record including the body. The count of comments is separate from their content. |
+| `get_recent_comments` | Positive `number`, optional `limit` from 1 to 10 (default 3) | Recent issue or PR conversation comments in descending ID order. Inline code reviews use a different GitHub endpoint and are out of scope. |
 
-Do not assume one page is the whole repository. Follow `next_page`; if
-`page_limit_reached` is true, the result is incomplete beyond this alpha's page
-limit. Live GitHub changes can move records between pages. `get_issue` performs
-a fresh read and can differ from an earlier list.
+For a scan of 50 open issue and PR titles, send these `list_issues` arguments.
 
-If a dense list exceeds its budget, the server returns an error. Ask for a
-smaller `per_page`. It does not quietly remove rows. If a full detail exceeds
-the detail limit, it fails instead of truncating the body.
+```json
+{"page":1,"per_page":50,"state":"open","brief":true}
+```
+
+Brief rows keep `number`, `title`, `html_url`, `state` and `kind`, with paging and check metadata on the response. Omit `brief` when IDs, labels, assignees, dates or comment counts are needed. Both list modes omit bodies. Toolpack still reads the GitHub page before selecting fields, so a smaller response to the model does not imply fewer bytes from GitHub.
+
+### Cover a complete queue
+
+Follow `next_page` with the same `per_page` and `state`. Stop at a null next page or a page limit. If `page_limit_reached` is true, report incomplete coverage. Live changes can move rows between calls, so deduplicate by repository and number. Details and comments also use fresh reads.
+
+If a page exceeds 12,000 tokens or 256 KiB, start again from page 1 with fewer records per page. Changing page size halfway changes the offsets. A full detail above 1 MiB fails. Treat errors as missing evidence.
+
+### Read the latest discussion
+
+Try `get_recent_comments` with `{"number":2,"limit":1}` in fixture mode. The latest comment contains the retry instruction. The output flags distinguish two ways the result can be partial.
+
+- `has_more` signals that older comments were omitted.
+- `truncated` signals at least one clipped body. Each body is bounded to 2,000 UTF-8 bytes.
+- `incomplete` combines both signals. Check individual `body_truncated` flags, then open the thread on GitHub if more context is needed.
+
+A live call can require up to three GitHub requests, including the issue count lookup. Account for these requests and all returned text before comparing the workflow with a direct fetch. The [triage study](TRIAGE.md) describes its particular set of calls.
 
 ## What to send in a bug report
 

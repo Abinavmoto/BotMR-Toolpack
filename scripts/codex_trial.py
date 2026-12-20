@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run four small, real Codex-agent tasks against Toolpack's synthetic fixture.
+"""Run five small, real Codex-agent tasks against Toolpack's synthetic fixture.
 
 Requires a separately installed and authenticated Codex CLI. Uses that account's
 model quota. This is an integration exercise, not an A/B billing or quality study.
@@ -59,6 +59,12 @@ def run(binary, fixture, codex, state_dir=None):
             "\"resolution_code\":string,\"comments_included\":boolean}.",
             {"kind": "pull_request", "title": source["issues"][3]["title"],
              "resolution_code": "FIX-004", "comments_included": False},
+        ),
+        (
+            "recent_comment",
+            "Read only the newest comment on issue 2 with get_recent_comments and limit=1. "
+            'Return JSON {"id":integer,"has_more":boolean,"body_truncated":boolean}.',
+            {"id": 90003, "has_more": True, "body_truncated": False},
         ),
         (
             "missing_record",
@@ -127,6 +133,9 @@ def run(binary, fixture, codex, state_dir=None):
             if name == "paged_open_issues":
                 passed = passed and all(call["tool"] == "list_issues" for call in calls)
                 passed = passed and len(calls) >= 3
+            elif name == "recent_comment":
+                passed = passed and len(calls) == 1 and calls[0]["tool"] == "get_recent_comments"
+                passed = passed and calls[0]["arguments"] == {"number": 2, "limit": 1}
             elif name in ("body_dependent_unicode", "pull_request_detail", "missing_record"):
                 passed = passed and any(call["tool"] == "get_issue" for call in calls)
             results.append({"case": name, "passed": passed,

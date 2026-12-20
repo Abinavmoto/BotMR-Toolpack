@@ -99,6 +99,7 @@ class StdioClient:
         self.stdout_reader.join(timeout=5)
         self.stderr_reader.join(timeout=5)
         stderr = "".join(self.errors)
+        require("COMMENT_ONLY_SENTINEL" not in stderr, "Comment text logged on stderr")
         require(DETAIL_MARKER not in stderr, "Raw issue body was logged on stderr")
         require(INPUT_SECRET not in stderr, "A supplied credential was logged on stderr")
         while not self.lines.empty():
@@ -140,8 +141,8 @@ def run(binary, fixture):
         checks.append("initialize_and_initialized")
 
         discovery = client.rpc("tools/list")["result"]
-        require([tool["name"] for tool in discovery["tools"]] == ["list_issues", "get_issue"],
-                "Expected exactly list_issues and get_issue")
+        require([tool["name"] for tool in discovery["tools"]] == ["list_issues", "get_issue", "get_recent_comments"],
+                "Expected the three read-only GitHub tools")
         for tool in discovery["tools"]:
             require(tool["inputSchema"]["additionalProperties"] is False, "Tool schema allowed extra fields")
             require(tool["annotations"]["readOnlyHint"] is True, "Tool did not advertise read-only behavior")
@@ -166,11 +167,34 @@ def run(binary, fixture):
         require(seen == [issue["number"] for issue in issues], "Rows were lost, reordered, or duplicated")
         checks.extend(["projection_before_response", "pagination_preserves_all_rows"])
 
+        brief = client.call("list_issues", {"state": "all", "per_page": 50, "brief": True})
+        expected = [{"number": row["number"], "title": row["title"], "state": row["state"],
+                     "html_url": row["html_url"], "kind": "pull_request" if "pull_request" in row else "issue"}
+                    for row in issues]
+        require(brief["items"] == expected, "Brief view must retain exactly five fields in source order")
+        require(not brief["has_more"] and brief["checked_values"] == 9 + 5 * len(issues),
+                "Brief view checks or pagination differed")
+        checks.append("brief_scan")
+
         detail = client.call("get_issue", {"number": detail_source["number"]})
         require(DETAIL_MARKER in detail["issue"]["body"], "Details could not be retrieved on demand")
         require(detail["comments_included"] is False, "Details incorrectly claimed to include comments")
         checks.append("on_demand_details")
 
+        recent = client.call("get_recent_comments", {"number": 2, "limit": 1})
+        require(recent["returned_count"] == 1 and recent["total_comments"] == 2,
+                "Expected one of two fixture comments")
+        require(recent["incomplete"] and recent["has_more"] and not recent["truncated"],
+                "A bounded tail must indicate older comments are missing")
+        require(recent["comments"][0]["id"] == 90003
+                and "COMMENT_ONLY_SENTINEL" in recent["comments"][0]["body"],
+                "Expected newest fixture comment")
+        require("COMMENT_ONLY_SENTINEL" not in json.dumps(brief), "Comment text leaked to the scan")
+        checks.append("bounded_recent_comments")
+
+        client.call("list_issues", {"brief": "true"}, error=True)
+        client.call("get_recent_comments", {"number": 2, "limit": 11}, error=True)
+        client.call("get_recent_comments", {"number": 2, "token": INPUT_SECRET}, error=True)
         invalid = client.call("list_issues", {"repository": "other/repo", "token": INPUT_SECRET}, error=True)
         require(invalid["code"] == "invalid_arguments", "Extra arguments were not rejected")
         client.call("list_issues", {"per_page": 101}, error=True)

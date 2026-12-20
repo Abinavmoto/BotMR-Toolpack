@@ -20,6 +20,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+mod comments;
+pub use comments::{MAX_COMMENT_BODY_BYTES, MAX_COMMENTS, MAX_COMMENTS_BYTES, MAX_COMMENTS_TOKENS};
+
 pub const MAX_PAGE: u32 = 100;
 pub const MAX_PER_PAGE: u32 = 100;
 pub const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;
@@ -41,6 +44,7 @@ const LIST_FIELDS: &[&str] = &[
     "pull_request",
     "kind",
 ];
+const BRIEF_FIELDS: &[&str] = &["number", "title", "html_url", "state", "kind"];
 const REQUIRED_FIELDS: &[&str] = &[
     "id",
     "number",
@@ -169,7 +173,10 @@ impl Repository {
 #[derive(Clone)]
 enum Source {
     Live(Client),
-    Fixture(Arc<[Value]>),
+    Fixture {
+        issues: Arc<[Value]>,
+        comments: Arc<serde_json::Map<String, Value>>,
+    },
 }
 
 /// Clone-safe service bound at startup to one repository.
@@ -298,7 +305,13 @@ impl GithubService {
         }
         Ok(Self {
             repository,
-            source: Source::Fixture(issues.clone().into()),
+            source: Source::Fixture {
+                issues: issues.clone().into(),
+                comments: Arc::new(match object.get("comments") {
+                    None => serde_json::Map::new(),
+                    Some(value) => value.as_object().ok_or_else(invalid_response)?.clone(),
+                }),
+            },
         })
     }
 
@@ -307,7 +320,7 @@ impl GithubService {
     }
 
     pub fn is_fixture(&self) -> bool {
-        matches!(self.source, Source::Fixture(_))
+        matches!(self.source, Source::Fixture { .. })
     }
 
     /// Return one checked, bounded page. A page includes both issues and PRs.
@@ -317,9 +330,22 @@ impl GithubService {
         per_page: u32,
         state: &str,
     ) -> Result<Value, GithubError> {
+        self.list_issues_with_view(page, per_page, state, false)
+            .await
+    }
+
+    /// The brief view keeps only identifiers needed to distinguish issues and
+    /// PRs, the title, state, link, and the same checked page metadata.
+    pub async fn list_issues_with_view(
+        &self,
+        page: u32,
+        per_page: u32,
+        state: &str,
+        brief: bool,
+    ) -> Result<Value, GithubError> {
         validate_list_arguments(page, per_page, state)?;
         let (rows, pagination) = match &self.source {
-            Source::Fixture(issues) => {
+            Source::Fixture { issues, .. } => {
                 let filtered: Vec<_> = issues
                     .iter()
                     .filter(|issue| state == "all" || issue["state"].as_str() == Some(state))
@@ -364,7 +390,15 @@ impl GithubService {
                 (rows, pagination)
             }
         };
-        checked_list(&self.repository, rows, page, per_page, state, pagination)
+        checked_list(
+            &self.repository,
+            rows,
+            page,
+            per_page,
+            state,
+            pagination,
+            brief,
+        )
     }
 
     /// Fetch a full issue record afresh. Comments are counted, not fetched.
@@ -376,7 +410,7 @@ impl GithubService {
             ));
         }
         let issue = match &self.source {
-            Source::Fixture(issues) => issues
+            Source::Fixture { issues, .. } => issues
                 .iter()
                 .find(|issue| issue["number"].as_u64() == Some(number))
                 .cloned()
@@ -803,7 +837,13 @@ fn checked_list(
     per_page: u32,
     state: &str,
     pagination: Pagination,
+    brief: bool,
 ) -> Result<Value, GithubError> {
+    let (fields, required) = if brief {
+        (BRIEF_FIELDS, BRIEF_FIELDS)
+    } else {
+        (LIST_FIELDS, REQUIRED_FIELDS)
+    };
     for row in &mut rows {
         let kind = validate_issue(row, repository, None, false)?.to_owned();
         if state != "all" && row["state"].as_str() != Some(state) {
@@ -835,23 +875,21 @@ fn checked_list(
         // than claiming that per-record assertions were exercised.
         preserve.push("/items".into());
     } else {
-        preserve.extend(
-            REQUIRED_FIELDS
-                .iter()
-                .map(|field| format!("/items/*/{field}")),
-        );
+        preserve.extend(required.iter().map(|field| format!("/items/*/{field}")));
     }
     let policy = Policy {
         version: 1,
         name: if empty {
             "github-issue-list-empty-v1"
+        } else if brief {
+            "github-issue-list-brief-v1"
         } else {
             "github-issue-list-v1"
         }
         .into(),
         projections: vec![Projection {
             array_pointer: "/items".into(),
-            keep: LIST_FIELDS.iter().map(|field| (*field).into()).collect(),
+            keep: fields.iter().map(|field| (*field).into()).collect(),
         }],
         preserve,
         budget: Budget {

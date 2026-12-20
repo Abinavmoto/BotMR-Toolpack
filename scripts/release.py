@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and publish an explicitly requested alpha from one immutable commit.
+"""Build and publish an explicitly requested prerelease from one immutable commit.
 
 Python 3.11+, the standard library, and GitHub CLI are sufficient. Publishing
 is restricted to the manifest-triggered main-branch GitHub Actions workflow.
@@ -41,6 +41,9 @@ REQUIRED_FILES = ROOT_FILES | {
     "docs/INSTALL.md", "docs/FIRST_USERS.md", "docs/site/index.html",
     "docs/site/style.css", "docs/site/mark.svg", "docs/site/guide.js",
     "examples/suite.json", "examples/github-demo.json", "scripts/mcp_smoke.py",
+    "scripts/measure_mcp_fixture.py", "scripts/triage_benchmark.py", "src/github/comments.rs",
+    "examples/issues.raw.json", "examples/issues.policy.json", "examples/issues.broken-url.json",
+    "docs/TRIAGE.md", "docs/evidence/triage.json", "docs/AGENT_INTEGRATION.md",
 }
 
 
@@ -77,8 +80,8 @@ def manifest(root: Path) -> dict:
     if value["source"] != "triggering_commit":
         fail("Release source must be the immutable triggering_commit")
     version = value["version"]
-    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+", version):
-        fail("This workflow only publishes explicit X.Y.Z-alpha.N versions")
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+", version):
+        fail("This workflow only publishes explicit X.Y.Z-alpha.N or X.Y.Z-beta.N versions")
     cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
     if cargo["package"]["name"] != "botmr-toolpack" or cargo["package"]["version"] != version:
         fail("Release manifest and Cargo.toml package/version must match exactly")
@@ -231,7 +234,7 @@ def package(root: Path, args: argparse.Namespace) -> None:
         "source_commit": args.commit, "repository": REPOSITORY,
         "binary_sha256": sha256(binary),
         "rustc": run(["rustc", "--version"], cwd=root),
-        "status": "alpha", "checksums_are_signatures": False,
+        "status": data["version"].split("-")[1].split(".")[0], "checksums_are_signatures": False,
     }
     with zipfile.ZipFile(archive_path, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         archive.write(binary, f"{stem}/{executable}")
@@ -291,6 +294,23 @@ def smoke(root: Path, args: argparse.Namespace) -> None:
         print(run([str(binary), "demo"], cwd=destination))
         print(run([str(binary), "test", "examples/suite.json", "--json"], cwd=extracted))
         print(run([sys.executable, "scripts/mcp_smoke.py", "--binary", str(binary)], cwd=extracted))
+        measurements = json.loads(run(
+            [sys.executable, "scripts/measure_mcp_fixture.py", "--binary", str(binary)], cwd=extracted
+        ))
+        demo = json.loads(run([str(binary), "demo", "--json"], cwd=destination))
+        for name, payload in demo["payloads"].items():
+            if any(measurements["payloads"][name][key] != payload[key] for key in ("sha256", "bytes", "tokens")):
+                fail(f"Demo and stdio measurements disagree for {name}")
+        # Run the CLI walkthrough independently on every extracted platform.
+        raw = "examples/issues.raw.json"
+        policy = "examples/issues.policy.json"
+        run([str(binary), "optimize", raw, "--policy", policy, "--out", "first-run"], cwd=extracted)
+        snapshot = extracted / "first-run"
+        if (snapshot / "original.json").read_bytes() != (extracted / raw).read_bytes():
+            fail("The saved snapshot differs from the original fixture")
+        if not (snapshot / "report.md").is_file():
+            fail("CLI walkthrough report is missing")
+        run([str(binary), "verify", raw, "first-run/optimized.json", "--policy", policy, "--json"], cwd=extracted)
     print(f"Extracted archive smoke test passed: {archive_path.name}")
 
 
@@ -377,7 +397,7 @@ def publish(root: Path, args: argparse.Namespace) -> None:
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with Path(summary).open("a", encoding="utf-8") as stream:
-            stream.write(f"## Published alpha\n\n{published['html_url']}\n\nSource: `{args.commit}`\n")
+            stream.write(f"## Published prerelease\n\n{published['html_url']}\n\nSource: `{args.commit}`\n")
 
 
 def check_package(root: Path, _args: argparse.Namespace) -> None:
@@ -386,11 +406,27 @@ def check_package(root: Path, _args: argparse.Namespace) -> None:
         "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "NOTICE",
         "CONTRIBUTING.md", "SECURITY.md", "src/main.rs", "src/lib.rs",
         "docs/INSTALL.md", "docs/FIRST_USERS.md", "examples/github-demo.json",
-        "scripts/mcp_smoke.py",
+        "scripts/mcp_smoke.py", "scripts/measure_mcp_fixture.py", "scripts/triage_benchmark.py",
+        "docs/site/index.html", "docs/site/guide.js", "docs/evidence/triage.json",
+        "src/github/comments.rs", "examples/issues.raw.json", "examples/issues.policy.json",
     }
     if not required.issubset(names):
         fail(f"Cargo package omits required source/docs: {sorted(required - names)}")
-    print("Cargo package includes required source, examples, scripts, and documentation")
+    # The offline guide embeds the replay series so it can run from a ZIP.
+    # Fail CI if the published numbers drift from the checked-in report.
+    guide = (root / "docs/site/index.html").read_text(encoding="utf-8")
+    script = (root / "docs/site/guide.js").read_text(encoding="utf-8")
+    report = json.loads((root / "docs/evidence/triage.json").read_text(encoding="utf-8"))
+    curve = re.search(r"const cumulativeTokens\s*=\s*(\[[0-9,\s]+\])", script)
+    if not curve or json.loads(curve[1]) != report["cumulative_detail_tokens_from_zero"]:
+        fail("The offline slider differs from the triage replay")
+    for view, result in report["results"].items():
+        if f'id="{view}" data-tokens="{result["list_tokens"]}"' not in guide:
+            fail(f"Missing or stale guide data for {view}")
+    version = manifest(root)["version"]
+    if f">v{version}<" not in guide or f"botmr-toolpack-{version}-" not in guide:
+        fail("The offline guide must reference the requested version")
+    print("Verified package contents, usage guide version and recorded triage data")
 
 
 def main() -> None:

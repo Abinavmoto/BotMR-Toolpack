@@ -143,6 +143,7 @@ impl Session {
             !stderr.contains(DETAIL_MARKER),
             "raw issue bodies appeared on stderr"
         );
+        assert!(!stderr.contains("COMMENT_ONLY_SENTINEL"));
         assert!(self.output.try_recv().is_err(), "unexpected extra stdout");
     }
 }
@@ -175,9 +176,15 @@ fn real_stdio_handshake_discovery_projection_and_details() {
     let mut session = Session::new("2025-11-25");
     let discovery = session.rpc("tools/list", None);
     let tools = discovery["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 2);
+    assert_eq!(tools.len(), 3);
     assert_eq!(tools[0]["name"], "list_issues");
     assert_eq!(tools[1]["name"], "get_issue");
+    assert_eq!(tools[2]["name"], "get_recent_comments");
+    assert_eq!(tools[2]["inputSchema"]["properties"]["limit"]["default"], 3);
+    assert_eq!(
+        tools[2]["inputSchema"]["properties"]["limit"]["maximum"],
+        10
+    );
     for tool in tools {
         assert_eq!(tool["inputSchema"]["additionalProperties"], false);
         assert_eq!(tool["annotations"]["readOnlyHint"], true);
@@ -304,5 +311,57 @@ fn malformed_and_oversized_frames_recover_without_unbounded_buffering() {
     assert_eq!(oversized["id"], 9000);
     assert_eq!(oversized["error"]["code"], -32600);
     assert!(session.rpc("ping", None)["result"].is_object());
+    session.finish();
+}
+
+#[test]
+fn comments_are_opt_in_and_report_missing_history() {
+    let mut session = Session::new("2025-11-25");
+    for (tool, args) in [
+        ("list_issues", json!({"state":"all"})),
+        ("get_issue", json!({"number":2})),
+    ] {
+        let response = tool_value(&session.call(tool, args), false);
+        assert!(!response.to_string().contains("COMMENT_ONLY_SENTINEL"));
+    }
+    let latest = tool_value(
+        &session.call("get_recent_comments", json!({"number":2,"limit":1})),
+        false,
+    );
+    assert_eq!(latest["comments"][0]["id"], 90003);
+    assert!(
+        latest["comments"][0]["body"]
+            .as_str()
+            .unwrap()
+            .contains("COMMENT_ONLY_SENTINEL")
+    );
+    assert_eq!(latest["has_more"], true);
+    assert_eq!(latest["truncated"], false);
+    assert_eq!(latest["incomplete"], true);
+    for (number, count) in [(2, 2), (3, 0), (4, 1)] {
+        let full = tool_value(
+            &session.call("get_recent_comments", json!({"number":number})),
+            false,
+        );
+        assert_eq!(full["returned_count"], count);
+        assert_eq!(full["incomplete"], false);
+        assert_eq!(full["limit"], 3);
+    }
+    for args in [
+        json!({}),
+        json!({"number":0}),
+        json!({"number":1,"limit":0}),
+        json!({"number":1,"limit":11}),
+        json!({"number":1,"limit":1.5}),
+        json!({"number":1,"url":"https://example.invalid","token":SECRET_MARKER}),
+    ] {
+        let error = tool_value(&session.call("get_recent_comments", args), true);
+        assert_eq!(error["code"], "invalid_arguments");
+    }
+    let missing = tool_value(
+        &session.call("get_recent_comments", json!({"number":999})),
+        true,
+    );
+    assert_eq!(missing["code"], "not_found");
     session.finish();
 }

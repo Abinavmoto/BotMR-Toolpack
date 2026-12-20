@@ -475,5 +475,143 @@
       },
       "state_reason": null
     }
-  ]
+  ],
+  "comments": {
+    "1": [
+      {
+        "id": 90001,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Confirmed the filename café_தமிழ்.txt survives the round trip.",
+        "html_url": "https://github.com/demo/toolpack/issues/1#issuecomment-90001",
+        "created_at": "2026-12-13T01:00:00Z",
+        "updated_at": "2026-12-13T01:00:00Z"
+      }
+    ],
+    "2": [
+      {
+        "id": 90002,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Check the remaining request quota before retrying.",
+        "html_url": "https://github.com/demo/toolpack/issues/2#issuecomment-90002",
+        "created_at": "2026-12-13T02:00:00Z",
+        "updated_at": "2026-12-13T02:00:00Z"
+      },
+      {
+        "id": 90003,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Retry only after the reset time. COMMENT_ONLY_SENTINEL",
+        "html_url": "https://github.com/demo/toolpack/issues/2#issuecomment-90003",
+        "created_at": "2026-12-13T03:00:00Z",
+        "updated_at": "2026-12-13T03:00:00Z"
+      }
+    ],
+    "4": [
+      {
+        "id": 90004,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "The detail command now returns the issue body.",
+        "html_url": "https://github.com/demo/toolpack/pull/4#issuecomment-90004",
+        "created_at": "2026-12-13T04:00:00Z",
+        "updated_at": "2026-12-13T04:00:00Z"
+      }
+    ],
+    "5": [
+      {
+        "id": 90005,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Keep the response limit explicit.",
+        "html_url": "https://github.com/demo/toolpack/issues/5#issuecomment-90005",
+        "created_at": "2026-12-13T05:00:00Z",
+        "updated_at": "2026-12-13T05:00:00Z"
+      },
+      {
+        "id": 90006,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Return an error when the limit is exceeded.",
+        "html_url": "https://github.com/demo/toolpack/issues/5#issuecomment-90006",
+        "created_at": "2026-12-13T06:00:00Z",
+        "updated_at": "2026-12-13T06:00:00Z"
+      }
+    ],
+    "7": [
+      {
+        "id": 90007,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "A missing title should fail validation.",
+        "html_url": "https://github.com/demo/toolpack/issues/7#issuecomment-90007",
+        "created_at": "2026-12-13T07:00:00Z",
+        "updated_at": "2026-12-13T07:00:00Z"
+      }
+    ],
+    "8": [
+      {
+        "id": 90008,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Test the last page too.",
+        "html_url": "https://github.com/demo/toolpack/issues/8#issuecomment-90008",
+        "created_at": "2026-12-13T08:00:00Z",
+        "updated_at": "2026-12-13T08:00:00Z"
+      },
+      {
+        "id": 90009,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "The final page sets next_page to null.",
+        "html_url": "https://github.com/demo/toolpack/issues/8#issuecomment-90009",
+        "created_at": "2026-12-13T09:00:00Z",
+        "updated_at": "2026-12-13T09:00:00Z"
+      }
+    ],
+    "10": [
+      {
+        "id": 90010,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Include a locked build in the setup guide.",
+        "html_url": "https://github.com/demo/toolpack/issues/10#issuecomment-90010",
+        "created_at": "2026-12-13T10:00:00Z",
+        "updated_at": "2026-12-13T10:00:00Z"
+      }
+    ],
+    "11": [
+      {
+        "id": 90011,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "Replayed the sample locally.",
+        "html_url": "https://github.com/demo/toolpack/issues/11#issuecomment-90011",
+        "created_at": "2026-12-13T11:00:00Z",
+        "updated_at": "2026-12-13T11:00:00Z"
+      },
+      {
+        "id": 90012,
+        "user": {
+          "login": "fixture-maintainer"
+        },
+        "body": "All fixture checks passed.",
+        "html_url": "https://github.com/demo/toolpack/issues/11#issuecomment-90012",
+        "created_at": "2026-12-13T12:00:00Z",
+        "updated_at": "2026-12-13T12:00:00Z"
+      }
+    ]
+  }
 }

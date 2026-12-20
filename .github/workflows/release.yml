@@ -1,4 +1,4 @@
-name: Publish requested alpha
+name: Publish requested prerelease
 
 on:
   push:
@@ -139,5 +139,5 @@ jobs:
           path: dist
       - name: Verify all archives and collect checksums
         run: python3 scripts/release.py assemble --commit "$SOURCE_COMMIT"
-      - name: Create immutable tag, verify draft downloads, and publish alpha
+      - name: Create immutable tag, verify draft downloads, and publish prerelease
         run: python3 scripts/release.py publish --commit "$SOURCE_COMMIT"

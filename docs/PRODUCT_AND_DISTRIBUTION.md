@@ -1,6 +1,6 @@
 # BotMR Toolpack: product and distribution notes
 
-Updated 14 December 2026 for 0.2.0-alpha.1. This document separates implemented behavior from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. The current release adds a repository-bound GitHub MCP connector to the offline core; current installation, measured evidence, and release status are in [INSTALL.md](INSTALL.md), [EVALUATION.md](EVALUATION.md), and [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases). A crates.io package remains unpublished.
+Historical distribution notes from 14 December 2026 for 0.2.0-alpha.1. See [the current release notes](RELEASE_NOTES.md) for the beta and [triage benchmark](TRIAGE.md) for its scope. This document separates implemented behavior from proposed distribution and commercial experiments. It records no customers, revenue, or paid conversions. The current release adds a repository-bound GitHub MCP connector to the offline core; current installation, measured evidence, and release status are in [INSTALL.md](INSTALL.md), [EVALUATION.md](EVALUATION.md), and [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases). A crates.io package remains unpublished.
 
 ## The product decision
 
@@ -96,7 +96,7 @@ The first paid pilot should have one explicit outcome: scheduled runs and review
 
 ## Drafts for @abinavmoto
 
-These are unsent drafts for the initial public-source alpha. The initial source commit passed remote CI. A GitHub binary release and crates.io package are not yet available.
+These are unsent drafts for the initial public-source alpha. The initial source commit passed remote CI. Binary downloads are now available from [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases).
 
 ### Announcement
 
