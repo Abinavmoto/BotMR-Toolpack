@@ -1,3 +1,7 @@
+---
+title: BotMR Toolpack
+---
+
 # Install and try BotMR Toolpack
 
 Toolpack is an alpha for developers preparing and checking AI tool responses. The executable includes the local JSON commands and a GitHub MCP server over standard input/output. It runs on your machine; a VPS or model subscription is not required.
@@ -114,7 +118,7 @@ This is an example configuration for a client that supports a `mcpServers` confi
 
 Use the actual absolute executable and fixture paths from your extracted archive. On Windows, use the full `toolpack.exe` path and escape backslashes in JSON, for example `"C:\\Tools\\Toolpack\\toolpack.exe"`.
 
-Restart or reconnect the server through your client's normal controls. Confirm that the tools appear before asking the model to use them. Fixture mode operates on bundled synthetic data and does not require GitHub credentials or a network connection. Follow the [first-user walkthrough](FIRST_USERS.md) and record which client/version you tried.
+Restart or reconnect the server through your client's normal controls. Confirm that the tools appear before asking the model to use them. Fixture mode operates on bundled synthetic data and does not require GitHub credentials or a network connection. Follow the [first-user walkthrough](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-alpha.1/docs/FIRST_USERS.md) and record which client/version you tried.
 
 ## Use a real GitHub repository
 
@@ -144,4 +148,4 @@ To reproduce a release, check out its published version tag before installing. T
 
 ## Report what happened
 
-Use [the issue forms](https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose) for installation problems, bugs, or a useful response shape. Include the version, operating system, whether you used a local file, MCP fixture, or live GitHub, and a minimal sanitized reproduction. Use [SECURITY.md](../SECURITY.md) for sensitive vulnerability reports.
+Use [the issue forms](https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose) for installation problems, bugs, or a useful response shape. Include the version, operating system, whether you used a local file, MCP fixture, or live GitHub, and a minimal sanitized reproduction. Use [SECURITY.md](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-alpha.1/SECURITY.md) for sensitive vulnerability reports.
