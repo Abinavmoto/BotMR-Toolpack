@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BotMR Toolpack · GitHub MCP and CLI guide</title>
+  <meta name="description" content="Compare GitHub issue payloads, run BotMR Toolpack offline, and connect its read-only MCP tools to a local coding agent.">
+  <link rel="canonical" href="https://abinavmoto.github.io/BotMR-Toolpack/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abinavmoto.github.io/BotMR-Toolpack/">
+  <meta property="og:title" content="BotMR Toolpack · List issues. Fetch details on demand.">
+  <meta property="og:description" content="Explore a 12-record comparison, install the Rust CLI and connect your agent to a read-only GitHub MCP server.">
+  <meta property="og:image" content="https://abinavmoto.github.io/BotMR-Toolpack/preview.png">
+  <meta property="og:image:alt" content="Toolpack demo showing 1,541 tokens for a checked list of 12 synthetic records.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#install">Skip to installation</a>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="#demo"><img width="34" height="34" src="mark.svg" alt="">BotMR Toolpack</a>
+      <nav aria-label="Usage guide">
+        <a href="#install">Install</a>
+        <a href="#connect">Connect</a>
+        <a href="#usage">Usage</a>
+        <a href="#cli">CLI</a>
+      </nav>
+      <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack">GitHub</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" id="demo" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.2.0-alpha.2</a></p>
+        <h1 id="title">List issues.<br>Fetch details<br>on demand<span>.</span></h1>
+        <p class="lead">Give your agent a compact list of GitHub issues. Toolpack checks every row and returns a full issue body only on request.</p>
+        <div class="actions">
+          <a class="button" href="#install">Get started <span aria-hidden="true">↓</span></a>
+          <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Releases</a>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row topline">
+          <span class="terminal">toolpack demo</span>
+          <span>12 synthetic records</span>
+        </div>
+        <div class="switch" role="group" aria-label="Compare response payloads" id="views">
+          <button type="button" data-view="raw" aria-pressed="false">Raw GitHub</button>
+          <button type="button" data-view="list" aria-pressed="true">List only</button>
+          <button type="button" data-view="detail" aria-pressed="false">List + #1</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="reading">
+            <strong id="count">1,541</strong> tokens
+            <span id="delta">64.95% fewer</span>
+          </div>
+          <div class="meter" aria-hidden="true"><div id="fill"></div></div>
+          <div class="scale row"><span>0</span><span>4,397 raw tokens</span></div>
+          <div class="excerpt">
+            <code id="operation">list_issues</code>
+            <p id="description">All 12 rows stay in order, including one pull request. The list keeps titles and links and omits bodies.</p>
+          </div>
+        </div>
+        <p class="note"><code>o200k_base</code> payload counts. Actual agent usage varies. <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">Method</a></p>
+      </div>
+    </section>
+
+    <noscript>For platform instructions without JavaScript, see the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/INSTALL.md">installation guide</a> and <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/AGENT_INTEGRATION.md">MCP examples</a>.</noscript>
+    <section class="step" id="install" aria-labelledby="install-title">
+      <div>
+        <span class="eyebrow">01 / Setup</span>
+        <h2 id="install-title">Install Toolpack</h2>
+        <p>Start with the bundled examples. You can run them offline without a model or GitHub token.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/INSTALL.md">Installation guide</a>
+      </div>
+      <div>
+        <div class="switch" id="platforms" role="group" aria-label="Choose installation platform">
+          <button type="button" data-os="linux" aria-pressed="true">Linux</button>
+          <button type="button" data-os="mac" aria-pressed="false">macOS</button>
+          <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+          <button type="button" data-os="source" aria-pressed="false">Source</button>
+        </div>
+        <div id="archive">
+          <p>Download the <a id="download" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Linux x86-64 ZIP</a> and compare its hash with the matching entry in <a id="checksums" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">SHA256SUMS</a>. The binaries are unsigned.</p>
+          <div class="snippet"><pre><code id="hash">sha256sum botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl.zip</code></pre></div>
+          <p>If the hashes match, extract the ZIP and run the offline demo.</p>
+        </div>
+        <p id="source" hidden>Use Git and Rust 1.88 or newer. These commands build the tagged source in a local checkout.</p>
+        <div class="snippet"><pre><code id="setup">unzip botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl.zip
+cd botmr-toolpack-0.2.0-alpha.2-x86_64-unknown-linux-musl
+chmod +x toolpack
+./toolpack --version
+./toolpack demo</code></pre></div>
+        <p class="hint">Expect 12 rows in order and 141 values checked. The demo is built into the binary. Stay in this directory to use the other examples.</p>
+        <details>
+          <summary>Test the MCP server offline with Python 3</summary>
+          <p>The script starts a client, checks all 12 records and retrieves a body. Look for <code>"status": "pass"</code> in the output.</p>
+          <div class="snippet"><pre><code id="smoke">python3 scripts/mcp_smoke.py --binary ./toolpack</code></pre></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" id="connect" aria-labelledby="connect-title">
+      <div>
+        <span class="eyebrow">02 / Local MCP</span>
+        <h2 id="connect-title">Connect an agent</h2>
+        <p>Your local client starts Toolpack over standard input and output. This alpha has no hosted connector URL.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/AGENT_INTEGRATION.md">Client guide</a>
+      </div>
+      <div>
+        <div class="switch" id="clients" role="group" aria-label="Choose an MCP client">
+          <button type="button" data-client="codex" aria-pressed="true">Codex CLI</button>
+          <button type="button" data-client="claude" aria-pressed="false">Claude Code</button>
+          <button type="button" data-client="gemini" aria-pressed="false">Gemini CLI</button>
+        </div>
+        <p id="register">Run this in the same terminal to register the synthetic fixture with Codex.</p>
+        <div class="snippet"><pre><code id="config">codex mcp add toolpack -- "$PWD/toolpack" mcp github --repo demo/toolpack --fixture "$PWD/examples/github-demo.json"</code></pre></div>
+        <p>Reconnect the client and confirm it discovers <code>list_issues</code> and <code>get_issue</code>. These are setup examples. End-to-end client tests are <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">still pending</a>.</p>
+        <details>
+          <summary>The terminal appears to hang</summary>
+          <p>Running <code>toolpack mcp github</code> with a repository starts a server that waits for protocol messages. Use the offline Python test above or let the MCP client launch the server.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" id="usage" aria-labelledby="usage-title">
+      <div>
+        <span class="eyebrow">03 / Walkthrough</span>
+        <h2 id="usage-title">Try two prompts</h2>
+        <p>Use the synthetic repository first. Check which tools your agent calls and compare its answers below.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/examples/github-demo.json">View the fixture</a>
+      </div>
+      <div>
+        <h3>List open issues across pages</h3>
+        <div class="snippet prompt"><pre><code>Use Toolpack to list open issues, excluding pull requests. Call list_issues with state=open and per_page=3. Follow next_page until it is null. Return numbers, titles and links. Skip issue bodies.</code></pre></div>
+        <p>Expect three list calls and seven issues, numbered 1, 2, 5, 6, 8, 9 and 12. The agent should exclude pull request #4.</p>
+        <h3>Read a single issue body</h3>
+        <div class="snippet prompt"><pre><code>Use Toolpack to read issue #1. What exact filename and test resolution code appear in its body?</code></pre></div>
+        <p>Look for <code>get_issue</code> with <code>{"number":1}</code>. The body contains <code>café_தமிழ்.txt</code> and <code>FIX-001</code>. The tool includes a comment count but omits the thread.</p>
+        <details>
+          <summary>Switch to a live GitHub repository</summary>
+          <p>Keep the executable path in your client settings. Replace its argument list with the following array, removing the fixture option and path. Reconnect the client.</p>
+          <div class="snippet"><pre><code>["mcp", "github", "--repo", "Abinavmoto/BotMR-Toolpack"]</code></pre></div>
+          <p>Each server reads one repository. For private issues, give the server a repository-scoped, read-only <code>GITHUB_TOKEN</code> through the client's secret settings. Keep it out of prompts, arguments and committed files.</p>
+          <p>Reduce <code>per_page</code> if a list exceeds 12,000 tokens or 256 KiB. If <code>page_limit_reached</code> is true, report the results as incomplete.</p>
+        </details>
+        <details>
+          <summary>Reproduce the demo measurements</summary>
+          <p>Get machine-readable counts from the binary alone.</p>
+          <div class="snippet"><pre><code id="json-demo">./toolpack demo --json</code></pre></div>
+          <p>To also exercise the MCP transport, run the script below with Python 3 and a fresh output filename. It compares a minified array to the list with <code>state=all</code>, <code>page=1</code> and <code>per_page=100</code>. It then requests issue #1 and adds the two response counts.</p>
+          <div class="snippet"><pre><code id="measure">python3 scripts/measure_mcp_fixture.py --binary ./toolpack --output new-measurements.json</code></pre></div>
+          <p>The fixture uses repeated prose. Fetching many bodies can outweigh the savings. Prompts, tool definitions, protocol overhead and model output are excluded.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" id="cli" aria-labelledby="cli-title">
+      <div>
+        <span class="eyebrow">04 / Optional</span>
+        <h2 id="cli-title">Check local JSON</h2>
+        <p>Use the CLI on its own to select fields, enforce token budgets and check a saved result against a policy.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/examples/issues.policy.json">Example policy</a>
+      </div>
+      <div>
+        <p>From the same directory, measure the sample, create a smaller view and verify it. Pick a new output directory for every run.</p>
+        <div class="snippet"><pre><code id="offline">./toolpack measure examples/issues.raw.json --json
+./toolpack optimize examples/issues.raw.json --policy examples/issues.policy.json --out first-run
+./toolpack verify examples/issues.raw.json first-run/optimized.json --policy examples/issues.policy.json --json</code></pre></div>
+        <p>Inspect <code>first-run/report.md</code> and the exit code. A failed check can still save a report. Keep <code>original.json</code> private because it holds the full input.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap row">
+      <a class="brand" href="#demo"><img src="mark.svg" width="26" height="26" alt="">BotMR Toolpack</a>
+      <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/LICENSE">Apache-2.0</a>
+      <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose">Report a problem</a>
+    </div>
+  </footer>
+  <span id="feedback" class="sr-only" role="status"></span>
+</body>
+</html>
