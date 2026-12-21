@@ -6,13 +6,13 @@ Toolpack is a beta for developers preparing and checking AI tool responses. The 
 
 Open [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases) and choose a **published prerelease**. Download its platform ZIP and `SHA256SUMS` from the same release. A draft release is not a public download. If the release has no platform assets yet, use the source installation below.
 
-Choose the matching archive from [v0.2.0-beta.1](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1). That archive includes the offline demo and the earlier GitHub issue tools. Build from source for the project-folder server and the later GitHub review tools. The automatic source ZIP and tarball require a build.
+Choose the matching archive from [v0.2.0-beta.2](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2). That archive includes the offline demo, the GitHub tools and the project-folder server. The automatic source ZIP and tarball require a build.
 
 | System | Archive |
 | --- | --- |
-| Linux x86-64 | `botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl.zip` |
-| macOS on Apple silicon | `botmr-toolpack-0.2.0-beta.1-aarch64-apple-darwin.zip` |
-| Windows x86-64 | `botmr-toolpack-0.2.0-beta.1-x86_64-pc-windows-msvc.zip` |
+| Linux x86-64 | `botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip` |
+| macOS on Apple silicon | `botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip` |
+| Windows x86-64 | `botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip` |
 
 Rust and Python are not required to run these executables. Archives also contain examples, source, documentation, and dependency notices. Intel Macs and Linux ARM64 do not have a declared binary target in this release. Build from source on those systems and report the result without assuming support.
 
@@ -23,19 +23,19 @@ Compare the archive's SHA-256 with its filename's entry in `SHA256SUMS`.
 **Linux**
 
 ```sh
-sha256sum botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl.zip
+sha256sum botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip
 ```
 
 **macOS**
 
 ```sh
-shasum -a 256 botmr-toolpack-0.2.0-beta.1-aarch64-apple-darwin.zip
+shasum -a 256 botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip
 ```
 
 **Windows PowerShell**
 
 ```powershell
-Get-FileHash .\botmr-toolpack-0.2.0-beta.1-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Get-FileHash .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
 These checks detect a different download. They are not code signatures. The initial binaries are not code-signed or notarised. If your operating system blocks an unsigned executable, follow its normal application trust process or build from source. Keep the operating system's security protections enabled.
@@ -43,8 +43,8 @@ These checks detect a different download. They are not code signatures. The init
 ### Linux
 
 ```sh
-unzip botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl.zip
-cd botmr-toolpack-0.2.0-beta.1-x86_64-unknown-linux-musl
+unzip botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip
+cd botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo
@@ -54,8 +54,8 @@ chmod +x toolpack
 ### macOS on Apple silicon
 
 ```sh
-unzip botmr-toolpack-0.2.0-beta.1-aarch64-apple-darwin.zip
-cd botmr-toolpack-0.2.0-beta.1-aarch64-apple-darwin
+unzip botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip
+cd botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo
@@ -65,8 +65,8 @@ chmod +x toolpack
 ### Windows PowerShell
 
 ```powershell
-Expand-Archive .\botmr-toolpack-0.2.0-beta.1-x86_64-pc-windows-msvc.zip -DestinationPath .
-Set-Location .\botmr-toolpack-0.2.0-beta.1-x86_64-pc-windows-msvc
+Expand-Archive .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip -DestinationPath .
+Set-Location .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc
 .\toolpack.exe --version
 .\toolpack.exe demo
 .\toolpack.exe test examples/suite.json
@@ -133,7 +133,7 @@ After the fixture works, replace the entire argument list with the live configur
 
 Remove `--fixture` and its path. Public repository reads can be attempted without a token, subject to GitHub's API limits. Private repository access requires a token with the necessary access to that repository. Supply it as **`GITHUB_TOKEN`** to the server process through your client's supported secret/environment settings. Do not commit a token to configuration files or include it in issue reports.
 
-GitHub reads are scoped to the configured `--repo`. Toolpack can read issue lists, individual records and recent conversation comments. Use `brief: true` for a title scan, or the default list for labels and assignments. The token controls access. Review the specific tools and response contract before using the result in a workflow that matters.
+GitHub reads are scoped to the configured `--repo`. Toolpack can list and search issues, open one record, read recent comments, and inspect pull requests, diffs, checks and commits. Use `brief: true` for a title scan, or the default list for labels and assignments. For a local checkout, start `toolpack mcp local --root DIR`. The token controls GitHub access. Review the specific tools and response contract before using the result in a workflow that matters.
 
 ## Build from source
 
