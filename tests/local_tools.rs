@@ -146,7 +146,11 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
             "git_status",
             "git_log",
             "git_diff",
-            "git_show"
+            "git_show",
+            "git_branches",
+            "git_blame",
+            "file_info",
+            "list_tree"
         ]
     );
 
@@ -195,7 +199,7 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
             .any(|row| row["path"] == "src/lib.rs")
     );
 
-    let log = session.call("git_log", json!({"limit": 1}));
+    let log = session.call("git_log", json!({"limit": 1, "path": "README.md"}));
     assert_eq!(log["items"][0]["subject"], "Add local fixture");
     let sha = log["items"][0]["sha"].as_str().unwrap().to_owned();
 
@@ -205,6 +209,35 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
 
     let show = session.call("git_show", json!({"sha": sha}));
     assert_eq!(show["subject"], "Add local fixture");
+
+    let branches = session.call("git_branches", json!({}));
+    assert!(
+        branches["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["current"] == true)
+    );
+
+    let blame = session.call(
+        "git_blame",
+        json!({"path": "README.md", "start_line": 1, "end_line": 1}),
+    );
+    assert_eq!(blame["items"][0]["text"], "local fixture");
+
+    let info = session.call("file_info", json!({"path": "src/lib.rs"}));
+    assert_eq!(info["kind"], "file");
+    assert!(info["lines"].as_u64().unwrap() >= 2);
+
+    let tree = session.call("list_tree", json!({"depth": 2}));
+    let paths: Vec<_> = tree["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["path"].as_str().unwrap())
+        .collect();
+    assert!(paths.contains(&"src/lib.rs"));
+    assert!(!paths.iter().any(|path| path.contains(".env")));
 
     let _ = fs::remove_dir_all(root);
 }

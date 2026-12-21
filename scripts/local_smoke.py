@@ -61,7 +61,18 @@ def main():
         require(tools == [
             "workspace_info", "list_files", "read_file", "search_files",
             "git_status", "git_log", "git_diff", "git_show",
+            "git_branches", "git_blame", "file_info", "list_tree",
         ], "unexpected local tools")
+        branches = json.loads(call_text(client, "git_branches", {})[0])
+        require(any(row["current"] for row in branches["items"]), "current branch missing")
+        blame = json.loads(call_text(client, "git_blame", {
+            "path": "src/lib.rs", "start_line": 1, "end_line": 1,
+        })[0])
+        require(blame["items"][0]["text"] == "pub fn ready() {}", "blame missed the fixture line")
+        info = json.loads(call_text(client, "file_info", {"path": "src/lib.rs"})[0])
+        require(info["kind"] == "file" and info["lines"] >= 2, "file_info missed the fixture file")
+        tree = json.loads(call_text(client, "list_tree", {"depth": 2})[0])
+        require(any(row["path"] == "src/lib.rs" for row in tree["items"]), "tree missed src/lib.rs")
         listing = json.loads(call_text(client, "list_files", {})[0])
         names = [row["name"] for row in listing["items"]]
         require(".env" not in names and ".git" not in names, "secret or git directory was listed")
