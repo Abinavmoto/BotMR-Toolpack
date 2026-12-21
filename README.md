@@ -25,7 +25,7 @@ definitions, model output and provider billing.
 
 A token is a small piece of text. Toolpack helps when the original answer is large. A 50-issue GitHub replay used 12,237 tokens for the brief list and five full issues, against 105,659 tokens for the raw records. A 20-commit history used 900 tokens, against 1,616 for the ordinary `git log`.
 
-Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. A later recount of the same tasks measured 327 Toolpack tokens after search results began reporting skipped files. The five facts were still present. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names.
+Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. A later recount of the same tasks measured 327 Toolpack tokens after search results began reporting skipped files. The five facts were still present. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names. Current source returns the ordinary text when a local result is complete and that text is smaller. Those recorded counts stay as measured.
 
 ## How many tokens did a 50-issue replay use?
 

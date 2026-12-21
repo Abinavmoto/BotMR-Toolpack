@@ -13,7 +13,7 @@ from pathlib import Path
 
 from local_smoke import LocalClient
 from mcp_smoke import require
-from measure_mcp_fixture import ENCODING, PROTOCOL_VERSION, call_text
+from measure_mcp_fixture import ENCODING, PROTOCOL_VERSION, call_raw
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -130,7 +130,7 @@ def main():
         tool_records = []
         try:
             for name, tool, arguments in tool_calls:
-                text, _result = call_text(client, tool, arguments)
+                text = call_raw(client, tool, arguments)
                 require("agent-fixture-secret" not in text, "secret leaked into a tool response")
                 (payload_dir / f"tool-{name}.txt").write_text(text, encoding="utf-8")
                 measured = measure(binary, text)
@@ -140,7 +140,7 @@ def main():
                 tool_records.append(measured)
             optional_tool_records = []
             for name, tool, arguments in optional_tools:
-                text, _result = call_text(client, tool, arguments)
+                text = call_raw(client, tool, arguments)
                 (payload_dir / f"tool-{name}.txt").write_text(text, encoding="utf-8")
                 measured = measure(binary, text)
                 measured["name"] = name

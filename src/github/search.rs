@@ -17,12 +17,23 @@ impl GithubService {
         per_page: u32,
         brief: bool,
     ) -> Result<Value, GithubError> {
+        self.search_issues_view(query, page, per_page, Some(brief))
+            .await
+    }
+
+    pub async fn search_issues_view(
+        &self,
+        query: &str,
+        page: u32,
+        per_page: u32,
+        brief: Option<bool>,
+    ) -> Result<Value, GithubError> {
         validate_search_query(query)?;
         let list = IssueListQuery {
             page,
             per_page,
             state: "all".into(),
-            brief,
+            brief: brief.unwrap_or(false),
             ..IssueListQuery::default()
         };
         list.validate()?;
@@ -96,21 +107,34 @@ impl GithubService {
             }
         };
         let search_limit_reached = total_count > MAX_SEARCH_RESULTS;
-        let mut result = checked_list(
-            &self.repository,
-            rows,
-            page,
-            per_page,
-            "all",
-            pagination,
-            brief,
-        )?;
-        let object = result.as_object_mut().ok_or_else(invalid_response)?;
-        object.insert("query".into(), json!(query));
-        object.insert("total_count".into(), json!(total_count));
-        object.insert("incomplete_results".into(), json!(incomplete));
-        object.insert("search_limit_reached".into(), json!(search_limit_reached));
-        Ok(result)
+        let finish = |brief_view: bool, rows: Vec<Value>, pagination: Pagination| {
+            let mut result = checked_list(
+                &self.repository,
+                rows,
+                page,
+                per_page,
+                "all",
+                pagination,
+                brief_view,
+            )?;
+            let object = result.as_object_mut().ok_or_else(invalid_response)?;
+            object.insert("query".into(), json!(query));
+            object.insert("total_count".into(), json!(total_count));
+            object.insert("incomplete_results".into(), json!(incomplete));
+            object.insert("search_limit_reached".into(), json!(search_limit_reached));
+            Ok(result)
+        };
+        match brief {
+            Some(brief_view) => finish(brief_view, rows, pagination),
+            None => {
+                let labeled = finish(false, rows.clone(), pagination.clone())?;
+                if !crate::select::list_exceeds_auto_threshold(&labeled) {
+                    return Ok(labeled);
+                }
+                let brief = finish(true, rows, pagination)?;
+                Ok(crate::select::prefer_brief(labeled, brief))
+            }
+        }
     }
 }
 

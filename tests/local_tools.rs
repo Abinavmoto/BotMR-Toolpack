@@ -73,10 +73,17 @@ impl Session {
         serde_json::from_str(&line).unwrap()
     }
 
-    fn call(&mut self, name: &str, arguments: Value) -> Value {
+    fn call_text(&mut self, name: &str, arguments: Value) -> String {
         let response = self.rpc("tools/call", json!({"name": name, "arguments": arguments}));
-        let text = response["result"]["content"][0]["text"].as_str().unwrap();
-        serde_json::from_str(text).unwrap()
+        response["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    }
+
+    fn call(&mut self, name: &str, arguments: Value) -> Value {
+        let text = self.call_text(name, arguments);
+        serde_json::from_str(&text).unwrap_or(Value::String(text))
     }
 }
 
@@ -85,6 +92,13 @@ impl Drop for Session {
         self.input.take();
         let _ = self.child.wait();
     }
+}
+
+fn commit_sha(log: &str) -> String {
+    if let Ok(value) = serde_json::from_str::<Value>(log) {
+        return value["items"][0]["sha"].as_str().unwrap().to_owned();
+    }
+    log.split_whitespace().next().unwrap().to_owned()
 }
 
 fn workspace() -> PathBuf {
@@ -157,19 +171,14 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
     let info = session.call("workspace_info", json!({}));
     assert_eq!(info["git"], true);
 
-    let listing = session.call("list_files", json!({}));
-    let listed: Vec<_> = listing["items"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| row["name"].as_str().unwrap())
-        .collect();
-    assert!(listed.contains(&"README.md"));
-    assert!(!listed.contains(&".env"));
-    assert!(!listed.contains(&".git"));
+    let listing = session.call_text("list_files", json!({}));
+    assert!(listing.contains("README.md"));
+    assert!(!listing.contains(".env"));
+    assert!(!listing.split(['\n', '"', '\t']).any(|part| part == ".git"));
 
-    let file = session.call("read_file", json!({"path": "src/lib.rs"}));
-    assert!(file["text"].as_str().unwrap().contains("LOCAL_SENTINEL"));
+    let file = session.call_text("read_file", json!({"path": "src/lib.rs"}));
+    assert!(file.contains("LOCAL_SENTINEL"));
+    assert!(!file.contains("must-not-leak"));
 
     let secret = session.rpc(
         "tools/call",
@@ -194,60 +203,44 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
     );
     assert_eq!(escape["result"]["isError"], true);
 
-    let search = session.call(
+    let search = session.call_text(
         "search_files",
         json!({"query": "LOCAL_SENTINEL", "mode": "content"}),
     );
-    assert_eq!(search["items"][0]["path"], "src/lib.rs");
+    assert!(search.contains("src/lib.rs"));
 
-    let status = session.call("git_status", json!({}));
-    assert!(
-        status["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["path"] == "src/lib.rs")
-    );
+    let status = session.call_text("git_status", json!({}));
+    assert!(status.contains("src/lib.rs"));
 
-    let log = session.call("git_log", json!({"limit": 1, "path": "README.md"}));
-    assert_eq!(log["items"][0]["subject"], "Add local fixture");
-    let sha = log["items"][0]["sha"].as_str().unwrap().to_owned();
+    let log = session.call_text("git_log", json!({"limit": 1, "path": "README.md"}));
+    assert!(log.contains("Add local fixture"));
+    let sha = commit_sha(&log);
 
-    let diff = session.call("git_diff", json!({"path": "src/lib.rs"}));
-    assert!(diff["diff"].as_str().unwrap().contains("false"));
-    assert_eq!(diff["incomplete"], false);
+    let diff = session.call_text("git_diff", json!({"path": "src/lib.rs"}));
+    assert!(diff.contains("false"));
+    if let Ok(value) = serde_json::from_str::<Value>(&diff) {
+        assert_eq!(value["incomplete"], false);
+    }
 
-    let show = session.call("git_show", json!({"sha": sha}));
-    assert_eq!(show["subject"], "Add local fixture");
+    let show = session.call_text("git_show", json!({"sha": sha}));
+    assert!(show.contains("Add local fixture"));
 
-    let branches = session.call("git_branches", json!({}));
-    assert!(
-        branches["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["current"] == true)
-    );
+    let branches = session.call_text("git_branches", json!({}));
+    assert!(branches.contains('*') || branches.contains("\"current\":true"));
 
-    let blame = session.call(
+    let blame = session.call_text(
         "git_blame",
         json!({"path": "README.md", "start_line": 1, "end_line": 1}),
     );
-    assert_eq!(blame["items"][0]["text"], "local fixture");
+    assert!(blame.contains("local fixture"));
 
     let info = session.call("file_info", json!({"path": "src/lib.rs"}));
     assert_eq!(info["kind"], "file");
     assert!(info["lines"].as_u64().unwrap() >= 2);
 
-    let tree = session.call("list_tree", json!({"depth": 2}));
-    let paths: Vec<_> = tree["items"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|row| row["path"].as_str().unwrap())
-        .collect();
-    assert!(paths.contains(&"src/lib.rs"));
-    assert!(!paths.iter().any(|path| path.contains(".env")));
+    let tree = session.call_text("list_tree", json!({"depth": 2}));
+    assert!(tree.contains("src/lib.rs"));
+    assert!(!tree.contains(".env"));
 
     let _ = fs::remove_dir_all(root);
 }
@@ -311,16 +304,10 @@ fn large_diffs_deleted_paths_and_skipped_search_files_are_reported() {
     let encoded = diff.to_string();
     assert!(encoded.len() < 80_000);
 
-    let history = session.call("git_log", json!({"limit": 5, "path": "wide.txt"}));
-    assert!(
-        history["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["subject"] == "Add a wide file")
-    );
-    let deleted = session.call("git_diff", json!({"path": "wide.txt"}));
-    assert!(deleted["diff"].as_str().unwrap().contains("wide.txt"));
+    let history = session.call_text("git_log", json!({"limit": 5, "path": "wide.txt"}));
+    assert!(history.contains("Add a wide file"));
+    let deleted = session.call_text("git_diff", json!({"path": "wide.txt"}));
+    assert!(deleted.contains("wide.txt"));
 
     let dense = session.call("git_diff", json!({"path": "dense.rs"}));
     assert_eq!(dense["truncated"], true);

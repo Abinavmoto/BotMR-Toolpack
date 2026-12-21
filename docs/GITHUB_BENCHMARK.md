@@ -4,7 +4,7 @@ On 21 December 2026 at 09:31 IST, we measured every read-only GitHub tool agains
 
 [Aggregate evidence](evidence/github-tools.json) · [Replay script](../scripts/github_benchmark.py) · [50-issue triage replay](TRIAGE.md)
 
-The live sample used issue 167956, pull request 167954, commit `47a8f579a69d8698076118bb70e11452ce91d6b3`, conversation comments on issue 1, and review comments on pull request 167856. Raw baselines are minified GitHub responses for those same records. Comment baselines are the newest three comments, the same window Toolpack returns. Toolpack text includes its own wrapper, so a full record can be slightly larger than the raw GitHub record.
+The live sample used issue 167956, pull request 167954, commit `47a8f579a69d8698076118bb70e11452ce91d6b3`, conversation comments on issue 1, and review comments on pull request 167856. Raw baselines are minified GitHub responses for those same records. Comment baselines are the newest three comments, the same window Toolpack returns. Toolpack text includes its own wrapper, so a full record can be slightly larger than the raw GitHub record. The recorded default list omitted `brief`. Current source keeps that labeled view when `brief` is sent as false. An omitted `brief` on a page above 1,500 tokens can select the brief view instead.
 
 ## Live sample
 

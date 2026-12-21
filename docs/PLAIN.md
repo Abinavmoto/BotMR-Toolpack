@@ -20,7 +20,7 @@ These counts are response text only. They are not a bill, and they are not a pro
 | A 20-commit history in this repository | 1,616 | 900 | The compact history was smaller. |
 | Five short coding questions on a tiny practice project | 190 | 327 | Toolpack used more text. The five facts were still present. |
 
-The short-question result matters. If the ordinary answer is already two lines, Toolpack's labeled reply can be longer. Use Toolpack when the original answer is large, or when you want a checked, bounded reply. Use the ordinary command when the answer is already short and you only need that text.
+The short-question result matters. If the ordinary answer is already two lines, Toolpack's labeled reply can be longer. Use Toolpack when the original answer is large, or when you want a checked, bounded reply. Use the ordinary command when the answer is already short and you only need that text. Current source returns that ordinary text when the Toolpack result is complete and the ordinary text is smaller. The 190 and 327 counts above are the earlier recording.
 
 The coding-agent check was one agent on one practice project. No outside model service was available, so this is not a comparison of many models.
 

@@ -158,17 +158,17 @@ may return a safe `network_error`. Treat the result as unavailable.
 
 | Tool | Arguments | What the agent receives |
 |---|---|---|
-| `list_issues` | `page` and `per_page` from 1 to 100, `state`, optional `brief`, `labels`, `assignee`, `creator`, `since`, `sort`, `direction` and `kind` | One checked page. Defaults to page 1, 20 open records and `brief: false`. `kind` filters the fetched page, including in fixture mode, so a filtered page can be shorter than `per_page`. |
+| `list_issues` | `page` and `per_page` from 1 to 100, `state`, optional `brief`, `labels`, `assignee`, `creator`, `since`, `sort`, `direction` and `kind` | One checked page. Defaults to page 1 and 20 open records. Omit `brief` to keep labels when the page is at most 1,500 `o200k_base` tokens. Send `brief: false` to keep labels on a larger page. `kind` filters the fetched page, including in fixture mode, so a filtered page can be shorter than `per_page`. |
 | `get_issue` | Positive `number`, optional `brief` | The default is the full GitHub record, including the body. `brief` keeps the body with compact labels, assignees and author. |
 | `get_recent_comments` | Positive `number`, optional `limit` from 1 to 10 (default 3) | Recent conversation comments, newest ID first. Inline review comments use `get_review_comments`. |
-| `search_issues` | `query`, optional `brief`, `page` and `per_page` | Search inside the configured repository only. GitHub returns at most 1,000 results. Check `search_limit_reached`. |
-| `list_pull_requests` | Optional `brief`, `page`, `per_page` and `state` | Pull requests only. Bodies are omitted. |
+| `search_issues` | `query`, optional `brief`, `page` and `per_page` | Search inside the configured repository only. GitHub returns at most 1,000 results. Check `search_limit_reached`. Omit `brief` for the same size-based choice as `list_issues`. |
+| `list_pull_requests` | Optional `brief`, `page`, `per_page` and `state` | Pull requests only. Bodies are omitted. Omit `brief` to keep the default rows when the page is small. |
 | `get_pull_request` | Positive `number`, optional `brief` | The default is the full pull request record. `brief` keeps number, title, URL, state and draft. |
 | `list_pull_files` | Positive `number`, optional paging and `include_patch` | Changed files. Patches are omitted unless requested. |
 | `get_pull_diff` | Positive `number`, optional `path` | A bounded diff. The tool reads up to GitHub's 3,000-file limit and sets `incomplete` when coverage stops early. Check `truncated` and `incomplete`. |
 | `get_review_comments` | Positive `number`, optional `limit` | Recent inline review comments, newest ID first, including comments after the first 100. |
 | `get_check_runs` | Positive `number` | Check runs for the pull request head commit. |
-| `list_commits` | Optional `brief`, `page` and `per_page` | Recent commits. |
+| `list_commits` | Optional `brief`, `page` and `per_page` | Recent commits. Omit `brief` to keep author and date when the page is small. |
 | `get_commit` | `sha`, optional `include_patch` | One commit. File patches are omitted unless requested. |
 
 For a scan of 50 open issue and PR titles, send these `list_issues` arguments.
@@ -177,7 +177,7 @@ For a scan of 50 open issue and PR titles, send these `list_issues` arguments.
 {"page":1,"per_page":50,"state":"open","brief":true}
 ```
 
-Brief rows keep `number`, `title`, `html_url`, `state` and `kind`, with paging and check metadata on the response. Omit `brief` when IDs, label names, assignee logins, dates or comment counts are needed. Default list rows keep those triage fields and drop nested GitHub label, assignee and pull-request metadata. Call `get_issue` for the original nested record. Both list modes omit bodies. Toolpack still reads the GitHub page before selecting fields, so a smaller response to the model does not imply fewer bytes from GitHub.
+Brief rows keep `number`, `title`, `html_url`, `state` and `kind`, with paging and check metadata on the response. Send `brief: false` when IDs, label names, assignee logins, dates or comment counts are needed and the page may be large. If `brief` is omitted and the labeled page exceeds 1,500 tokens, Toolpack returns the brief view only when that view is smaller, and marks it with `view: brief` and `auto_selected: true`. Default list rows keep those triage fields and drop nested GitHub label, assignee and pull-request metadata. Call `get_issue` for the original nested record. Both list modes omit bodies. Toolpack still reads the GitHub page before selecting fields, so a smaller response to the model does not imply fewer bytes from GitHub.
 
 ### Cover a complete queue
 

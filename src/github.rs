@@ -457,7 +457,51 @@ impl GithubService {
                 }
             });
         }
-        let mut result = checked_list(
+        let finish = |mut result: Value| -> Result<Value, GithubError> {
+            let filtered = query.kind != "all"
+                || query.labels.is_some()
+                || query.assignee.is_some()
+                || query.creator.is_some()
+                || query.since.is_some()
+                || query.sort != "created"
+                || query.direction != "desc";
+            if filtered {
+                let object = result.as_object_mut().ok_or_else(invalid_response)?;
+                object.insert("kind".into(), json!(query.kind));
+                object.insert("sort".into(), json!(query.sort));
+                object.insert("direction".into(), json!(query.direction));
+                if query.kind != "all" {
+                    object.insert("source_rows".into(), json!(source_rows));
+                    object.insert("kind_filtered".into(), json!(true));
+                }
+            }
+            Ok(result)
+        };
+        if query.auto_brief && !query.brief {
+            let labeled = finish(checked_list(
+                &self.repository,
+                rows.clone(),
+                query.page,
+                query.per_page,
+                &query.state,
+                pagination.clone(),
+                false,
+            )?)?;
+            if !crate::select::list_exceeds_auto_threshold(&labeled) {
+                return Ok(labeled);
+            }
+            let brief = finish(checked_list(
+                &self.repository,
+                rows,
+                query.page,
+                query.per_page,
+                &query.state,
+                pagination,
+                true,
+            )?)?;
+            return Ok(crate::select::prefer_brief(labeled, brief));
+        }
+        finish(checked_list(
             &self.repository,
             rows,
             query.page,
@@ -465,25 +509,7 @@ impl GithubService {
             &query.state,
             pagination,
             query.brief,
-        )?;
-        let filtered = query.kind != "all"
-            || query.labels.is_some()
-            || query.assignee.is_some()
-            || query.creator.is_some()
-            || query.since.is_some()
-            || query.sort != "created"
-            || query.direction != "desc";
-        if filtered {
-            let object = result.as_object_mut().ok_or_else(invalid_response)?;
-            object.insert("kind".into(), json!(query.kind));
-            object.insert("sort".into(), json!(query.sort));
-            object.insert("direction".into(), json!(query.direction));
-            if query.kind != "all" {
-                object.insert("source_rows".into(), json!(source_rows));
-                object.insert("kind_filtered".into(), json!(true));
-            }
-        }
-        Ok(result)
+        )?)
     }
 
     /// Fetch a full issue record afresh. Comments are counted, not fetched.
@@ -580,6 +606,8 @@ pub struct IssueListQuery {
     pub per_page: u32,
     pub state: String,
     pub brief: bool,
+    /// When `brief` is omitted, select the brief view only if the labeled page is large.
+    pub auto_brief: bool,
     pub labels: Option<String>,
     pub assignee: Option<String>,
     pub creator: Option<String>,
@@ -596,6 +624,7 @@ impl Default for IssueListQuery {
             per_page: 20,
             state: "open".into(),
             brief: false,
+            auto_brief: false,
             labels: None,
             assignee: None,
             creator: None,
@@ -1092,6 +1121,7 @@ fn http_error(status: StatusCode, headers: &HeaderMap) -> GithubError {
     }
 }
 
+#[derive(Clone)]
 struct Pagination {
     next_page: Option<u32>,
     source: &'static str,

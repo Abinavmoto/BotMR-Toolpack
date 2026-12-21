@@ -133,7 +133,7 @@ After the fixture works, replace the entire argument list with the live configur
 
 Remove `--fixture` and its path. Public repository reads can be attempted without a token, subject to GitHub's API limits. Private repository access requires a token with the necessary access to that repository. Supply it as **`GITHUB_TOKEN`** to the server process through your client's supported secret/environment settings. Do not commit a token to configuration files or include it in issue reports.
 
-GitHub reads are scoped to the configured `--repo`. Toolpack can list and search issues, open one record, read recent comments, and inspect pull requests, diffs, checks and commits. Use `brief: true` for a title scan, or the default list for labels and assignments. For a local checkout, start `toolpack mcp local --root DIR`. The token controls GitHub access. Review the specific tools and response contract before using the result in a workflow that matters.
+GitHub reads are scoped to the configured `--repo`. Toolpack can list and search issues, open one record, read recent comments, and inspect pull requests, diffs, checks and commits. Use `brief: true` for a title scan, or `brief: false` for labels and assignments. An omitted `brief` keeps labels when the page is small. For a local checkout, start `toolpack mcp local --root DIR`. The token controls GitHub access. Review the specific tools and response contract before using the result in a workflow that matters.
 
 ## Build from source
 

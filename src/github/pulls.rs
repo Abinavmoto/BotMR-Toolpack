@@ -25,6 +25,17 @@ impl GithubService {
         state: &str,
         brief: bool,
     ) -> Result<Value, GithubError> {
+        self.list_pull_requests_view(page, per_page, state, Some(brief))
+            .await
+    }
+
+    pub async fn list_pull_requests_view(
+        &self,
+        page: u32,
+        per_page: u32,
+        state: &str,
+        brief: Option<bool>,
+    ) -> Result<Value, GithubError> {
         validate_page(page, per_page, state)?;
         let (rows, pagination) = match &self.source {
             Source::Fixture { pulls, issues, .. } => {
@@ -46,15 +57,41 @@ impl GithubService {
                 live_page(request, &self.repository, "/pulls", page, per_page, state).await?
             }
         };
-        compact_pull_list(
-            &self.repository,
-            rows,
-            page,
-            per_page,
-            state,
-            pagination,
-            brief,
-        )
+        match brief {
+            Some(brief_view) => compact_pull_list(
+                &self.repository,
+                rows,
+                page,
+                per_page,
+                state,
+                pagination,
+                brief_view,
+            ),
+            None => {
+                let labeled = compact_pull_list(
+                    &self.repository,
+                    rows.clone(),
+                    page,
+                    per_page,
+                    state,
+                    pagination.clone(),
+                    false,
+                )?;
+                if !crate::select::list_exceeds_auto_threshold(&labeled) {
+                    return Ok(labeled);
+                }
+                let brief = compact_pull_list(
+                    &self.repository,
+                    rows,
+                    page,
+                    per_page,
+                    state,
+                    pagination,
+                    true,
+                )?;
+                Ok(crate::select::prefer_brief(labeled, brief))
+            }
+        }
     }
 
     pub async fn get_pull_request(&self, number: u64, brief: bool) -> Result<Value, GithubError> {

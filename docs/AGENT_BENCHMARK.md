@@ -45,6 +45,8 @@ On this small fixture, Toolpack used more response tokens than the matching shel
 
 This does not overturn the larger Git measurements. In the clean-tree local measurement, `git_log` for 20 commits used 900 tokens against 1,616 for raw `git log`. Short agent tasks and long command output are different workloads. Pack more tools when the tool gives the agent a fact it would otherwise miss, or when the raw output is large enough for the wrapper to pay for itself.
 
+The table above is the recorded run from before response selection. Current source returns ordinary text when a local result is complete and that text is smaller. The recorded 327-token total is unchanged.
+
 Each local response also repeats the workspace directory name. A longer directory name raises every Toolpack count. This run uses the short name `checkout`.
 
 ## Limits

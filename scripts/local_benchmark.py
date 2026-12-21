@@ -10,7 +10,7 @@ from pathlib import Path
 
 from local_smoke import LocalClient
 from mcp_smoke import require
-from measure_mcp_fixture import ENCODING, PROTOCOL_VERSION, call_text
+from measure_mcp_fixture import ENCODING, PROTOCOL_VERSION, call_raw
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,14 +58,17 @@ def main():
             ("git_log", {"limit": 20}),
             ("git_diff", {}),
         ]:
-            text, _result = call_text(client, name, arguments)
+            text = call_raw(client, name, arguments)
             measured = measure(binary, text)
             measured["tool"] = name
             measured["arguments"] = arguments
             calls.append(measured)
-        log = json.loads(call_text(client, "git_log", {"limit": 1})[0])
-        sha = log["items"][0]["sha"]
-        text, _result = call_text(client, "git_show", {"sha": sha})
+        log = call_raw(client, "git_log", {"limit": 1})
+        try:
+            sha = json.loads(log)["items"][0]["sha"]
+        except json.JSONDecodeError:
+            sha = log.split()[0]
+        text = call_raw(client, "git_show", {"sha": sha})
         measured = measure(binary, text)
         measured["tool"] = "git_show"
         measured["arguments"] = {"sha": sha}

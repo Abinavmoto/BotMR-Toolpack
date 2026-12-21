@@ -55,7 +55,7 @@ def measure(binary, text):
     return result
 
 
-def call_text(client, name, arguments):
+def call_raw(client, name, arguments):
     response = client.rpc("tools/call", {"name": name, "arguments": arguments})
     require("error" not in response, "MCP returned a JSON-RPC error")
     result = response["result"]
@@ -63,8 +63,13 @@ def call_text(client, name, arguments):
     require("structuredContent" not in result, "Payload was duplicated in structuredContent")
     require(len(result["content"]) == 1, "Expected one MCP text block")
     block = result["content"][0]
-    require(block["type"] == "text", "Expected a JSON text response")
-    return block["text"], json.loads(block["text"])
+    require(block["type"] == "text", "Expected a text response")
+    return block["text"]
+
+
+def call_text(client, name, arguments):
+    text = call_raw(client, name, arguments)
+    return text, json.loads(text)
 
 
 def comparison(baseline, payloads):
