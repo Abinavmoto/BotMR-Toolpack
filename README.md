@@ -8,7 +8,7 @@ A coding agent reads text before it answers. Toolpack runs on your machine and h
 
 [**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Plain-language guide](docs/PLAIN.md) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) · [Local workspace tools](docs/LOCAL.md) · [Coding-agent benchmark](docs/AGENT_BENCHMARK.md)
 
-[![Three recorded comparisons. A 50-issue GitHub scan drops from 105,659 tokens to 12,237. A 20-commit history drops from 1,616 to 900. Five short coding questions rise from 190 to 321.](docs/site/benchmark.gif)](https://abinavmoto.github.io/BotMR-Toolpack/#results)
+[![Three recorded comparisons. A 50-issue GitHub scan drops from 105,659 tokens to 12,237. A 20-commit history drops from 1,616 to 900. Five short coding questions rise from 190 to 327.](docs/site/benchmark.gif)](https://abinavmoto.github.io/BotMR-Toolpack/#results)
 
 [![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,203 and the list plus issue 1 takes 1,600.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 
@@ -25,7 +25,7 @@ definitions, model output and provider billing.
 
 A token is a small piece of text. Toolpack helps when the original answer is large. A 50-issue GitHub replay used 12,237 tokens for the brief list and five full issues, against 105,659 tokens for the raw records. A 20-commit history used 900 tokens, against 1,616 for the ordinary `git log`.
 
-Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. Toolpack used 321. Both runs answered all five questions. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names.
+Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. A later recount of the same tasks measured 327 Toolpack tokens after search results began reporting skipped files. The five facts were still present. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names.
 
 ## How many tokens did a 50-issue replay use?
 
@@ -58,7 +58,7 @@ If every task needs full bodies or entire discussions, the extra calls can cost 
 ## Run the offline demo
 
 [Download the v0.2.0-beta.1 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1)
-for macOS on Apple silicon, Linux x86-64 or Windows x86-64.
+for macOS on Apple silicon, Linux x86-64 or Windows x86-64. That archive runs the offline demo and the earlier GitHub issue tools. The project-folder server and the later GitHub review tools are in the current source, and they are not in the beta.1 binary.
 [Check the archive against `SHA256SUMS`](docs/INSTALL.md), extract it and
 open a terminal in the directory containing `toolpack` (or `toolpack.exe`), `examples/` and `docs/`. The demo needs only the binary.
 It works offline without GitHub credentials, Python or a model. You can also open `docs/site/index.html` in your browser to read the guide offline.

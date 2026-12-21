@@ -251,3 +251,111 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
 
     let _ = fs::remove_dir_all(root);
 }
+
+#[test]
+fn large_diffs_deleted_paths_and_skipped_search_files_are_reported() {
+    let root = workspace();
+    fs::write(root.join("wide.txt"), "base line\n".repeat(8_000)).unwrap();
+    let status = Command::new("git")
+        .args(["add", "wide.txt"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let status = Command::new("git")
+        .args(["commit", "-m", "Add a wide file"])
+        .current_dir(&root)
+        .env("GIT_AUTHOR_DATE", "2026-12-21T00:00:00Z")
+        .env("GIT_COMMITTER_DATE", "2026-12-21T00:00:00Z")
+        .status()
+        .unwrap();
+    assert!(status.success());
+    fs::write(
+        root.join("wide.txt"),
+        "changed line with enough text to exceed a pipe buffer\n".repeat(8_000),
+    )
+    .unwrap();
+    fs::write(root.join("dense.rs"), "fn base() {}\n").unwrap();
+    let status = Command::new("git")
+        .args(["add", "dense.rs"])
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let status = Command::new("git")
+        .args(["commit", "-m", "Add a dense file"])
+        .current_dir(&root)
+        .env("GIT_AUTHOR_DATE", "2026-12-21T00:00:00Z")
+        .env("GIT_COMMITTER_DATE", "2026-12-21T00:00:00Z")
+        .status()
+        .unwrap();
+    assert!(status.success());
+    fs::write(
+        root.join("dense.rs"),
+        (0..1_400)
+            .map(|index| format!("fn f{index}() {{ let y = a + b * c; }}\n"))
+            .collect::<String>(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("huge.txt"),
+        format!("needle-here\n{}", "a".repeat(256 * 1024)),
+    )
+    .unwrap();
+    fs::remove_file(root.join("wide.txt")).unwrap();
+
+    let mut session = Session::start(&root);
+    let diff = session.call("git_diff", json!({}));
+    assert!(diff.get("code").is_none(), "large diff failed: {diff}");
+    assert_eq!(diff["truncated"], true);
+    let encoded = diff.to_string();
+    assert!(encoded.len() < 80_000);
+
+    let history = session.call("git_log", json!({"limit": 5, "path": "wide.txt"}));
+    assert!(
+        history["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["subject"] == "Add a wide file")
+    );
+    let deleted = session.call("git_diff", json!({"path": "wide.txt"}));
+    assert!(deleted["diff"].as_str().unwrap().contains("wide.txt"));
+
+    let dense = session.call("git_diff", json!({"path": "dense.rs"}));
+    assert_eq!(dense["truncated"], true);
+    let measured = Command::new(env!("CARGO_BIN_EXE_toolpack"))
+        .args(["measure", "-", "--encoding", "o200k_base", "--json"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut measured = measured;
+    measured
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(dense.to_string().as_bytes())
+        .unwrap();
+    let output = measured.wait_with_output().unwrap();
+    let tokens = serde_json::from_slice::<Value>(&output.stdout).unwrap()["metrics"]["tokens"]
+        .as_u64()
+        .unwrap();
+    assert!(tokens <= 12_000, "diff response used {tokens} tokens");
+
+    let search = session.call(
+        "search_files",
+        json!({"query": "needle-here", "mode": "content"}),
+    );
+    assert_eq!(search["items"].as_array().unwrap().len(), 0);
+    assert_eq!(search["skipped_files"], 1);
+    assert_eq!(search["incomplete"], true);
+
+    let escape = session.rpc(
+        "tools/call",
+        json!({"name": "git_log", "arguments": {"path": "../wide.txt"}}),
+    );
+    assert_eq!(escape["result"]["isError"], true);
+
+    let _ = fs::remove_dir_all(root);
+}

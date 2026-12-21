@@ -7,6 +7,7 @@ use super::{
 use serde_json::{Value, json};
 
 pub const MAX_SEARCH_QUERY_BYTES: usize = 256;
+pub const MAX_SEARCH_RESULTS: u64 = 1_000;
 
 impl GithubService {
     pub async fn search_issues(
@@ -25,6 +26,13 @@ impl GithubService {
             ..IssueListQuery::default()
         };
         list.validate()?;
+        let start = u64::from(page.saturating_sub(1)) * u64::from(per_page);
+        if start >= MAX_SEARCH_RESULTS {
+            return Err(GithubError::new(
+                "invalid_arguments",
+                "GitHub search returns at most 1,000 results. Narrow the query.",
+            ));
+        }
         let (rows, total_count, incomplete, pagination) = match &self.source {
             Source::Fixture { issues, .. } => {
                 let needle = query.to_ascii_lowercase();
@@ -33,14 +41,17 @@ impl GithubService {
                     .filter(|issue| fixture_matches(issue, &needle))
                     .cloned()
                     .collect();
-                let start = ((page - 1) * per_page) as usize;
+                let accessible = matched.len().min(MAX_SEARCH_RESULTS as usize);
+                let start = start as usize;
                 let rows: Vec<_> = matched
                     .iter()
+                    .take(accessible)
                     .skip(start)
                     .take(per_page as usize)
                     .cloned()
                     .collect();
-                let has_more = start + rows.len() < matched.len();
+                let fetched = start + rows.len();
+                let has_more = fetched < accessible && rows.len() == per_page as usize;
                 (
                     rows,
                     matched.len() as u64,
@@ -70,8 +81,9 @@ impl GithubService {
                 if rows.len() > per_page as usize {
                     return Err(invalid_response());
                 }
-                let fetched = ((page - 1) as u64) * (per_page as u64) + rows.len() as u64;
-                let has_more = fetched < total_count && rows.len() == per_page as usize;
+                let fetched = start + rows.len() as u64;
+                let accessible = total_count.min(MAX_SEARCH_RESULTS);
+                let has_more = fetched < accessible && rows.len() == per_page as usize;
                 (
                     rows,
                     total_count,
@@ -83,6 +95,7 @@ impl GithubService {
                 )
             }
         };
+        let search_limit_reached = total_count > MAX_SEARCH_RESULTS;
         let mut result = checked_list(
             &self.repository,
             rows,
@@ -96,6 +109,7 @@ impl GithubService {
         object.insert("query".into(), json!(query));
         object.insert("total_count".into(), json!(total_count));
         object.insert("incomplete_results".into(), json!(incomplete));
+        object.insert("search_limit_reached".into(), json!(search_limit_reached));
         Ok(result)
     }
 }

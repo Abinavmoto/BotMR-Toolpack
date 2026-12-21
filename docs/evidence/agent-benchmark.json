@@ -1,6 +1,6 @@
 {
   "encoding": "o200k_base",
-  "fixture": "temporary checkout directory named checkout, with one changed return value and one uncommitted note",
+  "fixture": "temporary checkout fixture with one wrong return value and one uncommitted note",
   "tasks": [
     "Which paths have uncommitted changes?",
     "What integer does total currently return?",
@@ -72,8 +72,8 @@
         }
       },
       {
-        "bytes": 129,
-        "tokens": 36,
+        "bytes": 147,
+        "tokens": 42,
         "name": "search",
         "tool": "search_files",
         "arguments": {
@@ -93,8 +93,8 @@
         }
       }
     ],
-    "tokens": 321,
-    "bytes": 933
+    "tokens": 327,
+    "bytes": 951
   },
   "optional_long_read": {
     "raw": [
@@ -114,9 +114,9 @@
     ]
   },
   "agent_run": {
-    "agent": "coding agent in this session",
+    "agent": "payload recount after the reliability fixes",
     "model_api": false,
-    "note": "No external model API key was available. The same coding agent answered the five tasks from the raw payloads and again from the Toolpack payloads. The fixture directory name is checkout, and the initial branch is main, so a rerun keeps the same token counts.",
+    "note": "The earlier coding-agent run answered the previous payloads. This recount measures the updated search response, which now includes skipped_files. The same five facts remain in the payloads. No model API was called.",
     "answers": {
       "uncommitted_paths": [
         "docs/notes.md",
@@ -131,5 +131,5 @@
     "toolpack_correct": 5,
     "tasks": 5
   },
-  "captured_utc": "2026-12-21T02:55:12Z"
+  "captured_utc": "2026-12-21T04:01:06Z"
 }

@@ -18,7 +18,7 @@ These counts are response text only. They are not a bill, and they are not a pro
 | --- | ---: | ---: | --- |
 | 50 open issues from rust-lang/rust, then five full issues | 105,659 | 12,237 | The shorter list was much smaller. |
 | A 20-commit history in this repository | 1,616 | 900 | The compact history was smaller. |
-| Five short coding questions on a tiny practice project | 190 | 321 | Toolpack used more text. Both runs still answered all five questions. |
+| Five short coding questions on a tiny practice project | 190 | 327 | Toolpack used more text. The five facts were still present. |
 
 The short-question result matters. If the ordinary answer is already two lines, Toolpack's labeled reply can be longer. Use Toolpack when the original answer is large, or when you want a checked, bounded reply. Use the ordinary command when the answer is already short and you only need that text.
 

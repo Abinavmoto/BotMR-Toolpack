@@ -1,29 +1,29 @@
 # GitHub tool benchmark
 
-On 21 December 2026 at 08:01 IST, we measured every read-only GitHub tool against the offline fixture and one live rust-lang/rust sample. Counts are `o200k_base` tokens in the JSON text each tool returned. The run made no model calls and recorded no billed usage.
+On 21 December 2026 at 09:31 IST, we measured every read-only GitHub tool against the offline fixture and one live rust-lang/rust sample. Counts are `o200k_base` tokens in the JSON text each tool returned. The run made no model calls and recorded no billed usage. The live repository had changed since the earlier capture that morning, so several raw counts moved.
 
 [Aggregate evidence](evidence/github-tools.json) · [Replay script](../scripts/github_benchmark.py) · [50-issue triage replay](TRIAGE.md)
 
-The live sample used issue 167956, pull request 167954, commit `47a8f579a69d8698076118bb70e11452ce91d6b3`, conversation comments on issue 1, and review comments on pull request 167856. Raw baselines are minified GitHub responses for those same records. Toolpack text includes its own wrapper, so a full record can be slightly larger than the raw GitHub record.
+The live sample used issue 167956, pull request 167954, commit `47a8f579a69d8698076118bb70e11452ce91d6b3`, conversation comments on issue 1, and review comments on pull request 167856. Raw baselines are minified GitHub responses for those same records. Comment baselines are the newest three comments, the same window Toolpack returns. Toolpack text includes its own wrapper, so a full record can be slightly larger than the raw GitHub record.
 
 ## Live sample
 
 | Call | Toolpack tokens | Raw GitHub tokens | Fewer tokens vs raw |
 | --- | ---: | ---: | ---: |
-| 20 open issues, `brief` and `kind=issue` | 414 | 44,490 | 99.07% |
-| 50 open rows, default list | 8,264 | 94,013 | 91.21% |
-| 50 open rows, `brief` | 2,480 | 94,013 | 97.36% |
+| 20 open issues, `brief` and `kind=issue` | 414 | 44,549 | 99.07% |
+| 50 open rows, default list | 8,213 | 93,706 | 91.24% |
+| 50 open rows, `brief` | 2,487 | 93,706 | 97.35% |
 | Issue 167956, full `get_issue` | 1,713 | 1,691 | — |
 | Issue 167956, `brief` | 1,057 | 1,691 | 37.49% |
-| Three conversation comments on issue 1 | 326 | 1,428 | 77.17% |
-| 10 open pull requests, `brief` | 515 | 57,723 | 99.11% |
+| Three conversation comments on issue 1 | 326 | 1,523 | 78.59% |
+| 10 open pull requests, `brief` | 528 | 57,712 | 99.09% |
 | Pull request 167954, brief | 65 | 5,213 | 98.75% |
 | Pull request 167954, default full record | 5,235 | 5,213 | — |
 | Changed files, patches omitted | 629 | 15,232 | 95.87% |
-| One-file diff | 820 | 11,005 for the whole pull-request diff | 92.55% |
-| Check runs | 701 | 10,532 | 93.34% |
-| Three review comments on pull request 167856 | 359 | 2,710 | 86.75% |
-| Search `unicode`, 10 brief rows | 535 | 17,893 | 97.01% |
+| One-file diff | 831 | 11,005 for the whole pull-request diff | 92.45% |
+| Check runs | 737 | 11,408 | 93.54% |
+| Three review comments on pull request 167856 | 359 | 2,627 | 86.33% |
+| Search `unicode`, 10 brief rows | 542 | 17,893 | 96.97% |
 | 10 recent commits, brief | 922 | 17,362 | 94.69% |
 | One commit, patches omitted | 1,871 | 48,491 | 96.14% |
 
@@ -43,7 +43,7 @@ The synthetic repository returned 12 tools. Their minified schemas used 1,652 to
 | `list_issues` all, 100 rows | 1,203 |
 | Same list, brief | 454 |
 | Brief issues only | 440 |
-| `search_issues` Unicode, brief | 104 |
+| `search_issues` Unicode, brief | 111 |
 | `get_issue` 1 | 397 |
 | `get_issue` 1, brief | 304 |
 | `get_recent_comments` issue 2, limit 1 | 135 |
@@ -51,7 +51,7 @@ The synthetic repository returned 12 tools. Their minified schemas used 1,652 to
 | `get_pull_request` 4 | 174 |
 | `get_pull_request` 4, brief | 54 |
 | `list_pull_files` 4 | 95 |
-| `get_pull_diff` `src/details.rs` | 79 |
+| `get_pull_diff` `src/details.rs` | 90 |
 | `get_review_comments` limit 1 | 121 |
 | `get_check_runs` | 103 |
 | `list_commits` brief | 80 |

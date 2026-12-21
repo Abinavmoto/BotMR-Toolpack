@@ -6,7 +6,7 @@ Toolpack is a beta for developers preparing and checking AI tool responses. The 
 
 Open [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases) and choose a **published prerelease**. Download its platform ZIP and `SHA256SUMS` from the same release. A draft release is not a public download. If the release has no platform assets yet, use the source installation below.
 
-Choose the matching archive from [v0.2.0-beta.1](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1). The automatic source ZIP and tarball require a build.
+Choose the matching archive from [v0.2.0-beta.1](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1). That archive includes the offline demo and the earlier GitHub issue tools. Build from source for the project-folder server and the later GitHub review tools. The automatic source ZIP and tarball require a build.
 
 | System | Archive |
 | --- | --- |

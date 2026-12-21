@@ -1,8 +1,8 @@
 # Coding-agent benchmark
 
-In plain language: the agent had five short questions. Ordinary commands answered them in 190 tokens. Toolpack answered them in 321 tokens. Both runs got every question right. Toolpack did not save text on this small practice project. The [plain-language guide](PLAIN.md) puts this next to the larger GitHub and Git measurements.
+In plain language: the agent had five short questions. Ordinary commands answered them in 190 tokens. Toolpack answered them in 327 tokens. The five facts were still present. Toolpack did not save text on this small practice project. The [plain-language guide](PLAIN.md) puts this next to the larger GitHub and Git measurements.
 
-On 21 December 2026 at 08:25 IST, one coding agent answered five questions about a temporary Git fixture. The same agent used raw command output first, then Toolpack local tools. No external model API was available, so this is one agent run, not a multi-model study. Counts are `o200k_base` tokens in the text the agent read. The fixture directory is named `checkout` and the initial branch is `main`, so a rerun keeps the same counts. [Evidence](evidence/agent-benchmark.json).
+On 21 December 2026 at 08:25 IST, one coding agent answered five questions about a temporary Git fixture. The same agent used raw command output first, then Toolpack local tools. No external model API was available, so this is one agent run, not a multi-model study. A later recount at 09:31 IST measured the same tasks after `search_files` began reporting `skipped_files`. That recount did not call a model. The five facts were still in the payloads. Counts are `o200k_base` tokens in the text returned for those tasks. The fixture directory is named `checkout` and the initial branch is `main`. [Evidence](evidence/agent-benchmark.json).
 
 ## Tasks
 
@@ -29,9 +29,9 @@ Both conditions answered all five correctly:
 | Uncommitted paths | `git status --porcelain=v1` | 10 | `git_status` | 42 |
 | Current return value | read `src/checkout.rs` | 13 | `read_file` | 55 |
 | Commit subject | `git log` for that file | 121 | `git_log` | 122 |
-| Definition file | `grep` | 15 | `search_files` | 36 |
+| Definition file | `grep` | 15 | `search_files` | 42 |
 | Blame | `git blame` for line 2 | 31 | `git_blame` | 66 |
-| Five-task total | | **190** | | **321** |
+| Five-task total | | **190** | | **327** |
 
 The twelve local tool schemas used 799 tokens. A client that loads those schemas once adds that cost to the first Toolpack session. Raw shell commands do not send a schema.
 

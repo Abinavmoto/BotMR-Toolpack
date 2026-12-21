@@ -643,12 +643,6 @@ impl IssueListQuery {
         if self.state != "all" && issue["state"].as_str() != Some(self.state.as_str()) {
             return false;
         }
-        if self.kind == "issue" && issue.get("pull_request").is_some() {
-            return false;
-        }
-        if self.kind == "pull_request" && issue.get("pull_request").is_none() {
-            return false;
-        }
         if let Some(labels) = &self.labels {
             let present: Vec<&str> = issue["labels"]
                 .as_array()
@@ -701,8 +695,7 @@ impl IssueListQuery {
             || self.labels.is_some()
             || self.assignee.is_some()
             || self.creator.is_some()
-            || self.since.is_some()
-            || self.kind != "all";
+            || self.since.is_some();
         if !explicit {
             return;
         }
