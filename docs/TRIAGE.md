@@ -18,7 +18,7 @@ Each row covers the same issues in the same order. Counts use `o200k_base`, meas
 - **Full records** already contain the bodies. Reading them requires no second call.
 - **Four-field script** selects `number`, `title`, `html_url` and `state` in Python. Its bare arrays omit page metadata, type and checks. Use this approach when those fields suffice and you control the client.
 - **Brief** adds `kind` to those fields and returns checked pages. This sample excludes PRs in advance. On a live repository, `kind` distinguishes issues from PRs.
-- **Default** also keeps compact label names, assignee logins, dates, comment counts and IDs. Choose it for triage by ownership or labels. Nested GitHub label, assignee and pull-request objects stay on `get_issue`.
+- **Default** also keeps compact label names, assignee logins, dates, comment counts and IDs. Choose it for triage by ownership or labels. Nested GitHub label, assignee and pull-request objects stay on `get_issue`. The recorded default omitted `brief`. Current source keeps those labeled rows when `brief` is false. An omitted `brief` on a page above 1,500 tokens can select the brief view.
 
 The script and both Toolpack views charge the same five complete `get_issue` responses, including their wrappers. Calls count logical pages and details after sampling. Only the two Toolpack modes actually use MCP. The other rows are computed comparisons. None of these numbers measure billed usage, model quality or latency.
 

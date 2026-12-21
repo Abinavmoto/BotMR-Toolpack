@@ -103,9 +103,7 @@ def replay(binary, fixture, issues, brief):
         start = client.checkpoint()
         page = 1
         while page is not None:
-            args = {"state": "open", "page": page, "per_page": PER_PAGE}
-            if brief:
-                args["brief"] = True
+            args = {"state": "open", "page": page, "per_page": PER_PAGE, "brief": brief}
             text, result = call_text(client, "list_issues", args)
             lists.append(text)
             offset = (page - 1) * PER_PAGE

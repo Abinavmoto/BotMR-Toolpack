@@ -15,6 +15,15 @@ impl GithubService {
         per_page: u32,
         brief: bool,
     ) -> Result<Value, GithubError> {
+        self.list_commits_view(page, per_page, Some(brief)).await
+    }
+
+    pub async fn list_commits_view(
+        &self,
+        page: u32,
+        per_page: u32,
+        brief: Option<bool>,
+    ) -> Result<Value, GithubError> {
         if !(1..=MAX_PAGE).contains(&page) || !(1..=MAX_PER_PAGE).contains(&per_page) {
             return Err(GithubError::new(
                 "invalid_arguments",
@@ -61,19 +70,32 @@ impl GithubService {
                 (rows, pagination)
             }
         };
-        let mut items = Vec::new();
-        for row in rows {
-            items.push(compact_commit(&row, brief)?);
+        let finish = |brief_view: bool, rows: &[Value], pagination: &Pagination| {
+            let mut items = Vec::new();
+            for row in rows {
+                items.push(compact_commit(row, brief_view)?);
+            }
+            Ok(json!({
+                "repository": self.repository.full_name,
+                "page": page,
+                "per_page": per_page,
+                "next_page": pagination.next_page,
+                "has_more": pagination.next_page.is_some(),
+                "pagination_source": pagination.source,
+                "items": items,
+            }))
+        };
+        match brief {
+            Some(brief_view) => finish(brief_view, &rows, &pagination),
+            None => {
+                let labeled = finish(false, &rows, &pagination)?;
+                if !crate::select::list_exceeds_auto_threshold(&labeled) {
+                    return Ok(labeled);
+                }
+                let brief = finish(true, &rows, &pagination)?;
+                Ok(crate::select::prefer_brief(labeled, brief))
+            }
         }
-        Ok(json!({
-            "repository": self.repository.full_name,
-            "page": page,
-            "per_page": per_page,
-            "next_page": pagination.next_page,
-            "has_more": pagination.next_page.is_some(),
-            "pagination_source": pagination.source,
-            "items": items,
-        }))
     }
 
     pub async fn get_commit(&self, sha: &str, include_patch: bool) -> Result<Value, GithubError> {

@@ -65,8 +65,7 @@ struct GithubMcp {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ListArguments {
-    #[serde(default)]
-    brief: bool,
+    brief: Option<bool>,
     #[serde(default = "default_page")]
     page: u32,
     #[serde(default = "default_per_page")]
@@ -127,8 +126,7 @@ struct NumberArguments {
 #[serde(deny_unknown_fields)]
 struct SearchArguments {
     query: String,
-    #[serde(default)]
-    brief: bool,
+    brief: Option<bool>,
     #[serde(default = "default_page")]
     page: u32,
     #[serde(default = "default_per_page")]
@@ -138,8 +136,7 @@ struct SearchArguments {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PullListArguments {
-    #[serde(default)]
-    brief: bool,
+    brief: Option<bool>,
     #[serde(default = "default_page")]
     page: u32,
     #[serde(default = "default_per_page")]
@@ -170,8 +167,7 @@ struct PullDiffArguments {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CommitListArguments {
-    #[serde(default)]
-    brief: bool,
+    brief: Option<bool>,
     #[serde(default = "default_page")]
     page: u32,
     #[serde(default = "default_per_page")]
@@ -204,7 +200,7 @@ fn definitions() -> Vec<Tool> {
         "properties": {
             "brief": {
                 "type": "boolean", "default": false,
-                "description": "Keep only number, title, html_url, state and kind for each row. Paging and checks stay in the response."
+                "description": "Keep only number, title, html_url, state and kind for each row. Omit brief to keep labels on a small page, or to select this brief view when the labeled page is larger than 1,500 tokens and the brief view is smaller. Send false to keep labels."
             },
             "page": {
                 "type": "integer", "minimum": 1, "maximum": MAX_PAGE, "default": 1,
@@ -279,7 +275,7 @@ fn definitions() -> Vec<Tool> {
     vec![
         Tool::new(
             "list_issues",
-            "List one page of issues and pull requests in the configured repository. Default rows include compact labels and assignees. Set brief=true for number, title, URL, state and kind only. Both views include pagination. Bodies and comments are omitted. All rows in the fetched page are retained. Use get_issue for bodies and the original nested fields.",
+            "List one page of issues and pull requests in the configured repository. Default rows include compact labels and assignees. Set brief=true for number, title, URL, state and kind only. Omit brief to keep labels when the page is already small, or to use the brief view when that page is large and the brief view is smaller. Set brief=false to keep labels. Both views include pagination. Bodies and comments are omitted. All rows in the fetched page are retained. Use get_issue for bodies and the original nested fields.",
             list_schema.as_object().expect("literal schema is an object").clone(),
         )
         .with_annotations(ToolAnnotations::new().read_only(true)),
@@ -297,12 +293,12 @@ fn definitions() -> Vec<Tool> {
         .with_annotations(ToolAnnotations::new().read_only(true)),
         Tool::new(
             "search_issues",
-            "Search issues and pull requests in the configured repository. The query stays inside that repository. Results use the same compact list views as list_issues. Check incomplete_results and follow next_page.",
+            "Search issues and pull requests in the configured repository. The query stays inside that repository. Results use the same compact list views as list_issues, including automatic brief selection when brief is omitted. Check incomplete_results and follow next_page.",
             json!({
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "minLength": 1, "maxLength": MAX_SEARCH_QUERY_BYTES},
-                    "brief": {"type": "boolean", "default": false},
+                    "brief": {"type": "boolean", "description": "Omit to keep the labeled view when the page is small. Send false to keep labels."},
                     "page": {"type": "integer", "minimum": 1, "maximum": MAX_PAGE, "default": 1},
                     "per_page": {"type": "integer", "minimum": 1, "maximum": MAX_PER_PAGE, "default": 20}
                 },
@@ -313,11 +309,11 @@ fn definitions() -> Vec<Tool> {
         .with_annotations(ToolAnnotations::new().read_only(true)),
         Tool::new(
             "list_pull_requests",
-            "List one page of pull requests only. Default rows keep number, title, URL, state, draft, author, branches and head SHA. Bodies are omitted. Set brief=true for number, title, URL, state and draft.",
+            "List one page of pull requests only. Default rows keep number, title, URL, state, draft, author, branches and head SHA. Bodies are omitted. Set brief=true for number, title, URL, state and draft. Omit brief to keep the default rows when the page is small.",
             json!({
                 "type": "object",
                 "properties": {
-                    "brief": {"type": "boolean", "default": false},
+                    "brief": {"type": "boolean", "description": "Omit to keep the labeled view when the page is small. Send false to keep labels."},
                     "page": {"type": "integer", "minimum": 1, "maximum": MAX_PAGE, "default": 1},
                     "per_page": {"type": "integer", "minimum": 1, "maximum": MAX_PER_PAGE, "default": 20},
                     "state": {"type": "string", "enum": ["open", "closed", "all"], "default": "open"}
@@ -389,11 +385,11 @@ fn definitions() -> Vec<Tool> {
         .with_annotations(ToolAnnotations::new().read_only(true)),
         Tool::new(
             "list_commits",
-            "List recent commits. Default rows keep SHA, subject, URL, author and date. Set brief=true for SHA, subject and URL. Follow next_page.",
+            "List recent commits. Default rows keep SHA, subject, URL, author and date. Set brief=true for SHA, subject and URL. Omit brief to keep author and date when the page is small. Follow next_page.",
             json!({
                 "type": "object",
                 "properties": {
-                    "brief": {"type": "boolean", "default": false},
+                    "brief": {"type": "boolean", "description": "Omit to keep author and date when the page is small. Send false to keep them."},
                     "page": {"type": "integer", "minimum": 1, "maximum": MAX_PAGE, "default": 1},
                     "per_page": {"type": "integer", "minimum": 1, "maximum": MAX_PER_PAGE, "default": 20}
                 },
@@ -556,7 +552,8 @@ impl ServerHandler for GithubMcp {
                         page: args.page,
                         per_page: args.per_page,
                         state: args.state,
-                        brief: args.brief,
+                        brief: args.brief.unwrap_or(false),
+                        auto_brief: args.brief.is_none(),
                         labels: args.labels,
                         assignee: args.assignee,
                         creator: args.creator,
@@ -605,7 +602,7 @@ impl ServerHandler for GithubMcp {
                     ));
                 };
                 self.service
-                    .search_issues(&args.query, args.page, args.per_page, args.brief)
+                    .search_issues_view(&args.query, args.page, args.per_page, args.brief)
                     .await
             }
             "list_pull_requests" => {
@@ -617,7 +614,7 @@ impl ServerHandler for GithubMcp {
                     ));
                 };
                 self.service
-                    .list_pull_requests(args.page, args.per_page, &args.state, args.brief)
+                    .list_pull_requests_view(args.page, args.per_page, &args.state, args.brief)
                     .await
             }
             "get_pull_request" => {
@@ -685,7 +682,7 @@ impl ServerHandler for GithubMcp {
                     ));
                 };
                 self.service
-                    .list_commits(args.page, args.per_page, args.brief)
+                    .list_commits_view(args.page, args.per_page, args.brief)
                     .await
             }
             "get_commit" => {

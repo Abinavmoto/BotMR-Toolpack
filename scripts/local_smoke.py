@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from mcp_smoke import StdioClient, require
-from measure_mcp_fixture import PROTOCOL_VERSION, call_text
+from measure_mcp_fixture import PROTOCOL_VERSION, call_raw
 
 
 class LocalClient(StdioClient):
@@ -63,21 +63,23 @@ def main():
             "git_status", "git_log", "git_diff", "git_show",
             "git_branches", "git_blame", "file_info", "list_tree",
         ], "unexpected local tools")
-        branches = json.loads(call_text(client, "git_branches", {})[0])
-        require(any(row["current"] for row in branches["items"]), "current branch missing")
-        blame = json.loads(call_text(client, "git_blame", {
+        branches = call_raw(client, "git_branches", {})
+        require("*" in branches or '"current":true' in branches, "current branch missing")
+        blame = call_raw(client, "git_blame", {
             "path": "src/lib.rs", "start_line": 1, "end_line": 1,
-        })[0])
-        require(blame["items"][0]["text"] == "pub fn ready() {}", "blame missed the fixture line")
-        info = json.loads(call_text(client, "file_info", {"path": "src/lib.rs"})[0])
+        })
+        require("pub fn ready() {}" in blame, "blame missed the fixture line")
+        info = json.loads(call_raw(client, "file_info", {"path": "src/lib.rs"}))
         require(info["kind"] == "file" and info["lines"] >= 2, "file_info missed the fixture file")
-        tree = json.loads(call_text(client, "list_tree", {"depth": 2})[0])
-        require(any(row["path"] == "src/lib.rs" for row in tree["items"]), "tree missed src/lib.rs")
-        listing = json.loads(call_text(client, "list_files", {})[0])
-        names = [row["name"] for row in listing["items"]]
-        require(".env" not in names and ".git" not in names, "secret or git directory was listed")
-        text = json.loads(call_text(client, "read_file", {"path": "src/lib.rs"})[0])
-        require("LOCAL_SENTINEL" in text["text"], "file read missed the fixture text")
+        tree = call_raw(client, "list_tree", {"depth": 2})
+        require("src/lib.rs" in tree, "tree missed src/lib.rs")
+        listing = call_raw(client, "list_files", {})
+        require("src" in listing, "directory listing missed src")
+        require(".env" not in listing and '".git"' not in listing and "\t.git" not in listing,
+                "secret or git directory was listed")
+        text = call_raw(client, "read_file", {"path": "src/lib.rs"})
+        require("LOCAL_SENTINEL" in text, "file read missed the fixture text")
+        require("must-not-leak" not in text, "secret value leaked")
         for name, arguments in (
             ("read_file", {"path": ".env"}),
             ("file_info", {"path": ".env"}),
@@ -86,8 +88,8 @@ def main():
             refused = client.rpc("tools/call", {"name": name, "arguments": arguments})
             require(refused["result"].get("isError") is True, f"{name} returned a secret file")
             require("must-not-leak" not in json.dumps(refused), "secret value leaked")
-        log = json.loads(call_text(client, "git_log", {"limit": 1})[0])
-        require(log["items"][0]["subject"] == "Add local fixture", "git log missed the fixture commit")
+        log = call_raw(client, "git_log", {"limit": 1})
+        require("Add local fixture" in log, "git log missed the fixture commit")
         client.finish()
     print(json.dumps({"status": "pass", "tools": tools}))
 

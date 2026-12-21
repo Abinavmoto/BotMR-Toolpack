@@ -8,7 +8,7 @@ In plain language: this is the helper for the project folder already on your com
 | --- | --- |
 | `workspace_info` | Root name, whether Git is present, and the current branch. |
 | `list_files` | One directory. `.git` and secret-like names are omitted. |
-| `read_file` | A UTF-8 file, bounded to 64 KiB. Check `truncated` and `incomplete`. |
+| `read_file` | A UTF-8 file, bounded to 64 KiB. A complete read from line 1 may return the file text when that text is smaller. Otherwise check `truncated` and `incomplete`. |
 | `search_files` | Up to 50 name or content hits. `.git`, `target`, `node_modules` and `dist` are skipped. Content search skips files over 256 KiB, binary files and unreadable files, then sets `skipped_files` and `incomplete`. |
 | `git_status` | Branch, upstream and compact status rows. |
 | `git_log` | Up to 50 commits with SHA, author, date and subject. Pass `path` to limit the history to one file, including a path that is no longer in the working tree. |
@@ -34,6 +34,8 @@ On 21 December 2026 at 08:16 IST the eight tools were measured against a clean c
 | `git_show` of `38de7fa` | 9,713 | 16,397 for `git show` |
 
 `git_log` was smaller than the raw log. The clean status and the README read were slightly larger because the tool result adds JSON fields. The empty diff also costs a small wrapper. `git_show` was smaller because the patch exceeded the diff budget: the tool set `truncated` and `incomplete`. Use these tools for a checked, bounded read. A smaller number can mean truncation.
+
+Current source chooses the smaller complete reply. A complete `read_file` from line 1 can return the file text. A truncated or incomplete result stays JSON so `truncated` and `incomplete` stay visible. An empty diff stays JSON, because an empty ordinary reply would not say that the diff was empty. The table above is the earlier recording, before that selection. It is not a new measurement.
 
 ```sh
 toolpack mcp local --root "$PWD"

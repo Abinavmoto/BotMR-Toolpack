@@ -7,4 +7,5 @@ pub mod mcp;
 pub mod model;
 pub mod projection;
 pub mod report;
+pub mod select;
 pub mod usage;

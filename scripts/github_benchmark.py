@@ -61,7 +61,7 @@ def offline(binary):
     calls = []
     try:
         cases = [
-            ("list_issues", {"state": "all", "per_page": 100}),
+            ("list_issues", {"state": "all", "per_page": 100, "brief": False}),
             ("list_issues", {"state": "all", "per_page": 100, "brief": True}),
             ("list_issues", {"state": "all", "per_page": 100, "kind": "issue", "brief": True}),
             ("search_issues", {"query": "Unicode", "brief": True}),
@@ -183,7 +183,7 @@ def live(binary):
             ("get_review_comments", {"number": number, "limit": 3}),
             ("search_issues", {"query": "unicode", "per_page": 10, "brief": True}),
             ("list_commits", {"per_page": 10, "brief": True}),
-            ("list_issues", {"state": "open", "per_page": 50}),
+            ("list_issues", {"state": "open", "per_page": 50, "brief": False}),
             ("list_issues", {"state": "open", "per_page": 50, "brief": True}),
         ]:
             measured, result = record(binary, client, name, arguments)
