@@ -78,9 +78,14 @@ def main():
         require(".env" not in names and ".git" not in names, "secret or git directory was listed")
         text = json.loads(call_text(client, "read_file", {"path": "src/lib.rs"})[0])
         require("LOCAL_SENTINEL" in text["text"], "file read missed the fixture text")
-        refused = client.rpc("tools/call", {"name": "read_file", "arguments": {"path": ".env"}})
-        require(refused["result"].get("isError") is True, "secret file was returned")
-        require("must-not-leak" not in json.dumps(refused), "secret value leaked")
+        for name, arguments in (
+            ("read_file", {"path": ".env"}),
+            ("file_info", {"path": ".env"}),
+            ("git_blame", {"path": ".env", "start_line": 1, "end_line": 1}),
+        ):
+            refused = client.rpc("tools/call", {"name": name, "arguments": arguments})
+            require(refused["result"].get("isError") is True, f"{name} returned a secret file")
+            require("must-not-leak" not in json.dumps(refused), "secret value leaked")
         log = json.loads(call_text(client, "git_log", {"limit": 1})[0])
         require(log["items"][0]["subject"] == "Add local fixture", "git log missed the fixture commit")
         client.finish()

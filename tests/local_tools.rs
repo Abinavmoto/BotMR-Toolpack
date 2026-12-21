@@ -177,6 +177,16 @@ fn local_tools_read_the_workspace_and_refuse_escapes() {
     );
     assert_eq!(secret["result"]["isError"], true);
     assert!(!secret.to_string().contains("must-not-leak"));
+    for tool in ["file_info", "git_blame"] {
+        let arguments = if tool == "git_blame" {
+            json!({"path": ".env", "start_line": 1, "end_line": 1})
+        } else {
+            json!({"path": ".env"})
+        };
+        let refused = session.rpc("tools/call", json!({"name": tool, "arguments": arguments}));
+        assert_eq!(refused["result"]["isError"], true);
+        assert!(!refused.to_string().contains("must-not-leak"));
+    }
 
     let escape = session.rpc(
         "tools/call",

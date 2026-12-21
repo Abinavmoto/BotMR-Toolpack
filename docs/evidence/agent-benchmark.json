@@ -1,6 +1,6 @@
 {
   "encoding": "o200k_base",
-  "fixture": "temporary checkout fixture with one wrong return value and one uncommitted note",
+  "fixture": "temporary checkout directory named checkout, with one changed return value and one uncommitted note",
   "tasks": [
     "Which paths have uncommitted changes?",
     "What integer does total currently return?",
@@ -46,15 +46,15 @@
   "toolpack": {
     "calls": [
       {
-        "bytes": 161,
-        "tokens": 53,
+        "bytes": 138,
+        "tokens": 42,
         "name": "status",
         "tool": "git_status",
         "arguments": {}
       },
       {
-        "bytes": 198,
-        "tokens": 66,
+        "bytes": 177,
+        "tokens": 55,
         "name": "checkout",
         "tool": "read_file",
         "arguments": {
@@ -62,8 +62,8 @@
         }
       },
       {
-        "bytes": 330,
-        "tokens": 133,
+        "bytes": 309,
+        "tokens": 122,
         "name": "log",
         "tool": "git_log",
         "arguments": {
@@ -72,8 +72,8 @@
         }
       },
       {
-        "bytes": 150,
-        "tokens": 47,
+        "bytes": 129,
+        "tokens": 36,
         "name": "search",
         "tool": "search_files",
         "arguments": {
@@ -82,8 +82,8 @@
         }
       },
       {
-        "bytes": 201,
-        "tokens": 77,
+        "bytes": 180,
+        "tokens": 66,
         "name": "blame",
         "tool": "git_blame",
         "arguments": {
@@ -93,8 +93,8 @@
         }
       }
     ],
-    "tokens": 376,
-    "bytes": 1040
+    "tokens": 321,
+    "bytes": 933
   },
   "optional_long_read": {
     "raw": [
@@ -106,8 +106,8 @@
     ],
     "toolpack": [
       {
-        "bytes": 2038,
-        "tokens": 381,
+        "bytes": 2017,
+        "tokens": 370,
         "name": "notes",
         "tool": "read_file"
       }
@@ -116,7 +116,7 @@
   "agent_run": {
     "agent": "coding agent in this session",
     "model_api": false,
-    "note": "No external model API key was available. The same coding agent answered the five tasks from the raw payloads and again from the Toolpack payloads.",
+    "note": "No external model API key was available. The same coding agent answered the five tasks from the raw payloads and again from the Toolpack payloads. The fixture directory name is checkout, and the initial branch is main, so a rerun keeps the same token counts.",
     "answers": {
       "uncommitted_paths": [
         "docs/notes.md",
@@ -131,5 +131,5 @@
     "toolpack_correct": 5,
     "tasks": 5
   },
-  "captured_utc": "2026-12-21T02:51:41Z"
+  "captured_utc": "2026-12-21T02:55:12Z"
 }

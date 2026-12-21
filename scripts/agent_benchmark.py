@@ -53,7 +53,7 @@ def build_fixture(root: Path):
     notes = "Checkout notes.\n" + ("Repeated fixture note for token measurement.\n" * 40)
     (root / "docs" / "notes.md").write_text(notes, encoding="utf-8")
     (root / ".env").write_text("SECRET=agent-fixture-secret\n", encoding="utf-8")
-    git(root, "init")
+    git(root, "init", "-b", "main")
     git(root, "config", "user.email", "dev@example.invalid")
     git(root, "config", "user.name", "Fixture")
     git(root, "add", "src/checkout.rs", "src/cart.rs", "docs/notes.md")
@@ -83,8 +83,10 @@ def main():
     payload_dir.mkdir(parents=True, exist_ok=False)
     binary = Path(args.binary).resolve()
 
+    # The workspace directory name is part of every tool response, so keep it fixed.
     with tempfile.TemporaryDirectory(prefix="toolpack-agent-bench-") as temporary:
-        root = Path(temporary)
+        root = Path(temporary) / "checkout"
+        root.mkdir()
         build_fixture(root)
         raw_calls = [
             ("status", ["git", "status", "--porcelain=v1"]),
