@@ -152,6 +152,70 @@ function addCopy(snippet) {
   snippet.append(button);
 }
 
+const scenes = {
+  issues: {
+    kicker: "GitHub replay",
+    title: "50 open issues, then five full issues",
+    plain: "The agent needed a short list, then five full letters. The raw GitHub records were the long pile.",
+    raw: 105659,
+    tool: 12237,
+    note: "Toolpack returned much less text, and the five requested issues were still available in full."
+  },
+  history: {
+    kicker: "Local Git history",
+    title: "The last 20 commits",
+    plain: "The agent asked for recent history. The ordinary log repeated more of the same details.",
+    raw: 1616,
+    tool: 900,
+    note: "The compact history used 900 tokens. The ordinary git log used 1,616."
+  },
+  questions: {
+    kicker: "Coding-agent check",
+    title: "Five short questions on a tiny project",
+    plain: "The ordinary answers were already a few lines. Toolpack wrapped those answers in labeled fields.",
+    raw: 190,
+    tool: 321,
+    note: "Toolpack used more text here. Both runs still answered all five questions."
+  }
+};
+
+function showScene(name) {
+  const scene = scenes[name];
+  const scale = Math.max(scene.raw, scene.tool);
+  el("scene-kicker").textContent = scene.kicker;
+  el("scene-title").textContent = scene.title;
+  el("scene-plain").textContent = scene.plain;
+  el("scene-note").textContent = scene.note;
+  el("raw-count").textContent = scene.raw.toLocaleString("en-US");
+  el("tool-count").textContent = scene.tool.toLocaleString("en-US");
+  el("raw-bar").style.width = "0%";
+  el("tool-bar").style.width = "0%";
+  requestAnimationFrame(() => {
+    el("raw-bar").style.width = (scene.raw / scale) * 100 + "%";
+    el("tool-bar").style.width = (scene.tool / scale) * 100 + "%";
+  });
+}
+
+switchGroup("scenes", "scene", showScene);
+showScene("issues");
+let scenePaused = false;
+for (const button of el("scenes").querySelectorAll("button")) {
+  button.addEventListener("click", () => { scenePaused = true; });
+}
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const order = ["issues", "history", "questions"];
+  let index = 0;
+  setInterval(() => {
+    if (document.hidden || scenePaused) return;
+    index = (index + 1) % order.length;
+    const name = order[index];
+    for (const button of el("scenes").querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.scene === name));
+    }
+    showScene(name);
+  }, 4200);
+}
+
 switchGroup("views", "view", showView);
 showView("list");
 switchGroup("platforms", "os", commands);

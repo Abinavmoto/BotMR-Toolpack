@@ -2,6 +2,8 @@
 
 `toolpack mcp local --root DIR` starts a second read-only MCP server. It reads one directory. Git commands and file paths cannot leave that root.
 
+In plain language: this is the helper for the project folder already on your computer. The agent can ask what changed, read one file, search for a function, or see who last edited a line. It cannot edit the folder, and it cannot open secret files such as `.env`.
+
 | Tool | What it returns |
 | --- | --- |
 | `workspace_info` | Root name, whether Git is present, and the current branch. |
