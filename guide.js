@@ -174,8 +174,8 @@ const scenes = {
     title: "Five short questions on a tiny project",
     plain: "The ordinary answers were already a few lines. Toolpack wrapped those answers in labeled fields.",
     raw: 190,
-    tool: 321,
-    note: "Toolpack used more text here. Both runs still answered all five questions."
+    tool: 327,
+    note: "Toolpack used more text here. The five facts were still present."
   }
 };
 
