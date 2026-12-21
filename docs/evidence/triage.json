@@ -7,24 +7,31 @@
     "source_pages": [
       {
         "url": "https://api.github.com/repos/rust-lang/rust/issues?state=open&per_page=100&sort=created&direction=desc&page=1",
-        "sha256": "339f950c82592e6fa9290d8ebe8e91b90d69b2e2f5360aedcd25eb865706e155",
+        "sha256": "2b242a2ea903531eb862d98808d39c76d4b8974af6af252a620d04a443324bf1",
         "rows": 100,
-        "captured_utc": "2026-12-20T20:14:15+00:00"
+        "captured_utc": "2026-12-21T02:31:04+00:00"
       },
       {
         "url": "https://api.github.com/repos/rust-lang/rust/issues?state=open&per_page=100&sort=created&direction=desc&page=2",
-        "sha256": "2a256ba3c9ffb9d625e4c3bd060676d7128dbea97ce4a7536280f967907acbd7",
+        "sha256": "ae61c8b3a0ed3569fb186b664b73cded5060e6cfe19b7013d4f4de98d06d6c23",
         "rows": 100,
-        "captured_utc": "2026-12-20T20:14:15+00:00"
+        "captured_utc": "2026-12-21T02:31:05+00:00"
       }
     ],
-    "fixture_sha256": "3d6f5907fdd5f65d160787bbcb0fa86d81bc1ec056836009d347f83470249366",
-    "binary_sha256": "461a1598259c5715ffcd9228c97599c6cd63aa0273b0875a752c7bffb2805a93",
+    "fixture_sha256": "f62f0a79851d5d3ec930f5a0b1e3de0f9c4d9b8ebadf10caa042454e91038a25",
+    "binary_sha256": "f405812ad780afd236ac77eae3d5fb8b4d211b77534dcbcabb3c9e68d5749cb3",
     "toolpack_version": "0.2.0-beta.1",
     "protocol": "2025-11-25"
   },
   "encoding": "o200k_base",
   "issue_numbers_in_replay_order": [
+    167956,
+    167955,
+    167950,
+    167944,
+    167941,
+    167939,
+    167938,
     167935,
     167931,
     167927,
@@ -67,14 +74,7 @@
     167788,
     167783,
     167782,
-    167781,
-    167780,
-    167779,
-    167778,
-    167777,
-    167773,
-    167770,
-    167758
+    167781
   ],
   "per_page": 10,
   "details_requested": 5,
@@ -87,130 +87,139 @@
   "results": {
     "raw": {
       "page_tokens": [
-        21265,
-        13967,
-        17671,
-        21585,
-        24872
+        24770,
+        19824,
+        16282,
+        18974,
+        25809
       ],
-      "list_tokens": 99360,
+      "list_tokens": 105659,
       "detail_tokens": 0,
-      "workload_tokens": 99360,
+      "workload_tokens": 105659,
       "list_and_detail_calls": 5,
       "workload_reduction_vs_raw_pct": 0.0,
       "first_detail_count_at_or_above_raw": null
     },
     "four_fields": {
       "page_tokens": [
-        470,
-        496,
-        542,
-        488,
-        465
+        461,
+        482,
+        502,
+        511,
+        500
       ],
-      "list_tokens": 2461,
-      "detail_tokens": 10099,
-      "workload_tokens": 12560,
+      "list_tokens": 2456,
+      "detail_tokens": 9311,
+      "workload_tokens": 11767,
       "list_and_detail_calls": 10,
-      "workload_reduction_vs_raw_pct": 87.36,
-      "first_detail_count_at_or_above_raw": 50
+      "workload_reduction_vs_raw_pct": 88.86,
+      "first_detail_count_at_or_above_raw": 49
     },
     "default": {
       "page_tokens": [
-        1498,
-        1384,
-        1505,
-        1636,
-        1440
+        1406,
+        1457,
+        1443,
+        1519,
+        1628
       ],
-      "list_tokens": 7463,
-      "detail_tokens": 10099,
-      "workload_tokens": 17562,
+      "list_tokens": 7453,
+      "detail_tokens": 9311,
+      "workload_tokens": 16764,
       "list_and_detail_calls": 10,
-      "workload_reduction_vs_raw_pct": 82.32,
-      "first_detail_count_at_or_above_raw": 47
+      "workload_reduction_vs_raw_pct": 84.13,
+      "first_detail_count_at_or_above_raw": 48
     },
     "brief": {
       "page_tokens": [
-        564,
-        590,
-        636,
-        582,
-        559
+        555,
+        576,
+        596,
+        605,
+        594
       ],
-      "list_tokens": 2931,
-      "detail_tokens": 10099,
-      "workload_tokens": 13030,
+      "list_tokens": 2926,
+      "detail_tokens": 9311,
+      "workload_tokens": 12237,
       "list_and_detail_calls": 10,
-      "workload_reduction_vs_raw_pct": 86.89,
+      "workload_reduction_vs_raw_pct": 88.42,
       "first_detail_count_at_or_above_raw": 49
     }
   },
   "cumulative_detail_tokens_from_zero": [
     0,
-    1491,
-    2992,
-    5254,
-    7534,
-    10099,
-    12182,
-    15030,
-    16681,
-    20070,
-    21463,
-    22708,
-    24001,
-    25002,
-    26652,
-    27924,
-    29461,
-    30686,
-    31927,
-    33687,
-    35628,
-    37744,
-    39710,
-    41482,
-    43604,
-    45295,
-    47065,
-    48528,
-    50124,
-    51665,
-    53497,
-    55038,
-    58864,
-    60654,
-    62107,
-    65339,
-    67374,
-    69188,
-    71936,
-    73633,
-    75280,
-    81115,
-    84097,
-    86661,
-    87911,
-    89215,
-    91552,
-    93141,
-    94733,
-    96478,
-    100350
+    1713,
+    3070,
+    4644,
+    7270,
+    9311,
+    15701,
+    19440,
+    20931,
+    22432,
+    24968,
+    27522,
+    30087,
+    32170,
+    35018,
+    36669,
+    40058,
+    41451,
+    42696,
+    43989,
+    44990,
+    46640,
+    47912,
+    49449,
+    50674,
+    51915,
+    53675,
+    55616,
+    57732,
+    59698,
+    61470,
+    63592,
+    65283,
+    67053,
+    68516,
+    70112,
+    71653,
+    73485,
+    75026,
+    78852,
+    80642,
+    82095,
+    85327,
+    87362,
+    89176,
+    91924,
+    93621,
+    95268,
+    101103,
+    104085,
+    106649
   ],
   "brief_pagination": {
-    "single_page_tokens": 2703,
-    "multiple_page_tokens": 2931,
+    "single_page_tokens": 2698,
+    "multiple_page_tokens": 2926,
     "extra_tokens": 228,
     "extra_calls": 4
   },
   "tool_names": [
     "list_issues",
     "get_issue",
-    "get_recent_comments"
+    "get_recent_comments",
+    "search_issues",
+    "list_pull_requests",
+    "get_pull_request",
+    "list_pull_files",
+    "get_pull_diff",
+    "get_review_comments",
+    "get_check_runs",
+    "list_commits",
+    "get_commit"
   ],
-  "minified_tool_definitions_tokens": 435,
+  "minified_tool_definitions_tokens": 1641,
   "stdio": {
     "default": {
       "setup": {
@@ -221,8 +230,8 @@
         },
         "received": {
           "messages": 2,
-          "utf8_bytes": 2739,
-          "tokens": 606
+          "utf8_bytes": 8160,
+          "tokens": 1840
         }
       },
       "list": {
@@ -233,8 +242,8 @@
         },
         "received": {
           "messages": 5,
-          "utf8_bytes": 27351,
-          "tokens": 8308
+          "utf8_bytes": 27260,
+          "tokens": 8296
         }
       },
       "workload": {
@@ -245,8 +254,8 @@
         },
         "received": {
           "messages": 10,
-          "utf8_bytes": 64398,
-          "tokens": 18978
+          "utf8_bytes": 63893,
+          "tokens": 18081
         }
       }
     },
@@ -259,8 +268,8 @@
         },
         "received": {
           "messages": 2,
-          "utf8_bytes": 2739,
-          "tokens": 606
+          "utf8_bytes": 8160,
+          "tokens": 1840
         }
       },
       "list": {
@@ -271,8 +280,8 @@
         },
         "received": {
           "messages": 5,
-          "utf8_bytes": 12702,
-          "tokens": 3186
+          "utf8_bytes": 12630,
+          "tokens": 3181
         }
       },
       "workload": {
@@ -283,8 +292,8 @@
         },
         "received": {
           "messages": 10,
-          "utf8_bytes": 49749,
-          "tokens": 13856
+          "utf8_bytes": 49263,
+          "tokens": 12966
         }
       }
     }

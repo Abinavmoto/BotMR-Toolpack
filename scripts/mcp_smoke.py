@@ -141,8 +141,11 @@ def run(binary, fixture):
         checks.append("initialize_and_initialized")
 
         discovery = client.rpc("tools/list")["result"]
-        require([tool["name"] for tool in discovery["tools"]] == ["list_issues", "get_issue", "get_recent_comments"],
-                "Expected the three read-only GitHub tools")
+        require([tool["name"] for tool in discovery["tools"]] == [
+                    "list_issues", "get_issue", "get_recent_comments", "search_issues",
+                    "list_pull_requests", "get_pull_request", "list_pull_files", "get_pull_diff",
+                    "get_review_comments", "get_check_runs", "list_commits", "get_commit"],
+                "Expected the read-only GitHub tool set")
         for tool in discovery["tools"]:
             require(tool["inputSchema"]["additionalProperties"] is False, "Tool schema allowed extra fields")
             require(tool["annotations"]["readOnlyHint"] is True, "Tool did not advertise read-only behavior")
@@ -203,6 +206,31 @@ def run(binary, fixture):
         unknown = client.rpc("tools/call", {"name": "write_issue", "arguments": {}})
         require(unknown["error"]["code"] == -32602, "Unknown tool was not rejected")
         checks.append("tool_and_argument_errors")
+
+        issues_only = client.call("list_issues", {"state": "all", "per_page": 50, "kind": "issue", "brief": True})
+        require(all(row["kind"] == "issue" for row in issues_only["items"]), "kind=issue kept a pull request")
+        require(issues_only["kind_filtered"] is True, "Kind filter was not reported")
+        searched = client.call("search_issues", {"query": "Unicode", "brief": True})
+        require(any(row["number"] == 1 for row in searched["items"]), "Search missed the Unicode fixture issue")
+        require("DETAIL_ONLY_SENTINEL" not in json.dumps(searched), "Search returned an issue body")
+        pulls = client.call("list_pull_requests", {"state": "open", "brief": True})
+        require([row["number"] for row in pulls["items"]] == [4], "Expected fixture pull request 4")
+        files = client.call("list_pull_files", {"number": 4})
+        require(files["items"][0]["filename"] == "src/details.rs", "Expected fixture changed file")
+        require("patch" not in files["items"][0], "Default file list included a patch")
+        diff = client.call("get_pull_diff", {"number": 4, "path": "src/details.rs"})
+        require("PULL_PATCH_SENTINEL" in diff["diff"] and diff["incomplete"] is False, "Expected fixture patch")
+        reviews = client.call("get_review_comments", {"number": 4, "limit": 1})
+        require("REVIEW_ONLY_SENTINEL" in reviews["comments"][0]["body"], "Expected newest review comment")
+        checks_result = client.call("get_check_runs", {"number": 4})
+        require(checks_result["items"][1]["conclusion"] == "failure", "Expected fixture lint failure")
+        commits = client.call("list_commits", {"brief": True})
+        require(commits["items"][0]["subject"] == "Add an issue details command", "Expected fixture commit")
+        brief_issue = client.call("get_issue", {"number": 1, "brief": True})
+        require(brief_issue["view"] == "brief" and "café_தமிழ்.txt" in brief_issue["issue"]["body"],
+                "Brief issue detail lost the body")
+        require("avatar_url" not in json.dumps(brief_issue), "Brief issue detail kept nested user metadata")
+        checks.append("github_review_tools")
 
         require("result" in client.rpc("ping"), "Ping failed")
         client.finish()

@@ -176,10 +176,26 @@ fn real_stdio_handshake_discovery_projection_and_details() {
     let mut session = Session::new("2025-11-25");
     let discovery = session.rpc("tools/list", None);
     let tools = discovery["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 3);
-    assert_eq!(tools[0]["name"], "list_issues");
-    assert_eq!(tools[1]["name"], "get_issue");
-    assert_eq!(tools[2]["name"], "get_recent_comments");
+    assert_eq!(
+        tools
+            .iter()
+            .map(|tool| tool["name"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        [
+            "list_issues",
+            "get_issue",
+            "get_recent_comments",
+            "search_issues",
+            "list_pull_requests",
+            "get_pull_request",
+            "list_pull_files",
+            "get_pull_diff",
+            "get_review_comments",
+            "get_check_runs",
+            "list_commits",
+            "get_commit",
+        ]
+    );
     assert_eq!(tools[2]["inputSchema"]["properties"]["limit"]["default"], 3);
     assert_eq!(
         tools[2]["inputSchema"]["properties"]["limit"]["maximum"],

@@ -19,7 +19,7 @@ Use `./toolpack` or `.\toolpack.exe` when running directly from an archive. This
 
 Add the offline fixture configuration from [INSTALL.md](INSTALL.md) to a stdio-capable MCP client. Use the [three example prompts](AGENT_INTEGRATION.md#codex-cli) and inspect the calls. A test page size of three should force pagination. The body of issue 1 contains a Unicode filename and the newest comment on issue 2 contains a retry instruction.
 
-For real triage, start with `list_issues` using `{"page":1,"per_page":50,"state":"open","brief":true}`. Use default fields for assignments or labels. Follow `next_page` and keep the page size fixed. Ask for `get_issue` on selected numbers and `get_recent_comments` only when the conversation matters. If `incomplete` is true, check for missing comments or clipped text before drawing a conclusion.
+For real triage, start with `list_issues` using `{"page":1,"per_page":50,"state":"open","brief":true}`. Use default fields for assignments or labels. Follow `next_page` and keep the page size fixed. Ask for `get_issue` on selected numbers and `get_recent_comments` only when the conversation matters. Use the pull request, diff, check and commit tools when the task moves from triage to review. If `incomplete` is true, check for missing comments or clipped text before drawing a conclusion.
 
 The scripted release smoke test checks protocol interactions against the fixture. A particular desktop client, model, or orchestration framework needs its own observed result. In feedback, name the client and version and distinguish “server connected” from “the model completed my intended task.”
 

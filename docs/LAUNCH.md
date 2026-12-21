@@ -15,16 +15,16 @@ https://abinavmoto.github.io/BotMR-Toolpack/
 
 ## Follow-up with the measurement
 
-Scanning 50 real Rust issues and opening five gave us 13,030 response tokens in brief mode. Selecting four fields by hand used 12,560.
+Scanning 50 real Rust issues and opening five gave us 12,237 response tokens in brief mode. Selecting four fields by hand used 11,767.
 
-The extra 470 tokens covered record kind, paging and checks. See the [study](TRIAGE.md) for the script and limits.
+The extra 470 tokens covered record kind, paging and checks. See the [study](TRIAGE.md) for the script and limits. A separate [GitHub tool benchmark](GITHUB_BENCHMARK.md) measures pull requests, diffs, checks and commits.
 
 ## What to ask early testers
 
 Try the bundled fixture first, then one repository you know. Include the following in your feedback.
 
 1. Which client/version and OS did you use?
-2. Did it connect, discover all three tools, and complete your actual task?
+2. Did it connect, discover the GitHub tools, and complete your actual task?
 3. Did the task need issue bodies or comment threads?
 4. What made installation or use confusing?
 

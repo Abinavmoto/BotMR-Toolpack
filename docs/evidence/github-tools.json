@@ -1,0 +1,409 @@
+{
+  "encoding": "o200k_base",
+  "binary_sha256": "f405812ad780afd236ac77eae3d5fb8b4d211b77534dcbcabb3c9e68d5749cb3",
+  "offline": {
+    "mode": "offline_fixture",
+    "repository": "demo/toolpack",
+    "tool_count": 12,
+    "tool_schema": {
+      "bytes": 7379,
+      "tokens": 1652
+    },
+    "raw_issue_array": {
+      "bytes": 18770,
+      "tokens": 4385
+    },
+    "raw_pull_record": {
+      "bytes": 546,
+      "tokens": 157
+    },
+    "calls": [
+      {
+        "bytes": 3838,
+        "tokens": 1203,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "all",
+          "per_page": 100
+        }
+      },
+      {
+        "bytes": 1862,
+        "tokens": 454,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "all",
+          "per_page": 100,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 1809,
+        "tokens": 440,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "all",
+          "per_page": 100,
+          "kind": "issue",
+          "brief": true
+        }
+      },
+      {
+        "bytes": 401,
+        "tokens": 104,
+        "tool": "search_issues",
+        "arguments": {
+          "query": "Unicode",
+          "brief": true
+        }
+      },
+      {
+        "bytes": 1713,
+        "tokens": 397,
+        "tool": "get_issue",
+        "arguments": {
+          "number": 1
+        }
+      },
+      {
+        "bytes": 1397,
+        "tokens": 304,
+        "tool": "get_issue",
+        "arguments": {
+          "number": 1,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 448,
+        "tokens": 135,
+        "tool": "get_recent_comments",
+        "arguments": {
+          "number": 2,
+          "limit": 1
+        }
+      },
+      {
+        "bytes": 276,
+        "tokens": 74,
+        "tool": "list_pull_requests",
+        "arguments": {
+          "state": "open",
+          "brief": true
+        }
+      },
+      {
+        "bytes": 617,
+        "tokens": 174,
+        "tool": "get_pull_request",
+        "arguments": {
+          "number": 4
+        }
+      },
+      {
+        "bytes": 205,
+        "tokens": 54,
+        "tool": "get_pull_request",
+        "arguments": {
+          "number": 4,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 337,
+        "tokens": 95,
+        "tool": "list_pull_files",
+        "arguments": {
+          "number": 4
+        }
+      },
+      {
+        "bytes": 237,
+        "tokens": 79,
+        "tool": "get_pull_diff",
+        "arguments": {
+          "number": 4,
+          "path": "src/details.rs"
+        }
+      },
+      {
+        "bytes": 415,
+        "tokens": 121,
+        "tool": "get_review_comments",
+        "arguments": {
+          "number": 4,
+          "limit": 1
+        }
+      },
+      {
+        "bytes": 402,
+        "tokens": 103,
+        "tool": "get_check_runs",
+        "arguments": {
+          "number": 4
+        }
+      },
+      {
+        "bytes": 313,
+        "tokens": 80,
+        "tool": "list_commits",
+        "arguments": {
+          "brief": true
+        }
+      },
+      {
+        "bytes": 443,
+        "tokens": 118,
+        "tool": "get_commit",
+        "arguments": {
+          "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      }
+    ]
+  },
+  "live": {
+    "mode": "live_public",
+    "repository": "rust-lang/rust",
+    "tool_count": 12,
+    "sample_issue": 167956,
+    "sample_pull_request": 167954,
+    "sample_path": "src/librustdoc/html/static/css/rustdoc.css",
+    "sample_commit": "47a8f579a69d8698076118bb70e11452ce91d6b3",
+    "comment_samples": {
+      "conversation_issue": 1,
+      "review_pull_request": 167856
+    },
+    "calls": [
+      {
+        "bytes": 1569,
+        "tokens": 414,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "open",
+          "per_page": 20,
+          "brief": true,
+          "kind": "issue"
+        }
+      },
+      {
+        "bytes": 5715,
+        "tokens": 1713,
+        "tool": "get_issue",
+        "arguments": {
+          "number": 167956
+        }
+      },
+      {
+        "bytes": 3398,
+        "tokens": 1057,
+        "tool": "get_issue",
+        "arguments": {
+          "number": 167956,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 181,
+        "tokens": 50,
+        "tool": "get_recent_comments",
+        "arguments": {
+          "number": 167956,
+          "limit": 3
+        }
+      },
+      {
+        "bytes": 1832,
+        "tokens": 515,
+        "tool": "list_pull_requests",
+        "arguments": {
+          "state": "open",
+          "per_page": 10,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 240,
+        "tokens": 65,
+        "tool": "get_pull_request",
+        "arguments": {
+          "number": 167954,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 18601,
+        "tokens": 5235,
+        "tool": "get_pull_request",
+        "arguments": {
+          "number": 167954
+        }
+      },
+      {
+        "bytes": 2163,
+        "tokens": 629,
+        "tool": "list_pull_files",
+        "arguments": {
+          "number": 167954,
+          "per_page": 20
+        }
+      },
+      {
+        "bytes": 2362,
+        "tokens": 701,
+        "tool": "get_check_runs",
+        "arguments": {
+          "number": 167954
+        }
+      },
+      {
+        "bytes": 153,
+        "tokens": 41,
+        "tool": "get_review_comments",
+        "arguments": {
+          "number": 167954,
+          "limit": 3
+        }
+      },
+      {
+        "bytes": 2147,
+        "tokens": 535,
+        "tool": "search_issues",
+        "arguments": {
+          "query": "unicode",
+          "per_page": 10,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 2330,
+        "tokens": 922,
+        "tool": "list_commits",
+        "arguments": {
+          "per_page": 10,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 26168,
+        "tokens": 8264,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "open",
+          "per_page": 50
+        }
+      },
+      {
+        "bytes": 9349,
+        "tokens": 2480,
+        "tool": "list_issues",
+        "arguments": {
+          "state": "open",
+          "per_page": 50,
+          "brief": true
+        }
+      },
+      {
+        "bytes": 2498,
+        "tokens": 820,
+        "tool": "get_pull_diff",
+        "arguments": {
+          "number": 167954,
+          "path": "src/librustdoc/html/static/css/rustdoc.css"
+        }
+      },
+      {
+        "bytes": 6628,
+        "tokens": 1871,
+        "tool": "get_commit",
+        "arguments": {
+          "sha": "47a8f579a69d8698076118bb70e11452ce91d6b3"
+        }
+      },
+      {
+        "bytes": 945,
+        "tokens": 326,
+        "tool": "get_recent_comments",
+        "arguments": {
+          "number": 1,
+          "limit": 3
+        }
+      },
+      {
+        "bytes": 1195,
+        "tokens": 359,
+        "tool": "get_review_comments",
+        "arguments": {
+          "number": 167856,
+          "limit": 3
+        }
+      }
+    ],
+    "raw_baselines": {
+      "note": "Minified GitHub response text for the same live sample. Diffs stay as unified text. Toolpack responses include wrappers.",
+      "open_issues_per_page_20": {
+        "bytes": 147445,
+        "tokens": 44490
+      },
+      "issue": {
+        "bytes": 5634,
+        "tokens": 1691
+      },
+      "issue_comments_per_page_3": {
+        "bytes": 2,
+        "tokens": 1
+      },
+      "issue_1_comments_per_page_3": {
+        "bytes": 4819,
+        "tokens": 1428
+      },
+      "open_pull_requests_per_page_10": {
+        "bytes": 200819,
+        "tokens": 57723
+      },
+      "pull_request": {
+        "bytes": 18524,
+        "tokens": 5213
+      },
+      "pull_files_per_page_20": {
+        "bytes": 47908,
+        "tokens": 15232
+      },
+      "pull_diff": {
+        "bytes": 39383,
+        "tokens": 11005
+      },
+      "review_comments_per_page_3": {
+        "bytes": 2,
+        "tokens": 1
+      },
+      "review_comments_167856_per_page_3": {
+        "bytes": 9226,
+        "tokens": 2710
+      },
+      "check_runs": {
+        "bytes": 39589,
+        "tokens": 10532
+      },
+      "search_unicode_per_page_10": {
+        "bytes": 60590,
+        "tokens": 17893
+      },
+      "commits_per_page_10": {
+        "bytes": 47395,
+        "tokens": 17362
+      },
+      "commit": {
+        "bytes": 158880,
+        "tokens": 48491
+      },
+      "pull_files_rows": 17,
+      "open_issues_per_page_50": {
+        "tokens": 94013,
+        "bytes": 320041,
+        "rows": 50
+      }
+    },
+    "authenticated": true
+  },
+  "captured_utc": "2026-12-21T02:31:04Z"
+}

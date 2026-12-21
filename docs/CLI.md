@@ -19,7 +19,7 @@ The JSON report includes separate byte and token counts under `payloads`, reduct
 
 ## Choose a workflow
 
-- For GitHub triage, [connect a local MCP client](AGENT_INTEGRATION.md). Call `list_issues` first, then `get_issue` or `get_recent_comments` only for selected records. For title triage, send `{"state":"open","per_page":50,"brief":true}` to `list_issues`. These are MCP arguments, separate from CLI flags. Recent comments default to three, with a maximum of ten. Inspect `incomplete` before reporting coverage.
+- For GitHub triage, [connect a local MCP client](AGENT_INTEGRATION.md). Call `list_issues` or `search_issues` first, then open a selected issue, pull request, diff, check run or commit only when the shorter row is not enough. For title triage, send `{"state":"open","per_page":50,"brief":true}` to `list_issues`. These are MCP arguments, separate from CLI flags. Recent comments default to three, with a maximum of ten. Inspect `incomplete` before reporting coverage.
 - For saved JSON from a tool or botMR pipeline, use `measure` → `optimize` → `verify` and run `test` on reviewed examples. Your integration must call the CLI, check its exit status and choose how to handle failures. No background process intercepts botMR calls.
 - If the upstream tool already selects exactly the fields your task needs, compare against that result. Count details and comments too. Use a full fetch when missing context would make the answer unreliable.
 

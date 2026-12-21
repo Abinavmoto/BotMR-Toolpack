@@ -141,9 +141,18 @@ may return a safe `network_error`. Treat the result as unavailable.
 
 | Tool | Arguments | What the agent receives |
 |---|---|---|
-| `list_issues` | `page` and `per_page` from 1 to 100, `state` open/closed/all, optional `brief` | One checked page. Defaults to page 1, 20 open records and `brief: false`. |
-| `get_issue` | Positive `number` | A full issue or PR record including the body. The count of comments is separate from their content. |
-| `get_recent_comments` | Positive `number`, optional `limit` from 1 to 10 (default 3) | Recent issue or PR conversation comments in descending ID order. Inline code reviews use a different GitHub endpoint and are out of scope. |
+| `list_issues` | `page` and `per_page` from 1 to 100, `state`, optional `brief`, `labels`, `assignee`, `creator`, `since`, `sort`, `direction` and `kind` | One checked page. Defaults to page 1, 20 open records and `brief: false`. `kind` filters the fetched page. |
+| `get_issue` | Positive `number`, optional `brief` | The default is the full GitHub record, including the body. `brief` keeps the body with compact labels, assignees and author. |
+| `get_recent_comments` | Positive `number`, optional `limit` from 1 to 10 (default 3) | Recent conversation comments, newest ID first. Inline review comments use `get_review_comments`. |
+| `search_issues` | `query`, optional `brief`, `page` and `per_page` | Search inside the configured repository only. |
+| `list_pull_requests` | Optional `brief`, `page`, `per_page` and `state` | Pull requests only. Bodies are omitted. |
+| `get_pull_request` | Positive `number`, optional `brief` | The default is the full pull request record. `brief` keeps number, title, URL, state and draft. |
+| `list_pull_files` | Positive `number`, optional paging and `include_patch` | Changed files. Patches are omitted unless requested. |
+| `get_pull_diff` | Positive `number`, optional `path` | A bounded diff. Check `truncated` and `incomplete`. |
+| `get_review_comments` | Positive `number`, optional `limit` | Recent inline review comments. |
+| `get_check_runs` | Positive `number` | Check runs for the pull request head commit. |
+| `list_commits` | Optional `brief`, `page` and `per_page` | Recent commits. |
+| `get_commit` | `sha`, optional `include_patch` | One commit. File patches are omitted unless requested. |
 
 For a scan of 50 open issue and PR titles, send these `list_issues` arguments.
 

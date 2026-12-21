@@ -4,7 +4,7 @@
 
 The [public issue replay](TRIAGE.md) compares two checked lists, a four-field projection and raw arrays for the same 50 issues. Start there for a triage workload. The [beta synthetic measurement](evidence/mcp-fixture-beta.json) reproduces the original 12-record payloads with the updated fixture. Its additional comment data stays out of both the list and the full issue record.
 
-The release workflow checks all three tools, exercises the CLI walkthrough from each extracted ZIP and compares demo hashes with the actual MCP responses. The live smoke check also reads the newest three conversation comments on rust-lang/rust issue 1. [Check the workflow results](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for each release.
+The [GitHub tool benchmark](GITHUB_BENCHMARK.md) measures all twelve read-only tools on the fixture and one live rust-lang/rust sample. The release workflow checks the MCP fixture tools, exercises the CLI walkthrough from each extracted ZIP and compares demo hashes with the actual MCP responses. The live smoke check also reads the newest three conversation comments on rust-lang/rust issue 1. [Check the workflow results](https://github.com/Abinavmoto/BotMR-Toolpack/actions) for each release.
 
 ## Historical alpha results
 
