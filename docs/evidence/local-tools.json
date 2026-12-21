@@ -1,6 +1,7 @@
 {
   "encoding": "o200k_base",
-  "repository": "BotMR-Toolpack working tree",
+  "repository": "BotMR-Toolpack clean checkout of 38de7fa",
+  "captured_utc": "2026-12-21T02:46:36Z",
   "tool_count": 8,
   "tool_schema": {
     "bytes": 2303,
@@ -20,16 +21,16 @@
       "arguments": {}
     },
     {
-      "bytes": 10652,
-      "tokens": 2744,
+      "bytes": 10754,
+      "tokens": 2767,
       "tool": "read_file",
       "arguments": {
         "path": "README.md"
       }
     },
     {
-      "bytes": 1044,
-      "tokens": 267,
+      "bytes": 1086,
+      "tokens": 276,
       "tool": "search_files",
       "arguments": {
         "query": "list_issues",
@@ -37,55 +38,55 @@
       }
     },
     {
-      "bytes": 481,
-      "tokens": 130,
+      "bytes": 117,
+      "tokens": 32,
       "tool": "git_status",
       "arguments": {}
     },
     {
-      "bytes": 2183,
-      "tokens": 839,
+      "bytes": 2349,
+      "tokens": 900,
       "tool": "git_log",
       "arguments": {
         "limit": 20
       }
     },
     {
-      "bytes": 4546,
-      "tokens": 1247,
+      "bytes": 94,
+      "tokens": 26,
       "tool": "git_diff",
       "arguments": {}
     },
     {
-      "bytes": 281,
-      "tokens": 100,
+      "bytes": 34616,
+      "tokens": 9713,
       "tool": "git_show",
       "arguments": {
-        "sha": "40c7cb6a378fe7b14908cbbacb51f911d8a631ed"
+        "sha": "38de7fa1f79d81c17ebc7a533788497ddb1bbd13"
       }
     }
   ],
   "raw_baselines": {
     "git_status": {
-      "bytes": 624,
-      "tokens": 167
+      "bytes": 177,
+      "tokens": 44
     },
     "git_log_20": {
-      "bytes": 5012,
-      "tokens": 1490
+      "bytes": 5434,
+      "tokens": 1616
     },
     "git_diff": {
-      "bytes": 4253,
-      "tokens": 1137
+      "bytes": 0,
+      "tokens": 0
     },
     "readme": {
-      "bytes": 10256,
-      "tokens": 2536
+      "bytes": 10358,
+      "tokens": 2559
     },
     "git_show": {
-      "bytes": 324,
-      "tokens": 117
+      "bytes": 63485,
+      "tokens": 16397
     }
   },
-  "sample_commit": "40c7cb6a378fe7b14908cbbacb51f911d8a631ed"
+  "sample_commit": "38de7fa1f79d81c17ebc7a533788497ddb1bbd13"
 }

@@ -17,17 +17,17 @@ Absolute paths, `..`, symlink escapes, `.git` internals, `.env` files and common
 
 ## Measurement
 
-On 21 December 2026 the eight tools were measured against this repository's working tree. Counts are `o200k_base` tokens in the returned text. [Evidence](evidence/local-tools.json).
+On 21 December 2026 at 08:16 IST the eight tools were measured against a clean checkout of commit `38de7fa`. Counts are `o200k_base` tokens in the returned text. [Evidence](evidence/local-tools.json).
 
 | Call | Toolpack tokens | Raw output tokens |
 | --- | ---: | ---: |
-| `git_status` | 130 | 167 for `git status` |
-| `git_log` limit 20 | 839 | 1,490 for `git log -n 20` |
-| `git_diff` | 1,247 | 1,137 for `git diff` |
-| `read_file` README.md | 2,744 | 2,536 for the file text |
-| `git_show` of `40c7cb6` | 100 | 117 for `git show` |
+| `git_status` | 32 | 44 for `git status` |
+| `git_log` limit 20 | 900 | 1,616 for `git log -n 20` |
+| `git_diff` on a clean tree | 26 | 0 for `git diff` |
+| `read_file` README.md | 2,767 | 2,559 for the file text |
+| `git_show` of `38de7fa` | 9,713 | 16,397 for `git show` |
 
-Compact status and log were smaller. A bounded diff and a whole-file read were larger than the raw text because the tool result adds JSON fields. Use these tools for a checked, bounded read. Do not assume every local response is smaller than the shell command.
+`git_log` was smaller than the raw log. The clean status and the README read were slightly larger because the tool result adds JSON fields. The empty diff also costs a small wrapper. `git_show` was smaller because the patch exceeded the diff budget: the tool set `truncated` and `incomplete`. Use these tools for a checked, bounded read. A smaller number can mean truncation.
 
 ```sh
 toolpack mcp local --root "$PWD"
