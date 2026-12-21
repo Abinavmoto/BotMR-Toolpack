@@ -385,6 +385,17 @@ pub fn stats(options: StatsOptions) -> Result<u8, String> {
 
 pub fn uninstall(options: UninstallOptions) -> Result<u8, String> {
     let root = canonical_dir(&options.root)?;
+    if options.purge_stats {
+        let dir = root.join(".toolpack");
+        match fs::symlink_metadata(&dir) {
+            Ok(meta) if !meta.is_dir() => {
+                return Err(format!("expected a real directory at {}", dir.display()));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("cannot inspect {}: {error}", dir.display())),
+        }
+    }
     let clients = if options.clients.is_empty() {
         vec![
             Client::Codex,
@@ -453,10 +464,11 @@ pub fn uninstall(options: UninstallOptions) -> Result<u8, String> {
         write_config(&path, &contents)?;
     }
     if options.purge_stats {
-        let dir = root.join(".toolpack");
-        if dir.exists() {
-            fs::remove_dir_all(&dir)
-                .map_err(|error| format!("cannot remove {}: {error}", dir.display()))?;
+        let path = usage::usage_path(&root);
+        match fs::remove_file(&path) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("cannot remove {}: {error}", path.display())),
         }
     }
     if !options.json {

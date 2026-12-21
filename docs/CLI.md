@@ -23,7 +23,7 @@ toolpack uninstall --yes
 
 `stats` summarizes `.toolpack/usage.jsonl`. The log records tool names, success, and response size. It does not record arguments, paths, file contents, or issue bodies. Counts use `o200k_base` on MCP response text and are not provider billing.
 
-`uninstall` removes the Toolpack client entries and leaves other MCP servers in place. `--purge-stats` also deletes `.toolpack`.
+`uninstall` removes the Toolpack client entries and leaves other MCP servers in place. With `--yes`, `--purge-stats` removes only `.toolpack/usage.jsonl` and leaves other files in place.
 
 ## Compare a list with a full record
 

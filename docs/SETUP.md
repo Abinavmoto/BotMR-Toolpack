@@ -44,4 +44,4 @@ In a Git checkout, `init --yes` adds `.toolpack/` to `.gitignore` so the usage l
 
 `toolpack stats` reads the local usage log. Each line stores the server, tool name, success flag, response bytes, `o200k_base` response tokens, and duration. It does not store arguments, file paths, file contents, issue bodies, or credentials. These counts are not provider billing and do not include prompts or tool definitions.
 
-`toolpack uninstall` previews removal of the Toolpack entries. `--yes` applies it. `--purge-stats` also deletes `.toolpack`.
+`toolpack uninstall` previews removal of the Toolpack entries. `--yes` applies it. With `--yes`, `--purge-stats` removes only `.toolpack/usage.jsonl` and leaves other files in place.

@@ -146,6 +146,45 @@ fn doctor_fails_before_setup_and_uninstall_removes_only_toolpack() {
 }
 
 #[test]
+fn purge_stats_removes_only_the_previewed_log() {
+    let temp = Temp::new();
+    let root = temp.0.to_str().unwrap();
+    let dir = temp.0.join(".toolpack");
+    fs::create_dir(&dir).unwrap();
+    let log = dir.join("usage.jsonl");
+    let other = dir.join("keep.txt");
+    fs::write(&log, "{}\n").unwrap();
+    fs::write(&other, "keep me").unwrap();
+
+    let (code, preview, stderr) = run(&["uninstall", "--root", root, "--purge-stats"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(preview.contains("usage.jsonl"));
+    assert!(log.is_file());
+
+    for _ in 0..2 {
+        let (code, _, stderr) = run(&["uninstall", "--root", root, "--purge-stats", "--yes"]);
+        assert_eq!(code, 0, "{stderr}");
+        assert!(!log.exists());
+        assert_eq!(fs::read_to_string(&other).unwrap(), "keep me");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn purge_stats_refuses_a_linked_directory() {
+    let temp = Temp::new();
+    let other = Temp::new();
+    let root = temp.0.to_str().unwrap();
+    let log = other.0.join("usage.jsonl");
+    fs::write(&log, "other project").unwrap();
+    std::os::unix::fs::symlink(&other.0, temp.0.join(".toolpack")).unwrap();
+
+    let (code, _, _) = run(&["uninstall", "--root", root, "--purge-stats", "--yes"]);
+    assert_ne!(code, 0);
+    assert_eq!(fs::read_to_string(log).unwrap(), "other project");
+}
+
+#[test]
 fn stats_record_response_size_without_file_contents_and_enforce_a_budget() {
     let temp = Temp::new();
     let root = temp.0.to_str().unwrap();
