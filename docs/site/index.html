@@ -85,15 +85,15 @@
           <caption class="sr-only">Response tokens and calls for each list format</caption>
           <thead><tr><th scope="col">List format</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
           <tbody>
-            <tr id="raw" data-tokens="99360"><th scope="row">Raw arrays</th><td>5</td><td>99,360</td></tr>
-            <tr id="four_fields" data-tokens="2461"><th scope="row">Four fields</th><td>10</td><td>12,560</td></tr>
-            <tr id="default" data-tokens="7463"><th scope="row">Toolpack default</th><td>10</td><td>17,562</td></tr>
-            <tr id="brief" data-tokens="2931"><th scope="row">Toolpack brief</th><td>10</td><td>13,030</td></tr>
+            <tr id="raw" data-tokens="105659"><th scope="row">Raw arrays</th><td>5</td><td>105,659</td></tr>
+            <tr id="four_fields" data-tokens="2456"><th scope="row">Four fields</th><td>10</td><td>11,767</td></tr>
+            <tr id="default" data-tokens="7453"><th scope="row">Toolpack default</th><td>10</td><td>16,764</td></tr>
+            <tr id="brief" data-tokens="2926"><th scope="row">Toolpack brief</th><td>10</td><td>12,237</td></tr>
           </tbody>
         </table>
-        <p id="comparison" aria-live="polite">The brief view uses 86,330 fewer response tokens than the raw arrays.</p>
+        <p id="comparison" aria-live="polite">The brief view uses 93,422 fewer response tokens than the raw arrays.</p>
         <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The default view also keeps compact label names, assignee logins and dates.</p>
-        <p>One brief page of 50 used 2,703 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
+        <p>One brief page of 50 used 2,698 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
         <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
       </div>
     </section>
@@ -148,7 +148,7 @@ chmod +x toolpack
         </div>
         <p id="register">Run this in the same terminal to register the synthetic fixture with Codex.</p>
         <div class="snippet"><pre><code id="config">codex mcp add toolpack -- "$PWD/toolpack" mcp github --repo demo/toolpack --fixture "$PWD/examples/github-demo.json"</code></pre></div>
-        <p>Reconnect and check for <code>list_issues</code>, <code>get_issue</code> and <code>get_recent_comments</code>. Each tool reads from one repository. See the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">client test results and limits</a> before relying on a particular setup.</p>
+        <p>Reconnect and check for the twelve GitHub tools, including <code>list_issues</code>, <code>get_issue</code>, <code>list_pull_requests</code> and <code>get_commit</code>. Each tool reads from one repository. See the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">client test results and limits</a> before relying on a particular setup.</p>
         <details>
           <summary>The terminal appears to hang</summary>
           <p>Running <code>toolpack mcp github</code> with a repository starts a server that waits for protocol messages. Use the offline Python test above or let the MCP client launch the server.</p>

@@ -41,7 +41,9 @@ REQUIRED_FILES = ROOT_FILES | {
     "docs/INSTALL.md", "docs/FIRST_USERS.md", "docs/site/index.html",
     "docs/site/style.css", "docs/site/mark.svg", "docs/site/guide.js",
     "examples/suite.json", "examples/github-demo.json", "scripts/mcp_smoke.py",
-    "scripts/measure_mcp_fixture.py", "scripts/triage_benchmark.py", "src/github/comments.rs",
+    "scripts/measure_mcp_fixture.py", "scripts/triage_benchmark.py",
+    "scripts/github_benchmark.py", "src/github/comments.rs", "src/github/search.rs",
+    "src/github/pulls.rs", "src/github/checks.rs", "src/github/commits.rs",
     "examples/issues.raw.json", "examples/issues.policy.json", "examples/issues.broken-url.json",
     "docs/TRIAGE.md", "docs/evidence/triage.json", "docs/AGENT_INTEGRATION.md",
 }
@@ -407,8 +409,12 @@ def check_package(root: Path, _args: argparse.Namespace) -> None:
         "CONTRIBUTING.md", "SECURITY.md", "src/main.rs", "src/lib.rs",
         "docs/INSTALL.md", "docs/FIRST_USERS.md", "examples/github-demo.json",
         "scripts/mcp_smoke.py", "scripts/measure_mcp_fixture.py", "scripts/triage_benchmark.py",
+        "scripts/github_benchmark.py",
         "docs/site/index.html", "docs/site/guide.js", "docs/evidence/triage.json",
-        "src/github/comments.rs", "examples/issues.raw.json", "examples/issues.policy.json",
+        "docs/GITHUB_BENCHMARK.md", "docs/evidence/github-tools.json",
+        "src/github/comments.rs", "src/github/search.rs", "src/github/pulls.rs",
+        "src/github/checks.rs", "src/github/commits.rs",
+        "examples/issues.raw.json", "examples/issues.policy.json",
     }
     if not required.issubset(names):
         fail(f"Cargo package omits required source/docs: {sorted(required - names)}")

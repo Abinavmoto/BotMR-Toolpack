@@ -1,4 +1,4 @@
-//! Read-only GitHub issue views for the local MCP adapter.
+//! Read-only GitHub views for the local MCP adapter.
 //!
 //! Live requests are bound to one repository and api.github.com. Redirects,
 //! arbitrary URLs, automatic retries, and persistent response snapshots are
@@ -20,8 +20,16 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+mod checks;
 mod comments;
+mod commits;
+mod pulls;
+mod search;
+pub use checks::MAX_CHECK_RUNS;
 pub use comments::{MAX_COMMENT_BODY_BYTES, MAX_COMMENTS, MAX_COMMENTS_BYTES, MAX_COMMENTS_TOKENS};
+pub use commits::MAX_COMMIT_FILES;
+pub use pulls::{MAX_DIFF_BYTES, MAX_DIFF_TOKENS, MAX_PULL_FILES};
+pub use search::MAX_SEARCH_QUERY_BYTES;
 
 pub const MAX_PAGE: u32 = 100;
 pub const MAX_PER_PAGE: u32 = 100;
@@ -154,6 +162,13 @@ impl Repository {
         }
     }
 
+    fn api_url(&self, suffix: &str) -> String {
+        format!(
+            "https://api.github.com/repos/{}/{}{suffix}",
+            self.owner, self.name
+        )
+    }
+
     fn accepts_issue_link(&self, url: &Url) -> bool {
         let named = format!("/repos/{}/{}/issues", self.owner, self.name);
         if url.path().eq_ignore_ascii_case(&named) {
@@ -176,6 +191,12 @@ enum Source {
     Fixture {
         issues: Arc<[Value]>,
         comments: Arc<serde_json::Map<String, Value>>,
+        pulls: Arc<[Value]>,
+        pull_files: Arc<serde_json::Map<String, Value>>,
+        review_comments: Arc<serde_json::Map<String, Value>>,
+        checks: Arc<serde_json::Map<String, Value>>,
+        commits: Arc<[Value]>,
+        commit_details: Arc<serde_json::Map<String, Value>>,
     },
 }
 
@@ -303,14 +324,21 @@ impl GithubService {
                 ));
             }
         }
+        let pulls = optional_array(object, "pulls")?;
+        for pull in &pulls {
+            pulls::validate_pull(pull, &repository, None, true)?;
+        }
         Ok(Self {
             repository,
             source: Source::Fixture {
                 issues: issues.clone().into(),
-                comments: Arc::new(match object.get("comments") {
-                    None => serde_json::Map::new(),
-                    Some(value) => value.as_object().ok_or_else(invalid_response)?.clone(),
-                }),
+                comments: Arc::new(optional_object(object, "comments")?),
+                pulls: pulls.into(),
+                pull_files: Arc::new(optional_object(object, "pull_files")?),
+                review_comments: Arc::new(optional_object(object, "review_comments")?),
+                checks: Arc::new(optional_object(object, "checks")?),
+                commits: optional_array(object, "commits")?.into(),
+                commit_details: Arc::new(optional_object(object, "commit_details")?),
             },
         })
     }
@@ -343,66 +371,129 @@ impl GithubService {
         state: &str,
         brief: bool,
     ) -> Result<Value, GithubError> {
-        validate_list_arguments(page, per_page, state)?;
-        let (rows, pagination) = match &self.source {
+        self.list_issues_query(&IssueListQuery {
+            page,
+            per_page,
+            state: state.to_owned(),
+            brief,
+            ..IssueListQuery::default()
+        })
+        .await
+    }
+
+    /// List issues with optional GitHub filters. Kind filtering happens after
+    /// the fetched page, so a filtered page can contain fewer rows than
+    /// `per_page` while `next_page` still follows the GitHub page.
+    pub async fn list_issues_query(&self, query: &IssueListQuery) -> Result<Value, GithubError> {
+        query.validate()?;
+        let (mut rows, pagination) = match &self.source {
             Source::Fixture { issues, .. } => {
-                let filtered: Vec<_> = issues
+                let mut filtered: Vec<_> = issues
                     .iter()
-                    .filter(|issue| state == "all" || issue["state"].as_str() == Some(state))
+                    .filter(|issue| query.matches_fixture(issue))
+                    .cloned()
                     .collect();
-                let start = ((page - 1) * per_page) as usize;
+                query.sort_fixture(&mut filtered);
+                let start = ((query.page - 1) * query.per_page) as usize;
                 let rows: Vec<_> = filtered
                     .iter()
                     .skip(start)
-                    .take(per_page as usize)
-                    .map(|issue| (*issue).clone())
+                    .take(query.per_page as usize)
+                    .cloned()
                     .collect();
                 let has_more = start + rows.len() < filtered.len();
                 (
                     rows,
                     Pagination {
-                        next_page: has_more.then_some(page + 1),
+                        next_page: has_more.then_some(query.page + 1),
                         source: "fixture",
                     },
                 )
             }
             Source::Live(client) => {
-                let request = client.get(self.repository.issue_url(None)).query(&[
-                    ("page", page.to_string()),
-                    ("per_page", per_page.to_string()),
-                    ("state", state.to_owned()),
-                    ("sort", "created".to_owned()),
-                    ("direction", "desc".to_owned()),
+                let mut request = client.get(self.repository.issue_url(None)).query(&[
+                    ("page", query.page.to_string()),
+                    ("per_page", query.per_page.to_string()),
+                    ("state", query.state.clone()),
+                    ("sort", query.sort.clone()),
+                    ("direction", query.direction.clone()),
                 ]);
+                if let Some(labels) = &query.labels {
+                    request = request.query(&[("labels", labels)]);
+                }
+                if let Some(assignee) = &query.assignee {
+                    request = request.query(&[("assignee", assignee)]);
+                }
+                if let Some(creator) = &query.creator {
+                    request = request.query(&[("creator", creator)]);
+                }
+                if let Some(since) = &query.since {
+                    request = request.query(&[("since", since)]);
+                }
                 let (body, headers) = fetch_json(request).await?;
                 let rows = body.as_array().ok_or_else(invalid_response)?.clone();
-                if rows.len() > per_page as usize {
+                if rows.len() > query.per_page as usize {
                     return Err(invalid_response());
                 }
                 let pagination = parse_pagination(
                     &headers,
                     &self.repository,
-                    page,
-                    per_page,
-                    state,
+                    query.page,
+                    query.per_page,
+                    &query.state,
                     rows.len(),
                 )?;
                 (rows, pagination)
             }
         };
-        checked_list(
+        let source_rows = rows.len();
+        if query.kind != "all" {
+            rows.retain(|row| {
+                let is_pull = row.get("pull_request").is_some();
+                if query.kind == "pull_request" {
+                    is_pull
+                } else {
+                    !is_pull
+                }
+            });
+        }
+        let mut result = checked_list(
             &self.repository,
             rows,
-            page,
-            per_page,
-            state,
+            query.page,
+            query.per_page,
+            &query.state,
             pagination,
-            brief,
-        )
+            query.brief,
+        )?;
+        let filtered = query.kind != "all"
+            || query.labels.is_some()
+            || query.assignee.is_some()
+            || query.creator.is_some()
+            || query.since.is_some()
+            || query.sort != "created"
+            || query.direction != "desc";
+        if filtered {
+            let object = result.as_object_mut().ok_or_else(invalid_response)?;
+            object.insert("kind".into(), json!(query.kind));
+            object.insert("sort".into(), json!(query.sort));
+            object.insert("direction".into(), json!(query.direction));
+            if query.kind != "all" {
+                object.insert("source_rows".into(), json!(source_rows));
+                object.insert("kind_filtered".into(), json!(true));
+            }
+        }
+        Ok(result)
     }
 
     /// Fetch a full issue record afresh. Comments are counted, not fetched.
     pub async fn get_issue(&self, number: u64) -> Result<Value, GithubError> {
+        self.get_issue_view(number, false).await
+    }
+
+    /// `brief` keeps the body and the compact triage fields. The full GitHub
+    /// record remains available when `brief` is false.
+    pub async fn get_issue_view(&self, number: u64, brief: bool) -> Result<Value, GithubError> {
         if number == 0 {
             return Err(GithubError::new(
                 "invalid_arguments",
@@ -427,12 +518,23 @@ impl GithubService {
             }
         };
         let kind = validate_issue(&issue, &self.repository, Some(number), true)?;
-        let result = json!({
+        let issue = if brief {
+            compact_issue_detail(&issue, kind)?
+        } else {
+            issue
+        };
+        let mut result = json!({
             "repository": self.repository.full_name,
             "kind": kind,
             "issue": issue,
             "comments_included": false,
         });
+        if brief {
+            result
+                .as_object_mut()
+                .ok_or_else(invalid_response)?
+                .insert("view".into(), json!("brief"));
+        }
         let encoded = serde_json::to_vec(&result).map_err(|_| invalid_response())?;
         if encoded.len() > MAX_DETAIL_BYTES {
             return Err(GithubError::new(
@@ -449,6 +551,259 @@ fn invalid_response() -> GithubError {
         "invalid_response",
         "GitHub data has missing, malformed, or inconsistent required fields. No partial response was returned.",
     )
+}
+
+fn optional_object(
+    object: &serde_json::Map<String, Value>,
+    key: &str,
+) -> Result<serde_json::Map<String, Value>, GithubError> {
+    match object.get(key) {
+        None => Ok(serde_json::Map::new()),
+        Some(value) => value.as_object().cloned().ok_or_else(invalid_response),
+    }
+}
+
+fn optional_array(
+    object: &serde_json::Map<String, Value>,
+    key: &str,
+) -> Result<Vec<Value>, GithubError> {
+    match object.get(key) {
+        None => Ok(Vec::new()),
+        Some(value) => value.as_array().cloned().ok_or_else(invalid_response),
+    }
+}
+
+/// Filters accepted by `list_issues`. Defaults preserve the previous list.
+#[derive(Clone, Debug)]
+pub struct IssueListQuery {
+    pub page: u32,
+    pub per_page: u32,
+    pub state: String,
+    pub brief: bool,
+    pub labels: Option<String>,
+    pub assignee: Option<String>,
+    pub creator: Option<String>,
+    pub since: Option<String>,
+    pub sort: String,
+    pub direction: String,
+    pub kind: String,
+}
+
+impl Default for IssueListQuery {
+    fn default() -> Self {
+        Self {
+            page: 1,
+            per_page: 20,
+            state: "open".into(),
+            brief: false,
+            labels: None,
+            assignee: None,
+            creator: None,
+            since: None,
+            sort: "created".into(),
+            direction: "desc".into(),
+            kind: "all".into(),
+        }
+    }
+}
+
+impl IssueListQuery {
+    fn validate(&self) -> Result<(), GithubError> {
+        validate_list_arguments(self.page, self.per_page, &self.state)?;
+        if !matches!(self.sort.as_str(), "created" | "updated" | "comments")
+            || !matches!(self.direction.as_str(), "asc" | "desc")
+            || !matches!(self.kind.as_str(), "all" | "issue" | "pull_request")
+        {
+            return Err(GithubError::new(
+                "invalid_arguments",
+                "Use sort created, updated, or comments; direction asc or desc; and kind all, issue, or pull_request.",
+            ));
+        }
+        if let Some(labels) = &self.labels {
+            validate_labels(labels)?;
+        }
+        if let Some(assignee) = &self.assignee {
+            validate_login_filter(assignee, true)?;
+        }
+        if let Some(creator) = &self.creator {
+            validate_login_filter(creator, false)?;
+        }
+        if let Some(since) = &self.since
+            && !valid_timestamp(since)
+        {
+            return Err(GithubError::new(
+                "invalid_arguments",
+                "since must be a UTC timestamp like 2026-12-01T00:00:00Z.",
+            ));
+        }
+        Ok(())
+    }
+
+    fn matches_fixture(&self, issue: &Value) -> bool {
+        if self.state != "all" && issue["state"].as_str() != Some(self.state.as_str()) {
+            return false;
+        }
+        if self.kind == "issue" && issue.get("pull_request").is_some() {
+            return false;
+        }
+        if self.kind == "pull_request" && issue.get("pull_request").is_none() {
+            return false;
+        }
+        if let Some(labels) = &self.labels {
+            let present: Vec<&str> = issue["labels"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|label| {
+                    label
+                        .as_str()
+                        .or_else(|| label.get("name").and_then(Value::as_str))
+                })
+                .collect();
+            if labels.split(',').any(|wanted| !present.contains(&wanted)) {
+                return false;
+            }
+        }
+        if let Some(assignee) = &self.assignee {
+            let logins: Vec<&str> = issue["assignees"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|row| row.get("login").and_then(Value::as_str))
+                .collect();
+            let matched = match assignee.as_str() {
+                "none" => logins.is_empty(),
+                "*" => !logins.is_empty(),
+                login => logins.contains(&login),
+            };
+            if !matched {
+                return false;
+            }
+        }
+        if let Some(creator) = &self.creator
+            && issue["user"]["login"].as_str() != Some(creator.as_str())
+        {
+            return false;
+        }
+        if let Some(since) = &self.since
+            && issue["updated_at"]
+                .as_str()
+                .is_none_or(|updated| updated < since.as_str())
+        {
+            return false;
+        }
+        true
+    }
+
+    fn sort_fixture(&self, rows: &mut [Value]) {
+        let explicit = self.sort != "created"
+            || self.direction != "desc"
+            || self.labels.is_some()
+            || self.assignee.is_some()
+            || self.creator.is_some()
+            || self.since.is_some()
+            || self.kind != "all";
+        if !explicit {
+            return;
+        }
+        rows.sort_by(|left, right| {
+            let ordering = match self.sort.as_str() {
+                "updated" => left["updated_at"]
+                    .as_str()
+                    .cmp(&right["updated_at"].as_str()),
+                "comments" => left["comments"].as_u64().cmp(&right["comments"].as_u64()),
+                _ => left["created_at"]
+                    .as_str()
+                    .cmp(&right["created_at"].as_str()),
+            };
+            if self.direction == "desc" {
+                ordering.reverse()
+            } else {
+                ordering
+            }
+        });
+    }
+}
+
+fn validate_labels(labels: &str) -> Result<(), GithubError> {
+    let parts: Vec<_> = labels.split(',').collect();
+    if parts.is_empty()
+        || parts.len() > 20
+        || parts.iter().any(|label| {
+            label.is_empty()
+                || label.len() > 50
+                || label.bytes().any(|byte| byte.is_ascii_control())
+        })
+    {
+        return Err(GithubError::new(
+            "invalid_arguments",
+            "labels must be 1 to 20 comma-separated names.",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_login_filter(value: &str, allow_assignee_tokens: bool) -> Result<(), GithubError> {
+    if allow_assignee_tokens && matches!(value, "none" | "*") {
+        return Ok(());
+    }
+    let ok = !value.is_empty()
+        && value.len() <= 39
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+        && !value.starts_with('-')
+        && !value.ends_with('-');
+    if ok {
+        Ok(())
+    } else {
+        Err(GithubError::new(
+            "invalid_arguments",
+            "Use a GitHub login, or none and * for assignee.",
+        ))
+    }
+}
+
+fn compact_issue_detail(issue: &Value, kind: &str) -> Result<Value, GithubError> {
+    let labels = issue["labels"]
+        .as_array()
+        .ok_or_else(invalid_response)?
+        .iter()
+        .map(|label| {
+            let name = label
+                .as_str()
+                .or_else(|| label.get("name").and_then(Value::as_str))
+                .ok_or_else(invalid_response)?;
+            Ok(json!({ "name": name }))
+        })
+        .collect::<Result<Vec<_>, GithubError>>()?;
+    let assignees = issue["assignees"]
+        .as_array()
+        .ok_or_else(invalid_response)?
+        .iter()
+        .map(|assignee| {
+            let login = assignee
+                .get("login")
+                .and_then(Value::as_str)
+                .ok_or_else(invalid_response)?;
+            Ok(json!({ "login": login }))
+        })
+        .collect::<Result<Vec<_>, GithubError>>()?;
+    let login = issue["user"]["login"].as_str().unwrap_or("");
+    Ok(json!({
+        "number": issue["number"],
+        "title": issue["title"],
+        "state": issue["state"],
+        "html_url": issue["html_url"],
+        "kind": kind,
+        "body": issue["body"],
+        "labels": labels,
+        "assignees": assignees,
+        "user": { "login": login },
+        "comments": issue["comments"],
+        "created_at": issue["created_at"],
+        "updated_at": issue["updated_at"],
+    }))
 }
 
 fn validate_list_arguments(page: u32, per_page: u32, state: &str) -> Result<(), GithubError> {
@@ -815,6 +1170,105 @@ fn parse_pagination(
                         return Err(invalid_response());
                     }
                     "state" if value != state => return Err(invalid_response()),
+                    _ => {}
+                }
+            }
+            if found != Some(page + 1) {
+                return Err(invalid_response());
+            }
+            next_page = found;
+        }
+    }
+    Ok(Pagination {
+        next_page,
+        source: "link_header",
+    })
+}
+
+fn parse_collection_pagination(
+    headers: &HeaderMap,
+    repository: &Repository,
+    path_suffix: &str,
+    page: u32,
+    per_page: u32,
+    state: &str,
+    rows: usize,
+) -> Result<Pagination, GithubError> {
+    if !headers.contains_key(LINK) {
+        return Ok(Pagination {
+            next_page: (rows == per_page as usize).then_some(page + 1),
+            source: "page_size_hint",
+        });
+    }
+    let expected = format!(
+        "/repos/{}/{}{path_suffix}",
+        repository.owner, repository.name
+    );
+    let accepts_path = |path: &str| {
+        if path.eq_ignore_ascii_case(&expected) {
+            return true;
+        }
+        let Some(rest) = path.strip_prefix("/repositories/") else {
+            return false;
+        };
+        let Some((id, suffix)) = rest.split_once('/') else {
+            return false;
+        };
+        id.parse::<u64>().is_ok_and(|value| value > 0)
+            && format!("/{suffix}").eq_ignore_ascii_case(path_suffix)
+    };
+    let mut next_page = None;
+    for header in headers.get_all(LINK).iter() {
+        let text = header.to_str().map_err(|_| invalid_response())?;
+        if text.is_empty() || text.len() > 16 * 1024 {
+            return Err(invalid_response());
+        }
+        for entry in text.split(',') {
+            let mut pieces = entry.trim().split(';');
+            let target = pieces.next().ok_or_else(invalid_response)?.trim();
+            let mut is_next = false;
+            let mut has_relation = false;
+            for part in pieces {
+                if let Some((key, value)) = part.trim().split_once('=')
+                    && key.trim() == "rel"
+                {
+                    has_relation = true;
+                    is_next |= value
+                        .trim()
+                        .trim_matches('"')
+                        .split_ascii_whitespace()
+                        .any(|value| value == "next");
+                }
+            }
+            if !target.starts_with('<') || !target.ends_with('>') || !has_relation {
+                return Err(invalid_response());
+            }
+            if !is_next {
+                continue;
+            }
+            if next_page.is_some() {
+                return Err(invalid_response());
+            }
+            let url = Url::parse(&target[1..target.len() - 1]).map_err(|_| invalid_response())?;
+            if !trusted_url(&url, "api.github.com") || !accepts_path(url.path()) {
+                return Err(invalid_response());
+            }
+            let mut found = None;
+            for (key, value) in url.query_pairs() {
+                match key.as_ref() {
+                    "page" => {
+                        if found.is_some()
+                            || value.is_empty()
+                            || !value.bytes().all(|byte| byte.is_ascii_digit())
+                        {
+                            return Err(invalid_response());
+                        }
+                        found = Some(value.parse::<u32>().map_err(|_| invalid_response())?);
+                    }
+                    "per_page" if value.parse::<u32>().ok() != Some(per_page) => {
+                        return Err(invalid_response());
+                    }
+                    "state" if state != "all" && value != state => return Err(invalid_response()),
                     _ => {}
                 }
             }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added repository-bound read tools for issue search, pull requests, changed files, bounded diffs, review comments, check runs and commits. Default `list_issues` and full `get_issue` calls keep their previous response shape.
+- Added optional `list_issues` filters and a brief `get_issue` view. Search stays inside the configured repository.
+- Recorded a [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) and a fresh [50-issue replay](docs/TRIAGE.md).
 - Compact default `list_issues` rows to label names, assignee logins and pull-request links. Full nested GitHub objects remain available from `get_issue`.
 - Replayed 50 live rust-lang/rust issues and recorded the smaller default-list payload.
 

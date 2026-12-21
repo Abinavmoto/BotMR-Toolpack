@@ -121,7 +121,7 @@ This is an example configuration for a client that supports a `mcpServers` confi
 
 Use the actual absolute executable and fixture paths from your extracted archive. On Windows, use the full `toolpack.exe` path and escape backslashes in JSON, for example `"C:\\Tools\\Toolpack\\toolpack.exe"`.
 
-Restart or reconnect the server through your client's normal controls. Confirm that `list_issues`, `get_issue` and `get_recent_comments` appear before asking the model to use them. Fixture mode operates on bundled synthetic data and does not require GitHub credentials or a network connection. Follow the [connection guide](AGENT_INTEGRATION.md) and [first-user walkthrough](FIRST_USERS.md) and record which client/version you tried.
+Restart or reconnect the server through your client's normal controls. Confirm that the twelve GitHub tools appear, starting with `list_issues`, `get_issue` and `get_recent_comments`, before asking the model to use them. Fixture mode operates on bundled synthetic data and does not require GitHub credentials or a network connection. Follow the [connection guide](AGENT_INTEGRATION.md) and [first-user walkthrough](FIRST_USERS.md) and record which client/version you tried.
 
 ## Use a real GitHub repository
 

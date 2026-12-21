@@ -4,9 +4,9 @@
 
 **Which issue mentions Unicode?** In the demo, the title of issue 1 gives it away. **Which filename was affected?** Open that issue to find `café_தமிழ்.txt`. **When should I retry?** The newest comment on issue 2 says to wait for the reset time.
 
-Toolpack runs locally as a read-only GitHub MCP server. It checks the rows on each page and exposes issue details and recent conversation comments through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
+Toolpack runs locally as a read-only GitHub MCP server. It checks the rows on each page and exposes issue details, comments, pull requests, diffs, checks and commits through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
 
-[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md)
+[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md)
 
 [![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,203 and the list plus issue 1 takes 1,600.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 
@@ -27,10 +27,10 @@ The raw baseline already included all bodies, so it needed no detail calls.
 
 | Response format | List tokens | Detail tokens | Total |
 | --- | ---: | ---: | ---: |
-| Raw GitHub records, minified | 99,360 | 0 | 99,360 |
-| Four fields selected by hand | 2,461 | 10,099 | **12,560** |
-| Toolpack with `brief: true` | 2,931 | 10,099 | **13,030** |
-| Toolpack default | 7,463 | 10,099 | 17,562 |
+| Raw GitHub records, minified | 105,659 | 0 | 105,659 |
+| Four fields selected by hand | 2,456 | 9,311 | **11,767** |
+| Toolpack with `brief: true` | 2,926 | 9,311 | **12,237** |
+| Toolpack default | 7,453 | 9,311 | 16,764 |
 
 The four-field list was smallest. Toolpack's brief mode used 470 extra tokens
 to keep the record kind, pagination and checks. The default also includes
