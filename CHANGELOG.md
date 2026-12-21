@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Added `toolpack mcp local --root` with read-only workspace and Git tools: file listing, bounded reads, search, status, log, diff and commit show.
+- Added `toolpack mcp local --root` with read-only workspace and Git tools: file listing, bounded reads, search, status, log, diff, commit show, branches, blame, file info and a shallow tree.
+- Recorded a [coding-agent benchmark](docs/AGENT_BENCHMARK.md) for five fixture questions. On that small fixture the Toolpack responses used 321 tokens against 190 for the matching shell commands, and both conditions answered every question.
 - Added repository-bound read tools for issue search, pull requests, changed files, bounded diffs, review comments, check runs and commits. Default `list_issues` and full `get_issue` calls keep their previous response shape.
 - Added optional `list_issues` filters and a brief `get_issue` view. Search stays inside the configured repository.
 - Recorded a [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) and a fresh [50-issue replay](docs/TRIAGE.md).

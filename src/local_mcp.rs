@@ -74,7 +74,7 @@ fn definitions() -> Vec<Tool> {
         tool(
             "git_log",
             "List recent commits with SHA, author, date and subject.",
-            json!({"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":MAX_LOG,"default":20}},"additionalProperties":false}),
+            json!({"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":MAX_LOG,"default":20},"path":{"type":"string","description":"Optional workspace path. When set, only commits that touch that path are returned."}},"additionalProperties":false}),
         ),
         tool(
             "git_diff",
@@ -85,6 +85,26 @@ fn definitions() -> Vec<Tool> {
             "git_show",
             "Read one commit subject and a bounded patch.",
             json!({"type":"object","properties":{"sha":{"type":"string","minLength":7,"maxLength":40}},"required":["sha"],"additionalProperties":false}),
+        ),
+        tool(
+            "git_branches",
+            "List local branches with the current branch marked.",
+            json!({"type":"object","properties":{},"additionalProperties":false}),
+        ),
+        tool(
+            "git_blame",
+            "Blame up to 80 lines of one workspace file.",
+            json!({"type":"object","properties":{"path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1}},"required":["path","start_line","end_line"],"additionalProperties":false}),
+        ),
+        tool(
+            "file_info",
+            "Return kind, byte size and line count for one workspace path without returning the file body.",
+            json!({"type":"object","properties":{"path":{"type":"string"}},"required":["path"],"additionalProperties":false}),
+        ),
+        tool(
+            "list_tree",
+            "List a shallow tree inside the workspace. Depth is 1 to 3.",
+            json!({"type":"object","properties":{"path":{"type":"string"},"depth":{"type":"integer","minimum":1,"maximum":3,"default":2}},"additionalProperties":false}),
         ),
     ]
 }
@@ -136,6 +156,7 @@ fn default_mode() -> String {
 struct LogArguments {
     #[serde(default = "default_limit")]
     limit: u32,
+    path: Option<String>,
 }
 
 fn default_limit() -> u32 {
@@ -154,6 +175,32 @@ struct DiffArguments {
 #[serde(deny_unknown_fields)]
 struct ShowArguments {
     sha: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BlameArguments {
+    path: String,
+    start_line: u32,
+    end_line: u32,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FileArguments {
+    path: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TreeArguments {
+    path: Option<String>,
+    #[serde(default = "default_depth")]
+    depth: u32,
+}
+
+fn default_depth() -> u32 {
+    2
 }
 
 fn success(value: Value) -> CallToolResponse {
@@ -215,6 +262,10 @@ impl ServerHandler for LocalMcp {
             "git_log",
             "git_diff",
             "git_show",
+            "git_branches",
+            "git_blame",
+            "file_info",
+            "list_tree",
         ];
         if !NAMES.contains(&request.name.as_ref()) {
             return Err(McpError::invalid_params("Unknown tool name", None));
@@ -267,7 +318,7 @@ fn dispatch(service: &LocalService, name: &str, arguments: Value) -> Result<Valu
         }
         "git_log" => {
             let args: LogArguments = parse(arguments)?;
-            service.git_log(args.limit)
+            service.git_log(args.limit, args.path.as_deref())
         }
         "git_diff" => {
             let args: DiffArguments = parse(arguments)?;
@@ -276,6 +327,22 @@ fn dispatch(service: &LocalService, name: &str, arguments: Value) -> Result<Valu
         "git_show" => {
             let args: ShowArguments = parse(arguments)?;
             service.git_show(&args.sha)
+        }
+        "git_branches" => {
+            deny_unknown(&arguments)?;
+            service.git_branches()
+        }
+        "git_blame" => {
+            let args: BlameArguments = parse(arguments)?;
+            service.git_blame(&args.path, args.start_line, args.end_line)
+        }
+        "file_info" => {
+            let args: FileArguments = parse(arguments)?;
+            service.file_info(&args.path)
+        }
+        "list_tree" => {
+            let args: TreeArguments = parse(arguments)?;
+            service.list_tree(args.path.as_deref(), args.depth)
         }
         _ => Err(LocalError {
             code: "invalid_arguments",

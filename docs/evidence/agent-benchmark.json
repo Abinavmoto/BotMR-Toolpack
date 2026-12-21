@@ -1,0 +1,135 @@
+{
+  "encoding": "o200k_base",
+  "fixture": "temporary checkout directory named checkout, with one changed return value and one uncommitted note",
+  "tasks": [
+    "Which paths have uncommitted changes?",
+    "What integer does total currently return?",
+    "Which commit subject changed the checkout total?",
+    "Which file defines fn total?",
+    "Who is blamed for the line that returns the current total?"
+  ],
+  "tool_schema": {
+    "bytes": 3564,
+    "tokens": 799
+  },
+  "raw": {
+    "calls": [
+      {
+        "bytes": 25,
+        "tokens": 10,
+        "name": "status"
+      },
+      {
+        "bytes": 33,
+        "tokens": 13,
+        "name": "checkout"
+      },
+      {
+        "bytes": 307,
+        "tokens": 121,
+        "name": "log"
+      },
+      {
+        "bytes": 42,
+        "tokens": 15,
+        "name": "search"
+      },
+      {
+        "bytes": 57,
+        "tokens": 31,
+        "name": "blame"
+      }
+    ],
+    "tokens": 190,
+    "bytes": 464
+  },
+  "toolpack": {
+    "calls": [
+      {
+        "bytes": 138,
+        "tokens": 42,
+        "name": "status",
+        "tool": "git_status",
+        "arguments": {}
+      },
+      {
+        "bytes": 177,
+        "tokens": 55,
+        "name": "checkout",
+        "tool": "read_file",
+        "arguments": {
+          "path": "src/checkout.rs"
+        }
+      },
+      {
+        "bytes": 309,
+        "tokens": 122,
+        "name": "log",
+        "tool": "git_log",
+        "arguments": {
+          "limit": 5,
+          "path": "src/checkout.rs"
+        }
+      },
+      {
+        "bytes": 129,
+        "tokens": 36,
+        "name": "search",
+        "tool": "search_files",
+        "arguments": {
+          "query": "fn total",
+          "mode": "content"
+        }
+      },
+      {
+        "bytes": 180,
+        "tokens": 66,
+        "name": "blame",
+        "tool": "git_blame",
+        "arguments": {
+          "path": "src/checkout.rs",
+          "start_line": 2,
+          "end_line": 2
+        }
+      }
+    ],
+    "tokens": 321,
+    "bytes": 933
+  },
+  "optional_long_read": {
+    "raw": [
+      {
+        "bytes": 1834,
+        "tokens": 288,
+        "name": "notes"
+      }
+    ],
+    "toolpack": [
+      {
+        "bytes": 2017,
+        "tokens": 370,
+        "name": "notes",
+        "tool": "read_file"
+      }
+    ]
+  },
+  "agent_run": {
+    "agent": "coding agent in this session",
+    "model_api": false,
+    "note": "No external model API key was available. The same coding agent answered the five tasks from the raw payloads and again from the Toolpack payloads. The fixture directory name is checkout, and the initial branch is main, so a rerun keeps the same token counts.",
+    "answers": {
+      "uncommitted_paths": [
+        "docs/notes.md",
+        ".env"
+      ],
+      "total_returns": 41,
+      "commit_subject": "Change checkout total",
+      "definition_file": "src/checkout.rs",
+      "blame_author": "Bug Author"
+    },
+    "raw_correct": 5,
+    "toolpack_correct": 5,
+    "tasks": 5
+  },
+  "captured_utc": "2026-12-21T02:55:12Z"
+}

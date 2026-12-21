@@ -18,6 +18,9 @@ pub const MAX_READ_BYTES: usize = 64 * 1024;
 pub const MAX_DIFF_BYTES: usize = 64 * 1024;
 pub const MAX_DIFF_TOKENS: usize = 12_000;
 pub const MAX_LOG: u32 = 50;
+pub const MAX_BLAME_LINES: u32 = 80;
+pub const MAX_BRANCHES: usize = 50;
+pub const MAX_TREE_ENTRIES: usize = 200;
 const MAX_GIT_OUTPUT: usize = 4 * 1024 * 1024;
 const GIT_TIMEOUT: Duration = Duration::from_secs(15);
 const SKIP_DIRS: &[&str] = &[".git", "target", "node_modules", "dist"];
@@ -268,12 +271,21 @@ impl LocalService {
         }))
     }
 
-    pub fn git_log(&self, limit: u32) -> Result<Value, LocalError> {
+    pub fn git_log(&self, limit: u32, path: Option<&str>) -> Result<Value, LocalError> {
         if !(1..=MAX_LOG).contains(&limit) {
             return Err(LocalError::new("invalid_arguments", "limit must be 1..50."));
         }
         let format = "--format=%H%x09%an%x09%aI%x09%s";
-        let text = self.git_text(&["log", &format!("-n{limit}"), format])?;
+        let limit_arg = format!("-n{limit}");
+        let mut args = vec!["log", &limit_arg, format];
+        let relative;
+        if let Some(path) = path {
+            self.resolve_existing(path)?;
+            relative = path.to_owned();
+            args.push("--");
+            args.push(&relative);
+        }
+        let text = self.git_text(&args)?;
         let mut items = Vec::new();
         for line in text.lines() {
             let mut parts = line.splitn(4, '\t');
@@ -312,6 +324,198 @@ impl LocalService {
         }
         let diff = self.git_text(&args)?;
         Ok(bound_diff(self.root_display(), path, staged, diff))
+    }
+
+    pub fn git_branches(&self) -> Result<Value, LocalError> {
+        let text = self.git_text(&[
+            "for-each-ref",
+            "--format=%(refname:short)%09%(HEAD)%09%(objectname:short)",
+            "refs/heads",
+        ])?;
+        let mut items = Vec::new();
+        for line in text.lines() {
+            let mut parts = line.splitn(3, '\t');
+            let (Some(name), Some(head), Some(sha)) = (parts.next(), parts.next(), parts.next())
+            else {
+                return Err(LocalError::new(
+                    "invalid_response",
+                    "Git branch output was malformed.",
+                ));
+            };
+            if items.len() == MAX_BRANCHES {
+                break;
+            }
+            items.push(json!({
+                "name": name,
+                "current": head.trim() == "*",
+                "sha": sha,
+            }));
+        }
+        let incomplete = text.lines().count() > items.len();
+        Ok(json!({
+            "root": self.root_display(),
+            "items": items,
+            "incomplete": incomplete,
+        }))
+    }
+
+    pub fn git_blame(
+        &self,
+        path: &str,
+        start_line: u32,
+        end_line: u32,
+    ) -> Result<Value, LocalError> {
+        if start_line == 0 || end_line < start_line || end_line - start_line + 1 > MAX_BLAME_LINES {
+            return Err(LocalError::new(
+                "invalid_arguments",
+                "blame a range of 1 to 80 lines, with end_line at or after start_line.",
+            ));
+        }
+        self.resolve_file(path)?;
+        let range = format!("{start_line},{end_line}");
+        let text = self.git_text(&["blame", "--line-porcelain", "-L", &range, "--", path])?;
+        let mut items = Vec::new();
+        let mut sha = String::new();
+        let mut author = String::new();
+        let mut line_no = 0_u32;
+        for line in text.lines() {
+            if let Some(rest) = line.strip_prefix('\t') {
+                items.push(json!({
+                    "line": line_no,
+                    "sha": sha,
+                    "author": author,
+                    "text": rest,
+                }));
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("author ") {
+                author = rest.to_owned();
+                continue;
+            }
+            let mut parts = line.split(' ');
+            if let (Some(candidate), Some(_original), Some(final_line)) =
+                (parts.next(), parts.next(), parts.next())
+                && candidate.len() == 40
+                && candidate.bytes().all(|byte| byte.is_ascii_hexdigit())
+            {
+                sha = candidate.to_owned();
+                line_no = final_line.parse().unwrap_or(0);
+            }
+        }
+        Ok(json!({
+            "root": self.root_display(),
+            "path": path,
+            "start_line": start_line,
+            "end_line": end_line,
+            "items": items,
+        }))
+    }
+
+    pub fn file_info(&self, path: &str) -> Result<Value, LocalError> {
+        let resolved = self.resolve_existing(path)?;
+        let metadata = fs::metadata(&resolved)
+            .map_err(|_| LocalError::new("unreadable", "The path could not be inspected."))?;
+        let kind = if metadata.is_dir() {
+            "dir"
+        } else if metadata.is_file() {
+            "file"
+        } else {
+            "other"
+        };
+        let mut lines = None;
+        let mut binary = false;
+        if metadata.is_file() && metadata.len() <= 1024 * 1024 {
+            let bytes = fs::read(&resolved)
+                .map_err(|_| LocalError::new("unreadable", "The file could not be read."))?;
+            binary = bytes.contains(&0);
+            if !binary {
+                lines = std::str::from_utf8(&bytes)
+                    .ok()
+                    .map(|text| text.lines().count());
+            }
+        }
+        Ok(json!({
+            "root": self.root_display(),
+            "path": path,
+            "kind": kind,
+            "bytes": metadata.len(),
+            "lines": lines,
+            "binary": binary,
+        }))
+    }
+
+    pub fn list_tree(&self, path: Option<&str>, depth: u32) -> Result<Value, LocalError> {
+        if !(1..=3).contains(&depth) {
+            return Err(LocalError::new("invalid_arguments", "depth must be 1..3."));
+        }
+        let start = self.resolve_dir(path.unwrap_or(""))?;
+        let mut items = Vec::new();
+        let mut omitted = 0_u64;
+        self.collect_tree(&start, depth, &mut items, &mut omitted)?;
+        Ok(json!({
+            "root": self.root_display(),
+            "path": relative_display(&self.root, &start),
+            "depth": depth,
+            "items": items,
+            "omitted": omitted,
+            "incomplete": omitted > 0,
+        }))
+    }
+
+    fn collect_tree(
+        &self,
+        directory: &Path,
+        depth: u32,
+        items: &mut Vec<Value>,
+        omitted: &mut u64,
+    ) -> Result<(), LocalError> {
+        let mut entries = Vec::new();
+        for entry in fs::read_dir(directory)
+            .map_err(|_| LocalError::new("unreadable", "The directory could not be listed."))?
+        {
+            entries.push(entry.map_err(|_| {
+                LocalError::new("unreadable", "A directory entry could not be read.")
+            })?);
+        }
+        entries.sort_by_key(|entry| entry.file_name());
+        for entry in entries {
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                *omitted += 1;
+                continue;
+            };
+            if name == ".git" || SKIP_DIRS.contains(&name) || secret_name(name) {
+                *omitted += 1;
+                continue;
+            }
+            if items.len() == MAX_TREE_ENTRIES {
+                *omitted += 1;
+                continue;
+            }
+            let path = entry.path();
+            let Ok(resolved) = fs::canonicalize(&path) else {
+                *omitted += 1;
+                continue;
+            };
+            if !resolved.starts_with(&self.root) {
+                *omitted += 1;
+                continue;
+            }
+            let metadata = fs::metadata(&resolved).ok();
+            let kind = match metadata.as_ref() {
+                Some(meta) if meta.is_dir() => "dir",
+                Some(meta) if meta.is_file() => "file",
+                _ => "other",
+            };
+            items.push(json!({
+                "path": relative_display(&self.root, &resolved),
+                "kind": kind,
+            }));
+            if kind == "dir" && depth > 1 {
+                self.collect_tree(&resolved, depth - 1, items, omitted)?;
+            }
+        }
+        Ok(())
     }
 
     pub fn git_show(&self, sha: &str) -> Result<Value, LocalError> {

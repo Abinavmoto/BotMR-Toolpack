@@ -9,9 +9,13 @@
 | `read_file` | A UTF-8 file, bounded to 64 KiB. Check `truncated` and `incomplete`. |
 | `search_files` | Up to 50 name or content hits. `.git`, `target`, `node_modules` and `dist` are skipped. |
 | `git_status` | Branch, upstream and compact status rows. |
-| `git_log` | Up to 50 commits with SHA, author, date and subject. |
+| `git_log` | Up to 50 commits with SHA, author, date and subject. Pass `path` to limit the history to one file. |
 | `git_diff` | A bounded diff. Pass `path` or `staged`. |
 | `git_show` | One commit subject and a bounded patch. |
+| `git_branches` | Local branches, with the current branch marked. |
+| `git_blame` | Up to 80 lines of blame for one file. |
+| `file_info` | Kind, byte size and line count, without the file body. |
+| `list_tree` | A shallow tree, depth 1 to 3. |
 
 Absolute paths, `..`, symlink escapes, `.git` internals, `.env` files and common private key names are refused. Git is started with a fixed argument list. The server does not run a shell.
 
@@ -34,3 +38,5 @@ toolpack mcp local --root "$PWD"
 python3 scripts/local_smoke.py --binary ./toolpack
 python3 scripts/local_benchmark.py --binary ./toolpack --output my-local-benchmark.json
 ```
+
+The [coding-agent benchmark](AGENT_BENCHMARK.md) compares these tools with raw command output on five fixture questions.
