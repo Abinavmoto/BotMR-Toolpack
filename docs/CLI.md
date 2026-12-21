@@ -4,6 +4,27 @@
 
 The examples use a binary on your PATH. In a release directory use `./toolpack` on macOS or Linux and `.\toolpack.exe` on Windows. Run file examples from the root of the extracted archive or repository.
 
+## Set up a project, then check it
+
+These commands are in the current source. The published v0.2.0-beta.2 archive does not include them.
+
+```sh
+toolpack init
+toolpack init --yes
+toolpack doctor
+toolpack stats
+toolpack uninstall
+toolpack uninstall --yes
+```
+
+`init` prints the client files it would change and writes nothing until `--yes`. The default local server is `toolpack mcp local --root` for this project. `--client` selects `codex`, `claude`, `cursor`, or `gemini`. `--github owner/name` adds a second read-only GitHub server. `--max-tokens` stores an `o200k_base` response budget in that server environment. A response over the budget is rejected instead of truncated. Generated files contain absolute paths for this machine. Review them before committing. Codex loads `.codex/config.toml` only after the project is trusted. Init does not write a GitHub token and does not turn on automatic tool approval.
+
+`doctor` checks the binary, Git, client configuration, and a live local MCP handshake. It exits `0` when nothing failed and `3` when a check failed. Warnings do not fail the command.
+
+`stats` summarizes `.toolpack/usage.jsonl`. The log records tool names, success, and response size. It does not record arguments, paths, file contents, or issue bodies. Counts use `o200k_base` on MCP response text and are not provider billing.
+
+`uninstall` removes the Toolpack client entries and leaves other MCP servers in place. `--purge-stats` also deletes `.toolpack`.
+
 ## Compare a list with a full record
 
 ```sh
@@ -175,7 +196,7 @@ The supplied encodings come from [tiktoken-rs](https://github.com/zurawiki/tikto
 
 ## Scope and limits
 
-Version 0.2.0-beta.2 includes the offline JSON core, one read-only GitHub MCP server and one read-only local workspace server over local stdio. It is not a universal MCP proxy, an agent runtime, a hosted HTTPS endpoint, or a transparent intercept of every tool in a chat. The agent must call Toolpack's tools for these views to be used. The offline core and fixture mode need no model or API. Live mode needs network access to GitHub.
+Version 0.2.0-beta.2 includes the offline JSON core, one read-only GitHub MCP server and one read-only local workspace server over local stdio. Current source also includes `init`, `doctor`, `stats`, and `uninstall`. It is not a universal MCP proxy, an agent runtime, a hosted HTTPS endpoint, or a transparent intercept of every tool in a chat. The agent must call Toolpack's tools for these views to be used. The offline core and fixture mode need no model or API. Live mode needs network access to GitHub.
 
 File reads are bounded to 16 MiB and require UTF-8. Projection and verification reject duplicate object keys and unsupported parser-reserved keys. `measure` can count supplied UTF-8 text without treating a successful count as JSON validation.
 

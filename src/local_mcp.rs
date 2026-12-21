@@ -16,6 +16,8 @@ use tokio::sync::Semaphore;
 
 use crate::local::{LocalError, LocalService, MAX_LOG};
 use crate::mcp::MAX_MESSAGE_BYTES;
+use crate::usage;
+use std::time::Instant;
 
 const MAX_CONCURRENT_CALLS: usize = 4;
 
@@ -203,15 +205,15 @@ fn default_depth() -> u32 {
     2
 }
 
-fn success(value: Value) -> CallToolResponse {
-    CallToolResult::success(vec![ContentBlock::text(value.to_string())]).into()
-}
-
-fn failure(error: LocalError) -> CallToolResponse {
-    CallToolResult::error(vec![ContentBlock::text(
-        json!({"code": error.code, "message": error.message}).to_string(),
-    )])
-    .into()
+fn delivered(tool: &str, ok: bool, text: String, started: Instant) -> CallToolResponse {
+    let duration_ms = started.elapsed().as_millis().min(u128::from(u64::MAX)) as u64;
+    let (ok, text) = usage::deliver("local", tool, ok, text, duration_ms);
+    let content = vec![ContentBlock::text(text)];
+    if ok {
+        CallToolResult::success(content).into()
+    } else {
+        CallToolResult::error(content).into()
+    }
 }
 
 impl ServerHandler for LocalMcp {
@@ -270,16 +272,20 @@ impl ServerHandler for LocalMcp {
         if !NAMES.contains(&request.name.as_ref()) {
             return Err(McpError::invalid_params("Unknown tool name", None));
         }
+        let started = Instant::now();
+        let name = request.name.to_string();
         let Ok(_permit) = self.requests.try_acquire() else {
-            return Ok(CallToolResult::error(vec![ContentBlock::text(
+            return Ok(delivered(
+                &name,
+                false,
                 json!({"code":"busy","message":"Four tool calls are already in progress; retry after they finish"}).to_string(),
-            )])
-            .into());
+                started,
+            ));
         };
         let arguments = Value::Object(request.arguments.unwrap_or_default());
         let service = self.service.clone();
-        let name = request.name.to_string();
-        let result = tokio::task::spawn_blocking(move || dispatch(&service, &name, arguments))
+        let tool = name.clone();
+        let result = tokio::task::spawn_blocking(move || dispatch(&service, &tool, arguments))
             .await
             .unwrap_or_else(|_| {
                 Err(LocalError {
@@ -288,8 +294,13 @@ impl ServerHandler for LocalMcp {
                 })
             });
         Ok(match result {
-            Ok(value) => success(value),
-            Err(error) => failure(error),
+            Ok(value) => delivered(&name, true, value.to_string(), started),
+            Err(error) => delivered(
+                &name,
+                false,
+                json!({"code": error.code, "message": error.message}).to_string(),
+                started,
+            ),
         })
     }
 }

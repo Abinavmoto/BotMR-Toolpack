@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `toolpack init`, `doctor`, `stats`, and `uninstall` for local Codex, Claude Code, Cursor, and Gemini CLI setup. Init writes client files only after `--yes`, records response sizes without tool arguments or file contents, and can reject an MCP response that exceeds `--max-tokens`.
+
 ## 0.2.0-beta.2 — 2026-12-21
 
 - Fixed large Git reads that could stall until the 15-second timeout, review-comment reads that stopped at the first 100 comments, and pull-request diffs that stopped after 300 files without saying so.

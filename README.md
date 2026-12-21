@@ -114,7 +114,7 @@ The client starts the binary and talks to it over standard input and output.
 }
 ```
 
-[Codex CLI, Claude Code and Gemini CLI examples](docs/AGENT_INTEGRATION.md) · [Usage guide](https://abinavmoto.github.io/BotMR-Toolpack/#connect)
+[Codex CLI, Claude Code and Gemini CLI examples](docs/AGENT_INTEGRATION.md) · [Source setup commands](docs/SETUP.md) · [Usage guide](https://abinavmoto.github.io/BotMR-Toolpack/#connect)
 
 Reconnect the server and try these three requests. Check the calls your client makes.
 
@@ -148,6 +148,8 @@ repositories, set `GITHUB_TOKEN` in the server environment with read access
 limited to that repository. Keep credentials out of prompts and committed files.
 
 ### Read one project folder
+
+From a source build of the current tree, `toolpack init` previews client setup for Codex, Claude Code, Cursor, and Gemini CLI. Re-run with `--yes` to write the files, then `toolpack doctor` and `toolpack stats`. The published v0.2.0-beta.2 binary does not include these commands.
 
 Start a second local server for the checkout you want the agent to read.
 

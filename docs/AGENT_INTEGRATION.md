@@ -7,6 +7,8 @@ perform the projection, and no model subscription is required by Toolpack itself
 
 This beta exposes **one repository-bound GitHub connector** and **one local workspace connector** over stdio. Start the workspace server with `toolpack mcp local --root DIR`. Its tools are listed in [LOCAL.md](LOCAL.md). A plain explanation of the token results is in [PLAIN.md](PLAIN.md).
 
+A source build can preview that project setup with `toolpack init` and write it with `toolpack init --yes`. The published v0.2.0-beta.2 archive still uses the manual entries below. See the [CLI reference](CLI.md#set-up-a-project-then-check-it).
+
 For a project folder, use a second server entry with the same binary:
 
 ```json
