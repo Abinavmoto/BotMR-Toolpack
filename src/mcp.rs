@@ -23,6 +23,8 @@ use crate::github::{
     GithubError, GithubService, IssueListQuery, MAX_COMMENTS, MAX_PAGE, MAX_PER_PAGE,
     MAX_SEARCH_QUERY_BYTES,
 };
+use crate::usage;
+use std::time::Instant;
 
 /// Requests only contain small argument objects, never whole GitHub responses.
 /// The SDK drains oversized input without allowing its read buffer to grow.
@@ -416,29 +418,35 @@ fn definitions() -> Vec<Tool> {
     ]
 }
 
-fn success(value: Value) -> CallToolResponse {
-    CallToolResult::success(vec![ContentBlock::text(value.to_string())]).into()
+fn delivered(tool: &str, ok: bool, text: String, started: Instant) -> CallToolResponse {
+    let duration_ms = started.elapsed().as_millis().min(u128::from(u64::MAX)) as u64;
+    let (ok, text) = usage::deliver("github", tool, ok, text, duration_ms);
+    let content = vec![ContentBlock::text(text)];
+    if ok {
+        CallToolResult::success(content).into()
+    } else {
+        CallToolResult::error(content).into()
+    }
 }
 
-fn argument_error(message: &'static str) -> CallToolResponse {
-    CallToolResult::error(vec![ContentBlock::text(
+fn argument_error(tool: &str, started: Instant, message: &'static str) -> CallToolResponse {
+    delivered(
+        tool,
+        false,
         json!({"code": "invalid_arguments", "message": message}).to_string(),
-    )])
-    .into()
+        started,
+    )
 }
 
-fn backend_error(error: GithubError) -> CallToolResponse {
-    CallToolResult::error(vec![ContentBlock::text(
-        json!({
-            "code": error.code,
-            "message": error.message,
-            "http_status": error.http_status,
-            "retry_after_seconds": error.retry_after_seconds,
-            "rate_limit_reset": error.rate_limit_reset
-        })
-        .to_string(),
-    )])
-    .into()
+fn backend_text(error: GithubError) -> String {
+    json!({
+        "code": error.code,
+        "message": error.message,
+        "http_status": error.http_status,
+        "retry_after_seconds": error.retry_after_seconds,
+        "rate_limit_reset": error.rate_limit_reset
+    })
+    .to_string()
 }
 
 impl ServerHandler for GithubMcp {
@@ -502,15 +510,19 @@ impl ServerHandler for GithubMcp {
         ) {
             return Err(McpError::invalid_params("Unknown tool name", None));
         }
+        let started = Instant::now();
+        let tool = request.name.to_string();
         let Ok(_permit) = self.requests.try_acquire() else {
-            return Ok(CallToolResult::error(vec![ContentBlock::text(
+            return Ok(delivered(
+                &tool,
+                false,
                 json!({
                     "code": "busy",
                     "message": "Four tool calls are already in progress; retry after they finish"
                 })
                 .to_string(),
-            )])
-            .into());
+                started,
+            ));
         };
 
         let arguments = Value::Object(request.arguments.unwrap_or_default());
@@ -518,16 +530,26 @@ impl ServerHandler for GithubMcp {
             "list_issues" => {
                 let Ok(args) = serde_json::from_value::<ListArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use only integer page, integer per_page, string state and boolean brief arguments",
                     ));
                 };
                 if !(1..=MAX_PAGE).contains(&args.page)
                     || !(1..=MAX_PER_PAGE).contains(&args.per_page)
                 {
-                    return Ok(argument_error("page and per_page must each be 1..100"));
+                    return Ok(argument_error(
+                        &tool,
+                        started,
+                        "page and per_page must each be 1..100",
+                    ));
                 }
                 if !matches!(args.state.as_str(), "open" | "closed" | "all") {
-                    return Ok(argument_error("state must be open, closed, or all"));
+                    return Ok(argument_error(
+                        &tool,
+                        started,
+                        "state must be open, closed, or all",
+                    ));
                 }
                 self.service
                     .list_issues_query(&IssueListQuery {
@@ -548,17 +570,25 @@ impl ServerHandler for GithubMcp {
             "get_issue" => {
                 let Ok(args) = serde_json::from_value::<GetArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive integer number and optional boolean brief",
                     ));
                 };
                 if args.number == 0 {
-                    return Ok(argument_error("number must be a positive integer"));
+                    return Ok(argument_error(
+                        &tool,
+                        started,
+                        "number must be a positive integer",
+                    ));
                 }
                 self.service.get_issue_view(args.number, args.brief).await
             }
             "get_recent_comments" => {
                 let Ok(args) = serde_json::from_value::<CommentArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive integer number and optional integer limit from 1 to 10",
                     ));
                 };
@@ -569,6 +599,8 @@ impl ServerHandler for GithubMcp {
             "search_issues" => {
                 let Ok(args) = serde_json::from_value::<SearchArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a query string and optional brief, page and per_page",
                     ));
                 };
@@ -579,6 +611,8 @@ impl ServerHandler for GithubMcp {
             "list_pull_requests" => {
                 let Ok(args) = serde_json::from_value::<PullListArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use optional brief, page, per_page and state",
                     ));
                 };
@@ -589,6 +623,8 @@ impl ServerHandler for GithubMcp {
             "get_pull_request" => {
                 let Ok(args) = serde_json::from_value::<GetArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive integer number and optional boolean brief",
                     ));
                 };
@@ -597,6 +633,8 @@ impl ServerHandler for GithubMcp {
             "list_pull_files" => {
                 let Ok(args) = serde_json::from_value::<PullFilesArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive pull request number and optional page, per_page and include_patch",
                     ));
                 };
@@ -607,6 +645,8 @@ impl ServerHandler for GithubMcp {
             "get_pull_diff" => {
                 let Ok(args) = serde_json::from_value::<PullDiffArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive pull request number and optional path",
                     ));
                 };
@@ -617,6 +657,8 @@ impl ServerHandler for GithubMcp {
             "get_review_comments" => {
                 let Ok(args) = serde_json::from_value::<CommentArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a positive integer number and optional integer limit from 1 to 10",
                     ));
                 };
@@ -626,13 +668,21 @@ impl ServerHandler for GithubMcp {
             }
             "get_check_runs" => {
                 let Ok(args) = serde_json::from_value::<NumberArguments>(arguments) else {
-                    return Ok(argument_error("Use a positive pull request number"));
+                    return Ok(argument_error(
+                        &tool,
+                        started,
+                        "Use a positive pull request number",
+                    ));
                 };
                 self.service.get_check_runs(args.number).await
             }
             "list_commits" => {
                 let Ok(args) = serde_json::from_value::<CommitListArguments>(arguments) else {
-                    return Ok(argument_error("Use optional brief, page and per_page"));
+                    return Ok(argument_error(
+                        &tool,
+                        started,
+                        "Use optional brief, page and per_page",
+                    ));
                 };
                 self.service
                     .list_commits(args.page, args.per_page, args.brief)
@@ -641,6 +691,8 @@ impl ServerHandler for GithubMcp {
             "get_commit" => {
                 let Ok(args) = serde_json::from_value::<CommitArguments>(arguments) else {
                     return Ok(argument_error(
+                        &tool,
+                        started,
                         "Use a hexadecimal sha and optional include_patch",
                     ));
                 };
@@ -649,8 +701,8 @@ impl ServerHandler for GithubMcp {
             _ => unreachable!("tool names were checked before dispatch"),
         };
         Ok(match result {
-            Ok(value) => success(value),
-            Err(error) => backend_error(error),
+            Ok(value) => delivered(&tool, true, value.to_string(), started),
+            Err(error) => delivered(&tool, false, backend_text(error), started),
         })
     }
 }

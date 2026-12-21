@@ -1,4 +1,5 @@
 /target/
+.toolpack/
 /dist/
 /runs/
 /issues-demo/

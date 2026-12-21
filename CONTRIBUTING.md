@@ -19,6 +19,7 @@ cargo test --locked --all-targets --all-features
 cargo run --locked -- test examples/suite.json --json
 python scripts/mcp_smoke.py --binary target/debug/toolpack
 python scripts/local_smoke.py --binary target/debug/toolpack
+cargo test --locked --test setup_workflow
 python scripts/release_test.py
 ```
 

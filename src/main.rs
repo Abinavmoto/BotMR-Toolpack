@@ -1,4 +1,5 @@
 mod demo;
+mod setup;
 
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
@@ -67,6 +68,65 @@ enum Command {
         json: bool,
         #[arg(long)]
         report: Option<PathBuf>,
+    },
+    /// Preview local MCP client setup. Writes files only with --yes.
+    Init {
+        /// Project directory. Defaults to the current directory.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        /// Client to configure. Repeatable. Defaults to detected clients.
+        #[arg(long = "client")]
+        clients: Vec<String>,
+        /// Binary path written into client config. Defaults to this executable.
+        #[arg(long)]
+        binary: Option<PathBuf>,
+        /// Also add a read-only GitHub server for owner/name.
+        #[arg(long)]
+        github: Option<String>,
+        /// Optional o200k_base response budget stored in the client environment.
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        /// Write the previewed configuration.
+        #[arg(long)]
+        yes: bool,
+        /// Replace an existing Toolpack server entry that differs from this plan.
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Check the local binary, client configuration, and workspace server.
+    Doctor {
+        /// Project directory. Defaults to the current directory.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Summarize local MCP response sizes recorded by a configured server.
+    Stats {
+        /// Project directory. Defaults to the current directory.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Preview removal of Toolpack client entries. Writes only with --yes.
+    Uninstall {
+        /// Project directory. Defaults to the current directory.
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        /// Client to update. Repeatable. Defaults to every supported client.
+        #[arg(long = "client")]
+        clients: Vec<String>,
+        /// Remove the Toolpack client entries.
+        #[arg(long)]
+        yes: bool,
+        /// Also delete .toolpack usage records.
+        #[arg(long)]
+        purge_stats: bool,
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -404,6 +464,40 @@ fn run(cli: Cli) -> Result<u8, String> {
             }
             Ok(if summary.passed { 0 } else { 3 })
         }
+        Command::Init {
+            root,
+            clients,
+            binary,
+            github,
+            max_tokens,
+            yes,
+            force,
+            json,
+        } => setup::init(setup::InitOptions {
+            root,
+            clients,
+            binary,
+            github,
+            max_tokens,
+            yes,
+            force,
+            json,
+        }),
+        Command::Doctor { root, json } => setup::doctor(setup::DoctorOptions { root, json }),
+        Command::Stats { root, json } => setup::stats(setup::StatsOptions { root, json }),
+        Command::Uninstall {
+            root,
+            clients,
+            yes,
+            purge_stats,
+            json,
+        } => setup::uninstall(setup::UninstallOptions {
+            root,
+            clients,
+            yes,
+            purge_stats,
+            json,
+        }),
     }
 }
 
