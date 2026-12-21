@@ -57,8 +57,8 @@ If every task needs full bodies or entire discussions, the extra calls can cost 
 
 ## Run the offline demo
 
-[Download the v0.2.0-beta.1 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1)
-for macOS on Apple silicon, Linux x86-64 or Windows x86-64. That archive runs the offline demo and the earlier GitHub issue tools. The project-folder server and the later GitHub review tools are in the current source, and they are not in the beta.1 binary.
+[Download the v0.2.0-beta.2 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2)
+for macOS on Apple silicon, Linux x86-64 or Windows x86-64. That archive includes the offline demo, the GitHub tools and the project-folder server.
 [Check the archive against `SHA256SUMS`](docs/INSTALL.md), extract it and
 open a terminal in the directory containing `toolpack` (or `toolpack.exe`), `examples/` and `docs/`. The demo needs only the binary.
 It works offline without GitHub credentials, Python or a model. You can also open `docs/site/index.html` in your browser to read the guide offline.

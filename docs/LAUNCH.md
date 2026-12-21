@@ -7,7 +7,7 @@ These are drafts for the maintainer's account. They have not been posted.
 
 Why send every issue body to a coding agent just to scan titles?
 
-I built BotMR Toolpack, a local Rust MCP server. The beta lets you scan titles, open one issue and check its latest comments.
+I built BotMR Toolpack, a local Rust MCP server. The beta lets you scan titles, open one issue, check its latest comments, and read one project folder.
 
 Try the offline demo and see the 50-issue comparison.
 
@@ -36,7 +36,7 @@ count or forecast.
 ## Release links
 
 - [Repository](https://github.com/Abinavmoto/BotMR-Toolpack)
-- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.1)
+- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2)
 - [Install](INSTALL.md)
 - [Agent setup](AGENT_INTEGRATION.md)
 - [Evidence and limits](EVALUATION.md)
