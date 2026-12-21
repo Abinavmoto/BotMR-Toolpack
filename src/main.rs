@@ -81,6 +81,12 @@ enum McpCommand {
         #[arg(long)]
         fixture: Option<PathBuf>,
     },
+    /// Expose read-only Git and file tools for one local workspace.
+    Local {
+        /// Workspace directory. Paths cannot leave this root.
+        #[arg(long)]
+        root: PathBuf,
+    },
 }
 
 #[derive(Deserialize)]
@@ -216,6 +222,21 @@ fn run(cli: Cli) -> Result<u8, String> {
                 }
                 .map_err(|error| error.to_string())?;
                 toolpack::mcp::serve(service).await?;
+                Ok(0)
+            })
+        }
+        Command::Mcp {
+            command: McpCommand::Local { root },
+        } => {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .map_err(|_| "cannot initialize the MCP runtime".to_owned())?;
+            runtime.block_on(async {
+                let service = toolpack::local::LocalService::open(&root)
+                    .map_err(|error| error.to_string())?;
+                toolpack::local_mcp::serve(service).await?;
                 Ok(0)
             })
         }
