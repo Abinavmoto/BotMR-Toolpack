@@ -5,7 +5,7 @@ asks it for issues. Toolpack fetches and checks the data, then returns a smaller
 list. Separate requests retrieve a full record or recent conversation comments. The model does not
 perform the projection, and no model subscription is required by Toolpack itself.
 
-This beta exposes **one repository-bound GitHub connector over local stdio**.
+This beta exposes **one repository-bound GitHub connector** and **one local workspace connector** over stdio. Start the workspace server with `toolpack mcp local --root DIR`. Its tools are listed in [LOCAL.md](LOCAL.md).
 It does not intercept unrelated tools in an agent, install itself into every
 conversation, or expose a hosted URL. If the agent calls a different GitHub tool,
 that response does not pass through Toolpack.

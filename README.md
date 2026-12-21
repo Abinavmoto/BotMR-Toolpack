@@ -4,9 +4,9 @@
 
 **Which issue mentions Unicode?** In the demo, the title of issue 1 gives it away. **Which filename was affected?** Open that issue to find `café_தமிழ்.txt`. **When should I retry?** The newest comment on issue 2 says to wait for the reset time.
 
-Toolpack runs locally as a read-only GitHub MCP server. It checks the rows on each page and exposes issue details, comments, pull requests, diffs, checks and commits through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
+Toolpack runs locally as a read-only GitHub MCP server and as a read-only local workspace server for Git and files. It checks the rows on each page and exposes issue details, comments, pull requests, diffs, checks and commits through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
 
-[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md)
+[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) · [Local workspace tools](docs/LOCAL.md)
 
 [![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,203 and the list plus issue 1 takes 1,600.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 

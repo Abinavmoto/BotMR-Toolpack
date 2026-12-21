@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `toolpack mcp local --root` with read-only workspace and Git tools: file listing, bounded reads, search, status, log, diff and commit show.
 - Added repository-bound read tools for issue search, pull requests, changed files, bounded diffs, review comments, check runs and commits. Default `list_issues` and full `get_issue` calls keep their previous response shape.
 - Added optional `list_issues` filters and a brief `get_issue` view. Search stays inside the configured repository.
 - Recorded a [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) and a fresh [50-issue replay](docs/TRIAGE.md).

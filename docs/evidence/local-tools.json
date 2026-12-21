@@ -1,0 +1,91 @@
+{
+  "encoding": "o200k_base",
+  "repository": "BotMR-Toolpack working tree",
+  "tool_count": 8,
+  "tool_schema": {
+    "bytes": 2303,
+    "tokens": 511
+  },
+  "calls": [
+    {
+      "bytes": 70,
+      "tokens": 18,
+      "tool": "workspace_info",
+      "arguments": {}
+    },
+    {
+      "bytes": 936,
+      "tokens": 268,
+      "tool": "list_files",
+      "arguments": {}
+    },
+    {
+      "bytes": 10652,
+      "tokens": 2744,
+      "tool": "read_file",
+      "arguments": {
+        "path": "README.md"
+      }
+    },
+    {
+      "bytes": 1044,
+      "tokens": 267,
+      "tool": "search_files",
+      "arguments": {
+        "query": "list_issues",
+        "mode": "content"
+      }
+    },
+    {
+      "bytes": 481,
+      "tokens": 130,
+      "tool": "git_status",
+      "arguments": {}
+    },
+    {
+      "bytes": 2183,
+      "tokens": 839,
+      "tool": "git_log",
+      "arguments": {
+        "limit": 20
+      }
+    },
+    {
+      "bytes": 4546,
+      "tokens": 1247,
+      "tool": "git_diff",
+      "arguments": {}
+    },
+    {
+      "bytes": 281,
+      "tokens": 100,
+      "tool": "git_show",
+      "arguments": {
+        "sha": "40c7cb6a378fe7b14908cbbacb51f911d8a631ed"
+      }
+    }
+  ],
+  "raw_baselines": {
+    "git_status": {
+      "bytes": 624,
+      "tokens": 167
+    },
+    "git_log_20": {
+      "bytes": 5012,
+      "tokens": 1490
+    },
+    "git_diff": {
+      "bytes": 4253,
+      "tokens": 1137
+    },
+    "readme": {
+      "bytes": 10256,
+      "tokens": 2536
+    },
+    "git_show": {
+      "bytes": 324,
+      "tokens": 117
+    }
+  },
+  "sample_commit": "40c7cb6a378fe7b14908cbbacb51f911d8a631ed"
+}

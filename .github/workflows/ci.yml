@@ -38,6 +38,8 @@ jobs:
         run: cargo run --locked -- test examples/suite.json --json
       - name: Check MCP protocol using the offline fixture
         run: python3 scripts/mcp_smoke.py --binary target/debug/toolpack
+      - name: Check local workspace MCP tools
+        run: python3 scripts/local_smoke.py --binary target/debug/toolpack
       - name: Check live public GitHub list and detail reads
         env:
           TOOLPACK_CI_GITHUB_TOKEN: ${{ github.token }}
@@ -68,3 +70,5 @@ jobs:
         run: cargo run --locked -- test examples/suite.json --json
       - name: Check MCP protocol at the advertised minimum
         run: python3 scripts/mcp_smoke.py --binary target/debug/toolpack
+      - name: Check local workspace MCP tools at the advertised minimum
+        run: python3 scripts/local_smoke.py --binary target/debug/toolpack
