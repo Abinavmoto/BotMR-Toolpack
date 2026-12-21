@@ -5,13 +5,13 @@ These are drafts for the maintainer's account. They have not been posted.
 
 ## Short X post
 
-Why send every issue body to a coding agent just to scan titles?
+Why send 50 entire GitHub issues to a coding agent if it only needs 5?
 
-I built BotMR Toolpack, a local Rust MCP server. The beta lets you scan titles, open one issue, check its latest comments, and read one project folder.
+I built BotMR Toolpack so it can skim titles first and open the ones it needs.
 
-Try the offline demo and see the 50-issue comparison.
+The new beta shows how many tokens each tool returned. Run toolpack stats.
 
-https://abinavmoto.github.io/BotMR-Toolpack/
+https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.3.0-beta.1
 
 ## Follow-up with the measurement
 
@@ -36,7 +36,7 @@ count or forecast.
 ## Release links
 
 - [Repository](https://github.com/Abinavmoto/BotMR-Toolpack)
-- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2)
+- [Downloads](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.3.0-beta.1)
 - [Install](INSTALL.md)
 - [Agent setup](AGENT_INTEGRATION.md)
 - [Evidence and limits](EVALUATION.md)

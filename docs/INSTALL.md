@@ -6,13 +6,13 @@ Toolpack is a beta for developers preparing and checking AI tool responses. The 
 
 Open [GitHub Releases](https://github.com/Abinavmoto/BotMR-Toolpack/releases) and choose a **published prerelease**. Download its platform ZIP and `SHA256SUMS` from the same release. A draft release is not a public download. If the release has no platform assets yet, use the source installation below.
 
-Choose the matching archive from [v0.2.0-beta.2](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2). That archive includes the offline demo, the GitHub tools and the project-folder server. The automatic source ZIP and tarball require a build.
+Choose the matching archive from [v0.3.0-beta.1](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.3.0-beta.1). Each archive includes the offline demo, [client setup and usage commands](SETUP.md) and both MCP servers. The automatic source ZIP and tarball require a build.
 
 | System | Archive |
 | --- | --- |
-| Linux x86-64 | `botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip` |
-| macOS on Apple silicon | `botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip` |
-| Windows x86-64 | `botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip` |
+| Linux x86-64 | `botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl.zip` |
+| macOS on Apple silicon | `botmr-toolpack-0.3.0-beta.1-aarch64-apple-darwin.zip` |
+| Windows x86-64 | `botmr-toolpack-0.3.0-beta.1-x86_64-pc-windows-msvc.zip` |
 
 Rust and Python are not required to run these executables. Archives also contain examples, source, documentation, and dependency notices. Intel Macs and Linux ARM64 do not have a declared binary target in this release. Build from source on those systems and report the result without assuming support.
 
@@ -23,19 +23,19 @@ Compare the archive's SHA-256 with its filename's entry in `SHA256SUMS`.
 **Linux**
 
 ```sh
-sha256sum botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip
+sha256sum botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl.zip
 ```
 
 **macOS**
 
 ```sh
-shasum -a 256 botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip
+shasum -a 256 botmr-toolpack-0.3.0-beta.1-aarch64-apple-darwin.zip
 ```
 
 **Windows PowerShell**
 
 ```powershell
-Get-FileHash .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Get-FileHash .\botmr-toolpack-0.3.0-beta.1-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
 These checks detect a different download. They are not code signatures. The initial binaries are not code-signed or notarised. If your operating system blocks an unsigned executable, follow its normal application trust process or build from source. Keep the operating system's security protections enabled.
@@ -43,8 +43,8 @@ These checks detect a different download. They are not code signatures. The init
 ### Linux
 
 ```sh
-unzip botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip
-cd botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl
+unzip botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl.zip
+cd botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo
@@ -54,8 +54,8 @@ chmod +x toolpack
 ### macOS on Apple silicon
 
 ```sh
-unzip botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin.zip
-cd botmr-toolpack-0.2.0-beta.2-aarch64-apple-darwin
+unzip botmr-toolpack-0.3.0-beta.1-aarch64-apple-darwin.zip
+cd botmr-toolpack-0.3.0-beta.1-aarch64-apple-darwin
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo
@@ -65,8 +65,8 @@ chmod +x toolpack
 ### Windows PowerShell
 
 ```powershell
-Expand-Archive .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc.zip -DestinationPath .
-Set-Location .\botmr-toolpack-0.2.0-beta.2-x86_64-pc-windows-msvc
+Expand-Archive .\botmr-toolpack-0.3.0-beta.1-x86_64-pc-windows-msvc.zip -DestinationPath .
+Set-Location .\botmr-toolpack-0.3.0-beta.1-x86_64-pc-windows-msvc
 .\toolpack.exe --version
 .\toolpack.exe demo
 .\toolpack.exe test examples/suite.json

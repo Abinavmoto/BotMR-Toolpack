@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-beta.1 — 2026-12-21
 
 - Added `toolpack init`, `doctor`, `stats`, and `uninstall` for local Codex, Claude Code, Cursor, and Gemini CLI setup. Init writes client files only after `--yes`, records response sizes without tool arguments or file contents, and can reject an MCP response that exceeds `--max-tokens`.
 - Local MCP tools return ordinary text when a result is complete and that text is smaller than the JSON view. Truncated or incomplete results stay JSON so `truncated` and `incomplete` remain visible.
 - GitHub list tools keep labeled rows when `brief` is omitted and the page is already small. When that labeled page exceeds 1,500 `o200k_base` tokens and the brief view is smaller, the omitted argument selects the brief view. `brief: false` still keeps labels. Issue bodies stay out of list responses.
+- Restricted `uninstall --purge-stats --yes` to the previewed usage log. Other files in `.toolpack/` stay in place.
 
 ## 0.2.0-beta.2 — 2026-12-21
 

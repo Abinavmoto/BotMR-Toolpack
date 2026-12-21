@@ -6,7 +6,7 @@ The examples use a binary on your PATH. In a release directory use `./toolpack` 
 
 ## Set up a project, then check it
 
-These commands are in the current source. The published v0.2.0-beta.2 archive does not include them.
+Run setup in your project directory. Review each preview before using `--yes`. Reconnect your client and use a Toolpack tool before checking stats. The final two commands preview and apply removal.
 
 ```sh
 toolpack init
@@ -196,7 +196,7 @@ The supplied encodings come from [tiktoken-rs](https://github.com/zurawiki/tikto
 
 ## Scope and limits
 
-Version 0.2.0-beta.2 includes the offline JSON core, one read-only GitHub MCP server and one read-only local workspace server over local stdio. Current source also includes `init`, `doctor`, `stats`, and `uninstall`. It is not a universal MCP proxy, an agent runtime, a hosted HTTPS endpoint, or a transparent intercept of every tool in a chat. The agent must call Toolpack's tools for these views to be used. The offline core and fixture mode need no model or API. Live mode needs network access to GitHub.
+Version 0.3.0-beta.1 includes the offline JSON core, one read-only GitHub MCP server and one read-only local workspace server over local stdio. The CLI includes `init`, `doctor`, `stats`, and `uninstall`. It is not a universal MCP proxy, an agent runtime, a hosted HTTPS endpoint, or a transparent intercept of every tool in a chat. The agent must call Toolpack's tools for these views to be used. The offline core and fixture mode need no model or API. Live mode needs network access to GitHub.
 
 File reads are bounded to 16 MiB and require UTF-8. Projection and verification reject duplicate object keys and unsupported parser-reserved keys. `measure` can count supplied UTF-8 text without treating a successful count as JSON validation.
 

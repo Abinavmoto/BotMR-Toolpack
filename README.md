@@ -4,7 +4,7 @@
 
 **Which issue mentions Unicode?** In the demo, the title of issue 1 gives it away. **Which filename was affected?** Open that issue to find `café_தமிழ்.txt`. **When should I retry?** The newest comment on issue 2 says to wait for the reset time.
 
-A coding agent reads text before it answers. Toolpack runs on your machine and hands the agent a shorter, checked reply when that reply still answers the question. It can scan GitHub issues without opening every issue body. It can also read one project folder: files, search, Git status, history, blame, and a shallow tree. It does not write to GitHub or change your files. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
+A coding agent reads text before it answers. Toolpack runs on your machine. It can send a short list first and return individual records on request. It can scan GitHub issues without opening every issue body. It can also read one project folder: files, search, Git status, history, blame, and a shallow tree. The MCP tools cannot edit your source files or post to GitHub. The setup command can write project configuration with `--yes` and enable a local usage log. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
 
 [**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Plain-language guide](docs/PLAIN.md) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) · [Local workspace tools](docs/LOCAL.md) · [Coding-agent benchmark](docs/AGENT_BENCHMARK.md)
 
@@ -25,7 +25,7 @@ definitions, model output and provider billing.
 
 A token is a small piece of text. Toolpack helps when the original answer is large. A 50-issue GitHub replay used 12,237 tokens for the brief list and five full issues, against 105,659 tokens for the raw records. A 20-commit history used 900 tokens, against 1,616 for the ordinary `git log`.
 
-Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. A later recount of the same tasks measured 327 Toolpack tokens after search results began reporting skipped files. The five facts were still present. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names. Current source returns the ordinary text when a local result is complete and that text is smaller. Those recorded counts stay as measured.
+Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. A later recount of the same tasks measured 327 Toolpack tokens after search results began reporting skipped files. The five facts were still present. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names. Version 0.3.0-beta.1 returns ordinary text when a local result is complete and that text is smaller. Those recorded counts stay as measured.
 
 ## How many tokens did a 50-issue replay use?
 
@@ -38,10 +38,10 @@ The raw baseline already included all bodies, so it needed no detail calls.
 | Raw GitHub records, minified | 105,659 | 0 | 105,659 |
 | Four fields selected by hand | 2,456 | 9,311 | **11,767** |
 | Toolpack with `brief: true` | 2,926 | 9,311 | **12,237** |
-| Toolpack default | 7,453 | 9,311 | 16,764 |
+| Toolpack labeled list (replay default) | 7,453 | 9,311 | 16,764 |
 
 The four-field list was smallest. Toolpack's brief mode used 470 extra tokens
-to keep the record kind, pagination and checks. The default also includes
+to keep the record kind, pagination and checks. The labeled list also includes
 compact label names, assignee logins and dates. Choose it when those fields
 affect your shortlist.
 These are `o200k_base` response counts from one sample. The script chose the
@@ -49,7 +49,7 @@ five issues in advance and made no comment requests.
 
 ## Triage an issue queue
 
-1. **Scan.** For titles, try `"per_page": 50` and `"brief": true` to keep number, title, URL, state and kind plus page and check metadata. For labels or assignees, the default list keeps compact names and logins; `"per_page": 50` fitted this repository's current open queue. GitHub includes pull requests, so filter on `kind` before counting issues.
+1. **Scan.** For titles, try `"per_page": 50` and `"brief": true` to keep number, title, URL, state and kind plus page and check metadata. For labels or assignees, set `"brief": false`. If you omit `brief`, Toolpack can switch to the shorter view when a labeled page exceeds 1,500 tokens. GitHub includes pull requests, so filter on `kind` before counting issues.
 2. **Investigate.** Read the full issue only if the list leaves a question unanswered. Request recent conversation comments when you need the latest update. Neither call retrieves inline PR reviews.
 3. **Check coverage.** Follow `next_page` with the same page size and state. Report partial results if a page fails or a limit is reached. Compare total response size across all calls against your current tool.
 
@@ -57,8 +57,8 @@ If every task needs full bodies or entire discussions, the extra calls can cost 
 
 ## Run the offline demo
 
-[Download the v0.2.0-beta.2 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.2.0-beta.2)
-for macOS on Apple silicon, Linux x86-64 or Windows x86-64. That archive includes the offline demo, the GitHub tools and the project-folder server.
+[Download the v0.3.0-beta.1 prerelease](https://github.com/Abinavmoto/BotMR-Toolpack/releases/tag/v0.3.0-beta.1)
+for macOS on Apple silicon, Linux x86-64 or Windows x86-64. Each archive includes the offline demo, setup commands and both MCP servers.
 [Check the archive against `SHA256SUMS`](docs/INSTALL.md), extract it and
 open a terminal in the directory containing `toolpack` (or `toolpack.exe`), `examples/` and `docs/`. The demo needs only the binary.
 It works offline without GitHub credentials, Python or a model. You can also open `docs/site/index.html` in your browser to read the guide offline.
@@ -96,7 +96,19 @@ Use the release archive or the Git checkout for the bundled examples and scripts
 
 ## Connect your agent
 
-Start with the same fictional repository. In a client that supports
+Put `toolpack` on your PATH and run these commands in the project you want your agent to read. This example configures Cursor. For Codex CLI, Claude Code or Gemini CLI, replace `cursor` with `codex`, `claude` or `gemini`.
+
+```sh
+toolpack init --client cursor
+toolpack init --client cursor --yes
+toolpack doctor
+```
+
+Check the preview before running the second command. Reconnect the client, ask it to use Toolpack to check Git status, then run `toolpack stats` to see the response tokens by tool. Add `--github owner/name` to both setup commands to include one GitHub repository. [Setup and removal](docs/SETUP.md)
+
+### Try the offline GitHub fixture
+
+For a manual demo, start with the fictional repository. In a client that supports
 `mcpServers` and local stdio, add this entry with your **absolute paths**.
 The client starts the binary and talks to it over standard input and output.
 
@@ -114,7 +126,7 @@ The client starts the binary and talks to it over standard input and output.
 }
 ```
 
-[Codex CLI, Claude Code and Gemini CLI examples](docs/AGENT_INTEGRATION.md) · [Source setup commands](docs/SETUP.md) · [Usage guide](https://abinavmoto.github.io/BotMR-Toolpack/#connect)
+[Codex CLI, Claude Code and Gemini CLI examples](docs/AGENT_INTEGRATION.md) · [Project setup commands](docs/SETUP.md) · [Usage guide](https://abinavmoto.github.io/BotMR-Toolpack/#connect)
 
 Reconnect the server and try these three requests. Check the calls your client makes.
 
@@ -149,9 +161,7 @@ limited to that repository. Keep credentials out of prompts and committed files.
 
 ### Read one project folder
 
-From a source build of the current tree, `toolpack init` previews client setup for Codex, Claude Code, Cursor, and Gemini CLI. Re-run with `--yes` to write the files, then `toolpack doctor` and `toolpack stats`. The published v0.2.0-beta.2 binary does not include these commands.
-
-Start a second local server for the checkout you want the agent to read.
+If you used `toolpack init`, the project server is already configured. For manual setup, use these arguments in a separate server entry.
 
 ```json
 ["mcp", "local", "--root", "/absolute/path/to/your/project"]

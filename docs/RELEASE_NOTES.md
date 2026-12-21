@@ -1,46 +1,41 @@
-# BotMR Toolpack v0.2.0-beta.2
+# BotMR Toolpack v0.3.0-beta.1
 
-Read a shorter, checked response first, then open the body, diff, comment or file when the shorter view is not enough. This prerelease includes 12 GitHub tools and 12 local workspace tools. Reconnect your client after upgrading so it discovers the full tool list.
+Set up Toolpack in a project, ask your coding agent to use it, then run `toolpack stats` to see which tools returned the most tokens. This beta adds project configuration for Codex CLI, Claude Code, Cursor and Gemini CLI.
 
-[Interactive guide](https://abinavmoto.github.io/BotMR-Toolpack/) · [Installation](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-beta.2/docs/INSTALL.md) · [Client configuration](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-beta.2/docs/AGENT_INTEGRATION.md)
+## Try it
 
-## What this release adds
+Download the ZIP for your system, compare its SHA-256 with `SHA256SUMS`, then extract it. Run `./toolpack demo` on macOS or Linux, or `.\toolpack.exe demo` on Windows. The demo runs offline with 12 synthetic records.
 
-- GitHub reads for issue search, pull requests, changed files, bounded diffs, review comments, check runs and commits.
-- A second read-only server, `toolpack mcp local --root DIR`, for one project folder: files, search, Git status, history, blame and a shallow tree.
-- Reliability fixes for large Git output, newest review comments, pull-request file coverage, diff token recounts, deleted-path history, and skipped search files.
+| System | ZIP suffix |
+| --- | --- |
+| macOS on Apple silicon | `aarch64-apple-darwin.zip` |
+| Linux x86-64 | `x86_64-unknown-linux-musl.zip` |
+| Windows x86-64 | `x86_64-pc-windows-msvc.zip` |
 
-Default `list_issues` and full `get_issue` calls keep their previous response shape. Check `incomplete`, `truncated` and `skipped_files` before treating a bounded read as complete.
+For a real project, put the executable on your PATH and run the following from the project directory. This example uses Cursor. Substitute `codex`, `claude` or `gemini` for your client.
 
-## Try the fixture
+```sh
+toolpack init --client cursor
+# Review the preview before applying it.
+toolpack init --client cursor --yes
+toolpack doctor
+```
 
-Connect the bundled `demo/toolpack` fixture and ask your client to make these calls.
+Reconnect your client and ask it to use Toolpack to show Git status. Run `toolpack stats` to see response counts by tool. Add `--github owner/name` to both `init` commands for read access to one GitHub repository.
 
-| Tool | Arguments | What to look for |
-| --- | --- | --- |
-| `list_issues` | `{"state":"open","brief":true,"per_page":50}` | Five fields per row, including the issue or PR type. Follow the page metadata. |
-| `get_issue` | `{"number":1}` | The full body identifies the affected filename. |
-| `get_recent_comments` | `{"number":2,"limit":1}` | The newest reply says to retry only after the reset time. The earlier reply is omitted, so `incomplete` is true. |
-| `get_pull_diff` | `{"number":4,"path":"src/details.rs"}` | A bounded patch for one changed file. |
+## What changed
 
-Start `toolpack mcp local --root DIR` on a folder whose `src/lib.rs` contains `LOCAL_SENTINEL`, then call `search_files` with `{"query":"LOCAL_SENTINEL","mode":"content"}`. `scripts/local_smoke.py` creates that folder. Skipped files set `incomplete`.
+- `init` previews setup. With `--yes`, it writes the selected project configuration and enables a local usage log. `doctor` checks the configuration and performs a local MCP handshake.
+- `stats` counts MCP response text with `o200k_base`. The log excludes tool arguments, file paths, file contents and issue bodies. These counts exclude prompts, tool definitions, model output and provider charges.
+- `init --max-tokens N` sets a per-response budget. An oversized result returns an error so the agent can request a narrower view.
+- `uninstall` previews removal of Toolpack entries. Use `--yes` to apply it. Add `--purge-stats` to delete the usage log while preserving other files in `.toolpack/`.
 
-## Recorded response sizes
+## Upgrading from v0.2
 
-In a local replay of 50 public rust-lang/rust issues, listing five pages of ten and reading five full records used **12,237** `o200k_base` response tokens in brief mode. The raw arrays used **105,659**. A four-field selection used **11,767**. These counts are response text for one sample. They exclude prompts, tool definitions, model output and billing.
+**Check any client that parses every local reply as JSON.** Complete local results can now arrive as plain text when it uses fewer tokens. Truncated and incomplete results stay in JSON so the client can see the flags.
 
-A five-question coding-agent fixture used 327 Toolpack tokens against 190 for the matching shell commands. Short answers can cost more. The [plain-language guide](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.2.0-beta.2/docs/PLAIN.md) records both kinds of result.
+For GitHub lists, pass `"brief": false` when you need labels or assignees. If you omit `brief`, Toolpack can switch to the brief view when the labeled page exceeds 1,500 tokens and the brief view is smaller. Look for `"auto_selected": true`.
 
-## Install and verify
+The binaries are unsigned and the macOS build is unnotarized. Client setup still needs end-to-end testing in each editor. The [50-issue replay](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.3.0-beta.1/docs/TRIAGE.md) uses an earlier beta and measures response text only.
 
-Download your platform ZIP and compare its SHA-256 with `SHA256SUMS`. Extract the archive, then run the demo in its directory.
-
-| System | Archive suffix | Demo |
-| --- | --- | --- |
-| macOS on Apple silicon | `aarch64-apple-darwin.zip` | `chmod +x toolpack && ./toolpack demo` |
-| Linux x86-64 | `x86_64-unknown-linux-musl.zip` | `chmod +x toolpack && ./toolpack demo` |
-| Windows x86-64 | `x86_64-pc-windows-msvc.zip` | `.\toolpack.exe demo` |
-
-The offline demo still uses 12 synthetic records. Each archive includes the fixture, CLI examples, MCP smoke and measurement scripts, source and the interactive guide in `docs/site/index.html`.
-
-This is a public beta. The binaries are unsigned and the macOS build is unnotarised. Client examples still need end-to-end evaluation. [Report a problem](https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose).
+[Install](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.3.0-beta.1/docs/INSTALL.md) · [Project setup](https://github.com/Abinavmoto/BotMR-Toolpack/blob/v0.3.0-beta.1/docs/SETUP.md) · [Compare changes](https://github.com/Abinavmoto/BotMR-Toolpack/compare/v0.2.0-beta.2...v0.3.0-beta.1) · [Report a problem](https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose)

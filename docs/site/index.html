@@ -35,7 +35,7 @@
   <main class="wrap">
     <section class="intro" id="demo" aria-labelledby="title">
       <div>
-        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.2.0-beta.2</a></p>
+        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.3.0-beta.1</a></p>
         <h1 id="title">Read less.<br>Open details<br>when needed<span>.</span></h1>
         <p class="lead">Toolpack is a local helper for a coding agent. It hands back a shorter, checked answer when the full GitHub record or project file is larger than the question needs.</p>
         <div class="actions">
@@ -129,7 +129,7 @@
           </tbody>
         </table>
         <p id="comparison" aria-live="polite">The brief view uses 93,422 fewer response tokens than the raw arrays.</p>
-        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The default view also keeps compact label names, assignee logins and dates.</p>
+        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The labeled view in this replay also keeps compact label names, assignee logins and dates.</p>
         <p>One brief page of 50 used 2,698 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
         <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
       </div>
@@ -152,12 +152,12 @@
         </div>
         <div id="archive">
           <p>Download the <a id="download" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Linux x86-64 ZIP</a> and compare its hash with the matching entry in <a id="checksums" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">SHA256SUMS</a>. The binaries are unsigned.</p>
-          <div class="snippet"><pre><code id="hash">sha256sum botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip</code></pre></div>
+          <div class="snippet"><pre><code id="hash">sha256sum botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl.zip</code></pre></div>
           <p>If the hashes match, extract the ZIP and run the offline demo. The archive includes the GitHub tools and the project-folder server.</p>
         </div>
         <p id="source" hidden>Use Git and Rust 1.88 or newer. These commands build the tagged source in a local checkout.</p>
-        <div class="snippet"><pre><code id="setup">unzip botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl.zip
-cd botmr-toolpack-0.2.0-beta.2-x86_64-unknown-linux-musl
+        <div class="snippet"><pre><code id="setup">unzip botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl.zip
+cd botmr-toolpack-0.3.0-beta.1-x86_64-unknown-linux-musl
 chmod +x toolpack
 ./toolpack --version
 ./toolpack demo</code></pre></div>
@@ -174,7 +174,7 @@ chmod +x toolpack
       <div>
         <span class="eyebrow">02 / Local MCP</span>
         <h2 id="connect-title">Connect an agent</h2>
-        <p>Your local client starts Toolpack over standard input and output. This beta has no hosted connector URL.</p>
+        <p>For a project, put Toolpack on your PATH and run <code>toolpack init</code> in the project folder. Review the preview, then run <code>toolpack init --yes</code> and <code>toolpack doctor</code>. Reconnect your client, use a Toolpack tool and check <code>toolpack stats</code>. The example below connects the offline GitHub fixture manually.</p>
         <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/AGENT_INTEGRATION.md">Client guide</a>
       </div>
       <div>
@@ -208,7 +208,7 @@ chmod +x toolpack
         <h3>Scan open issues in one call</h3>
         <div class="snippet prompt"><pre><code>Use Toolpack to list open issues, excluding pull requests. Call list_issues with state=open, per_page=50 and brief=true. Follow next_page only if present. Return numbers, titles and links. Skip issue bodies and comments.</code></pre></div>
         <p>One call returns all eight open records in the fixture. Excluding pull request #4 leaves issues 1, 2, 5, 6, 8, 9 and 12.</p>
-        <p>Use <code>brief=true</code> for number, title, link, state and record kind, plus paging and verification data. Omit it to include IDs, labels, assignees, comment counts and dates as in the demo.</p>
+        <p>Use <code>brief=true</code> for number, title, link, state and record kind, plus paging and verification data. Use <code>brief=false</code> to keep IDs, labels, assignees, comment counts and dates. If omitted, a labeled page above 1,500 tokens can switch to the brief view when it is smaller.</p>
         <h3>Read a single issue body</h3>
         <div class="snippet prompt"><pre><code>Use Toolpack to read issue #1. What exact filename and test resolution code appear in its body?</code></pre></div>
         <p>Look for <code>get_issue</code> with <code>{"number":1}</code>. The body contains <code>café_தமிழ்.txt</code> and <code>FIX-001</code>. The tool includes a comment count but omits the thread.</p>

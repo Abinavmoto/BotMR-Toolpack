@@ -1,8 +1,6 @@
 # Set up Toolpack for a coding agent
 
-These commands are in the current source tree. They are not in the published v0.2.0-beta.2 archive.
-
-The daily loop is: preview setup, approve the write, code with the agent, then read the local usage summary.
+[Install the v0.3.0-beta.1 binary](INSTALL.md), put it on your PATH and open your project directory. Preview setup, review the files and apply the changes with `--yes`. Reconnect your client and ask it to use Toolpack to show Git status before checking stats.
 
 ```sh
 toolpack init
