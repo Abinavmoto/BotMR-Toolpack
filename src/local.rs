@@ -9,6 +9,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::thread;
 use std::time::{Duration, Instant};
 
 pub const MAX_LIST_ENTRIES: usize = 200;
@@ -210,6 +211,7 @@ impl LocalService {
         let needle = query.to_lowercase();
         let mut hits = Vec::new();
         let mut scanned = 0_usize;
+        let mut skipped = 0_usize;
         let mut incomplete = false;
         self.walk(&self.root, &mut |path| {
             if hits.len() >= MAX_SEARCH_HITS || scanned >= MAX_SEARCH_FILES {
@@ -223,7 +225,15 @@ impl LocalService {
                     .and_then(OsStr::to_str)
                     .is_some_and(|name| name.to_lowercase().contains(&needle))
             } else {
-                file_contains(path, &needle)
+                match file_contains(path, &needle) {
+                    ContentScan::Match => true,
+                    ContentScan::Miss => false,
+                    ContentScan::Skipped => {
+                        skipped += 1;
+                        incomplete = true;
+                        false
+                    }
+                }
             };
             if matched {
                 hits.push(json!({"path": relative}));
@@ -236,6 +246,7 @@ impl LocalService {
             "mode": mode,
             "items": hits,
             "scanned_files": scanned,
+            "skipped_files": skipped,
             "incomplete": incomplete,
         }))
     }
@@ -280,8 +291,7 @@ impl LocalService {
         let mut args = vec!["log", &limit_arg, format];
         let relative;
         if let Some(path) = path {
-            self.resolve_existing(path)?;
-            relative = path.to_owned();
+            relative = self.resolve_git_path(path)?;
             args.push("--");
             args.push(&relative);
         }
@@ -317,13 +327,12 @@ impl LocalService {
         }
         let relative;
         if let Some(path) = path {
-            self.resolve_existing(path)?;
-            relative = path.to_owned();
+            relative = self.resolve_git_path(path)?;
             args.push("--");
             args.push(&relative);
         }
         let diff = self.git_text(&args)?;
-        Ok(bound_diff(self.root_display(), path, staged, diff))
+        bound_diff(self.root_display(), path, staged, diff)
     }
 
     pub fn git_branches(&self) -> Result<Value, LocalError> {
@@ -533,14 +542,14 @@ impl LocalService {
             return Err(LocalError::new("not_found", "The commit was not found."));
         };
         let diff = self.git_text(&["show", "--no-ext-diff", "--no-textconv", "--format=", sha])?;
-        let mut value = bound_diff(self.root_display(), None, false, diff);
+        let mut value = bound_diff(self.root_display(), None, false, diff)?;
         if let Some(object) = value.as_object_mut() {
             object.insert("sha".into(), json!(full));
             object.insert("author".into(), json!(author));
             object.insert("date".into(), json!(date));
             object.insert("subject".into(), json!(subject));
         }
-        Ok(value)
+        fit_diff_response(value)
     }
 
     fn git_available(&self) -> bool {
@@ -573,43 +582,89 @@ impl LocalService {
         let mut child = command
             .spawn()
             .map_err(|_| LocalError::new("git_unavailable", "Git could not be started."))?;
+        let mut stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| LocalError::new("git_unavailable", "Git output could not be read."))?;
+        let mut stderr = child
+            .stderr
+            .take()
+            .ok_or_else(|| LocalError::new("git_unavailable", "Git output could not be read."))?;
+        // Read both pipes while Git runs. Waiting for exit first can fill the
+        // pipe buffer and stall a large diff until the timeout.
+        let stdout_reader = thread::spawn(move || read_capped(&mut stdout, MAX_GIT_OUTPUT + 1));
+        let stderr_reader = thread::spawn(move || read_capped(&mut stderr, 64 * 1024));
         let started = Instant::now();
-        loop {
+        let status = loop {
             match child.try_wait() {
-                Ok(Some(_)) => break,
+                Ok(Some(status)) => break status,
                 Ok(None) if started.elapsed() > GIT_TIMEOUT => {
                     let _ = child.kill();
+                    let _ = child.wait();
+                    let _ = stdout_reader.join();
+                    let _ = stderr_reader.join();
                     return Err(LocalError::new(
                         "git_timeout",
                         "Git did not finish within 15 seconds.",
                     ));
                 }
-                Ok(None) => std::thread::sleep(Duration::from_millis(20)),
+                Ok(None) => thread::sleep(Duration::from_millis(20)),
                 Err(_) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    let _ = stdout_reader.join();
+                    let _ = stderr_reader.join();
                     return Err(LocalError::new(
                         "git_unavailable",
                         "Git could not be started.",
                     ));
                 }
             }
-        }
-        let output = child
-            .wait_with_output()
+        };
+        let stdout = stdout_reader
+            .join()
+            .map_err(|_| LocalError::new("git_unavailable", "Git output could not be read."))?
             .map_err(|_| LocalError::new("git_unavailable", "Git output could not be read."))?;
-        if output.stdout.len() > MAX_GIT_OUTPUT {
+        let _ = stderr_reader.join();
+        if stdout.len() > MAX_GIT_OUTPUT {
             return Err(LocalError::new(
                 "response_too_large",
                 "Git returned more than 4 MiB. Narrow the path or commit.",
             ));
         }
-        if !output.status.success() {
+        if !status.success() {
             return Err(LocalError::new(
                 "git_failed",
                 "Git could not complete that read.",
             ));
         }
-        String::from_utf8(output.stdout)
+        String::from_utf8(stdout)
             .map_err(|_| LocalError::new("invalid_response", "Git output was not UTF-8."))
+    }
+
+    fn resolve_git_path(&self, path: &str) -> Result<String, LocalError> {
+        let relative = safe_relative(path)?;
+        let joined = self.root.join(&relative);
+        if joined.symlink_metadata().is_ok() {
+            self.resolve_existing(path)?;
+        } else {
+            let mut ancestor = joined.parent();
+            while let Some(directory) = ancestor {
+                if directory.symlink_metadata().is_ok() {
+                    let resolved = fs::canonicalize(directory)
+                        .map_err(|_| LocalError::new("not_found", "The path was not found."))?;
+                    if !resolved.starts_with(&self.root) {
+                        return Err(LocalError::new(
+                            "path_escape",
+                            "The path leaves the workspace root.",
+                        ));
+                    }
+                    break;
+                }
+                ancestor = directory.parent();
+            }
+        }
+        Ok(relative.to_string_lossy().replace('\\', "/"))
     }
 
     fn resolve_dir(&self, path: &str) -> Result<PathBuf, LocalError> {
@@ -772,46 +827,125 @@ fn relative_display(root: &Path, path: &Path) -> String {
         .replace('\\', "/")
 }
 
-fn file_contains(path: &Path, needle: &str) -> bool {
-    let Ok(metadata) = fs::metadata(path) else {
-        return false;
-    };
-    if metadata.len() > 256 * 1024 {
-        return false;
+fn read_capped(reader: &mut impl Read, keep: usize) -> std::io::Result<Vec<u8>> {
+    let mut kept = Vec::new();
+    let mut chunk = [0_u8; 8192];
+    loop {
+        let read = reader.read(&mut chunk)?;
+        if read == 0 {
+            return Ok(kept);
+        }
+        if kept.len() < keep {
+            let room = keep - kept.len();
+            kept.extend_from_slice(&chunk[..read.min(room)]);
+        }
     }
-    let Ok(bytes) = fs::read(path) else {
-        return false;
-    };
-    if bytes.contains(&0) {
-        return false;
-    }
-    String::from_utf8(bytes)
-        .map(|text| text.to_lowercase().contains(needle))
-        .unwrap_or(false)
 }
 
-fn bound_diff(root: String, path: Option<&str>, staged: bool, diff: String) -> Value {
-    let mut text = diff;
-    let mut truncated = false;
+enum ContentScan {
+    Match,
+    Miss,
+    Skipped,
+}
+
+fn file_contains(path: &Path, needle: &str) -> ContentScan {
+    let Ok(metadata) = fs::metadata(path) else {
+        return ContentScan::Skipped;
+    };
+    if metadata.len() > 256 * 1024 {
+        return ContentScan::Skipped;
+    }
+    let Ok(bytes) = fs::read(path) else {
+        return ContentScan::Skipped;
+    };
+    if bytes.contains(&0) {
+        return ContentScan::Skipped;
+    }
+    match String::from_utf8(bytes) {
+        Ok(text) if text.to_lowercase().contains(needle) => ContentScan::Match,
+        Ok(_) => ContentScan::Miss,
+        Err(_) => ContentScan::Skipped,
+    }
+}
+
+fn bound_diff(
+    root: String,
+    path: Option<&str>,
+    staged: bool,
+    diff: String,
+) -> Result<Value, LocalError> {
+    fit_diff_response(json!({
+        "root": root,
+        "path": path,
+        "staged": staged,
+        "truncated": false,
+        "incomplete": false,
+        "diff": diff,
+    }))
+}
+
+fn fit_diff_response(mut value: Value) -> Result<Value, LocalError> {
+    let mut text = value["diff"].as_str().unwrap_or("").to_owned();
+    let mut truncated = value["truncated"].as_bool().unwrap_or(false);
     if text.len() > MAX_DIFF_BYTES {
         text = clip_utf8(&text, MAX_DIFF_BYTES);
         truncated = true;
     }
-    if crate::report::measure(&text, "o200k_base")
-        .map(|metrics| metrics.tokens > MAX_DIFF_TOKENS)
-        .unwrap_or(true)
-    {
-        text = clip_utf8(&text, MAX_DIFF_BYTES / 2);
+    text = clip_to_token_budget(&text, MAX_DIFF_TOKENS, &mut truncated);
+    loop {
+        value["diff"] = json!(text);
+        value["truncated"] = json!(truncated);
+        value["incomplete"] = json!(truncated || value["incomplete"].as_bool().unwrap_or(false));
+        let encoded = value.to_string();
+        let tokens = crate::report::measure(&encoded, "o200k_base")
+            .map(|metrics| metrics.tokens)
+            .unwrap_or(usize::MAX);
+        if tokens <= MAX_DIFF_TOKENS {
+            return Ok(value);
+        }
+        if text.is_empty() {
+            return Err(LocalError::new(
+                "response_too_large",
+                "The diff response exceeds its 12,000-token budget.",
+            ));
+        }
+        let next = text.len().saturating_mul(3) / 4;
+        text = clip_utf8(&text, next.min(text.len().saturating_sub(1)));
         truncated = true;
     }
-    json!({
-        "root": root,
-        "path": path,
-        "staged": staged,
-        "truncated": truncated,
-        "incomplete": truncated,
-        "diff": text,
-    })
+}
+
+fn clip_to_token_budget(text: &str, max_tokens: usize, truncated: &mut bool) -> String {
+    let tokens = crate::report::measure(text, "o200k_base")
+        .map(|metrics| metrics.tokens)
+        .unwrap_or(usize::MAX);
+    if tokens <= max_tokens {
+        return text.to_owned();
+    }
+    *truncated = true;
+    let mut low = 0;
+    let mut high = text.len();
+    while low < high {
+        let middle = low + (high - low).div_ceil(2);
+        let candidate = clip_utf8(text, middle);
+        let candidate_tokens = crate::report::measure(&candidate, "o200k_base")
+            .map(|metrics| metrics.tokens)
+            .unwrap_or(usize::MAX);
+        if candidate_tokens <= max_tokens {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    let mut clipped = clip_utf8(text, low);
+    while !clipped.is_empty()
+        && crate::report::measure(&clipped, "o200k_base")
+            .map(|metrics| metrics.tokens > max_tokens)
+            .unwrap_or(true)
+    {
+        clipped = clip_utf8(&clipped, clipped.len() - 1);
+    }
+    clipped
 }
 
 fn clip_utf8(text: &str, max_bytes: usize) -> String {

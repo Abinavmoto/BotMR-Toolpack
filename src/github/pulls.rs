@@ -2,8 +2,9 @@
 
 use super::{
     GithubError, GithubService, MAX_LIST_BYTES, MAX_LIST_TOKENS, MAX_PAGE, MAX_PER_PAGE,
-    Pagination, Source, fetch_json, invalid_response, parse_collection_pagination, trusted_url,
-    valid_timestamp,
+    Pagination, Source,
+    comments::{check_page, tail_pages},
+    fetch_json, invalid_response, parse_collection_pagination, trusted_url, valid_timestamp,
 };
 use reqwest::Url;
 use serde_json::{Value, json};
@@ -13,6 +14,8 @@ pub const MAX_DIFF_BYTES: usize = 64 * 1024;
 pub const MAX_DIFF_TOKENS: usize = 12_000;
 const MAX_REVIEW_COMMENTS: u32 = 10;
 const MAX_REVIEW_BODY_BYTES: usize = 2_000;
+const MAX_PULL_FILE_PAGES: u32 = 30;
+const GITHUB_PULL_FILE_LIMIT: u64 = 3_000;
 
 impl GithubService {
     pub async fn list_pull_requests(
@@ -133,15 +136,21 @@ impl GithubService {
         if let Some(path) = path {
             validate_repo_path(path)?;
         }
-        let files = self.all_pull_files(number).await?;
+        let coverage = self.all_pull_files(number).await?;
         let mut selected = Vec::new();
-        for file in files {
+        for file in &coverage.files {
             let filename = file["filename"].as_str().ok_or_else(invalid_response)?;
             if path.is_none_or(|wanted| wanted == filename) {
                 selected.push(file);
             }
         }
         if path.is_some() && selected.is_empty() {
+            if coverage.incomplete {
+                return Err(GithubError::new(
+                    "incomplete_coverage",
+                    "The pull request file list was incomplete, so the requested path could not be confirmed.",
+                ));
+            }
             return Err(GithubError::new(
                 "not_found",
                 "The requested pull request file was not found.",
@@ -164,21 +173,16 @@ impl GithubService {
             }
             diff.push_str(&chunk);
         }
-        let tokens = crate::report::measure(&diff, "o200k_base")
-            .map_err(|_| invalid_response())?
-            .tokens;
-        if tokens > MAX_DIFF_TOKENS {
-            truncated = true;
-            diff = clip_utf8(&diff, MAX_DIFF_BYTES / 2);
-        }
-        bound_detail(json!({
+        fit_pull_diff(json!({
             "repository": self.repository.full_name,
             "number": number,
             "path": path,
             "files": selected.len(),
+            "files_fetched": coverage.files.len(),
+            "changed_files": coverage.changed_files,
             "omitted_files": omitted_files,
             "truncated": truncated,
-            "incomplete": truncated || omitted_files > 0,
+            "incomplete": truncated || omitted_files > 0 || coverage.incomplete,
             "diff": diff,
         }))
     }
@@ -190,25 +194,43 @@ impl GithubService {
                 "Use a positive pull request number and a limit from 1 to 10.",
             ));
         }
-        self.load_pull(number).await?;
+        let pull = self.load_pull(number).await?;
         let mut rows = match &self.source {
             Source::Fixture {
                 review_comments, ..
             } => fixture_map_array(review_comments, number)?,
             Source::Live(client) => {
-                let request = client
-                    .get(
-                        self.repository
-                            .api_url(&format!("/pulls/{number}/comments")),
-                    )
-                    .query(&[("per_page", "100"), ("page", "1")]);
-                let (body, _) = fetch_json(request).await?;
-                body.as_array().ok_or_else(invalid_response)?.clone()
+                let count = pull["review_comments"]
+                    .as_u64()
+                    .ok_or_else(invalid_response)?;
+                let mut rows = Vec::new();
+                if count > 0 {
+                    let url = self
+                        .repository
+                        .api_url(&format!("/pulls/{number}/comments"));
+                    for page in tail_pages(count, limit) {
+                        let request = client
+                            .get(&url)
+                            .query(&[("page", page), ("per_page", u64::from(limit))]);
+                        let (body, headers) = fetch_json(request).await?;
+                        let Value::Array(batch) = body else {
+                            return Err(invalid_response());
+                        };
+                        check_page(&headers, batch.len(), count, page, limit)?;
+                        rows.extend(batch);
+                    }
+                }
+                rows
             }
         };
         rows.sort_by_key(|row| row["id"].as_u64().unwrap_or(0));
-        let total = rows.len();
-        let start = total.saturating_sub(limit as usize);
+        let total = match &self.source {
+            Source::Live(_) => pull["review_comments"]
+                .as_u64()
+                .ok_or_else(invalid_response)? as usize,
+            Source::Fixture { .. } => rows.len(),
+        };
+        let start = rows.len().saturating_sub(limit as usize);
         let newest = &rows[start..];
         let mut comments = Vec::new();
         let mut truncated = false;
@@ -268,13 +290,20 @@ impl GithubService {
         Ok(pull)
     }
 
-    async fn all_pull_files(&self, number: u64) -> Result<Vec<Value>, GithubError> {
-        self.load_pull(number).await?;
+    async fn all_pull_files(&self, number: u64) -> Result<PullFileCoverage, GithubError> {
+        let pull = self.load_pull(number).await?;
+        let changed_files = pull["changed_files"].as_u64();
         match &self.source {
-            Source::Fixture { pull_files, .. } => fixture_map_array(pull_files, number),
+            Source::Fixture { pull_files, .. } => Ok(PullFileCoverage {
+                files: fixture_map_array(pull_files, number)?,
+                changed_files,
+                incomplete: false,
+            }),
             Source::Live(client) => {
                 let mut files = Vec::new();
-                for page in 1..=3 {
+                let mut incomplete =
+                    changed_files.is_some_and(|count| count > GITHUB_PULL_FILE_LIMIT);
+                for page in 1..=MAX_PULL_FILE_PAGES {
                     let request = client
                         .get(self.repository.api_url(&format!("/pulls/{number}/files")))
                         .query(&[("page", page.to_string()), ("per_page", "100".to_owned())]);
@@ -293,11 +322,27 @@ impl GithubService {
                     if pagination.next_page.is_none() {
                         break;
                     }
+                    if page == MAX_PULL_FILE_PAGES {
+                        incomplete = true;
+                    }
                 }
-                Ok(files)
+                if changed_files.is_some_and(|count| count > files.len() as u64) {
+                    incomplete = true;
+                }
+                Ok(PullFileCoverage {
+                    files,
+                    changed_files,
+                    incomplete,
+                })
             }
         }
     }
+}
+
+struct PullFileCoverage {
+    files: Vec<Value>,
+    changed_files: Option<u64>,
+    incomplete: bool,
 }
 
 pub(super) fn validate_pull(
@@ -583,4 +628,72 @@ fn bound_detail(value: Value) -> Result<Value, GithubError> {
         ));
     }
     Ok(value)
+}
+
+fn fit_pull_diff(mut value: Value) -> Result<Value, GithubError> {
+    let mut text = value["diff"].as_str().unwrap_or("").to_owned();
+    let mut truncated = value["truncated"].as_bool().unwrap_or(false);
+    if text.len() > MAX_DIFF_BYTES {
+        text = clip_utf8(&text, MAX_DIFF_BYTES);
+        truncated = true;
+    }
+    text = clip_diff_tokens(&text, &mut truncated)?;
+    loop {
+        let incomplete = truncated
+            || value["omitted_files"].as_u64().unwrap_or(0) > 0
+            || value["incomplete"].as_bool().unwrap_or(false);
+        value["diff"] = json!(text);
+        value["truncated"] = json!(truncated);
+        value["incomplete"] = json!(incomplete);
+        let encoded = value.to_string();
+        let tokens = crate::report::measure(&encoded, "o200k_base")
+            .map_err(|_| invalid_response())?
+            .tokens;
+        if tokens <= MAX_DIFF_TOKENS {
+            return bound_detail(value);
+        }
+        if text.is_empty() {
+            return Err(GithubError::new(
+                "detail_output_too_large",
+                "The pull request diff exceeds its 12,000-token budget.",
+            ));
+        }
+        let next = text.len().saturating_mul(3) / 4;
+        text = clip_utf8(&text, next.min(text.len().saturating_sub(1)));
+        truncated = true;
+    }
+}
+
+fn clip_diff_tokens(text: &str, truncated: &mut bool) -> Result<String, GithubError> {
+    let tokens = crate::report::measure(text, "o200k_base")
+        .map_err(|_| invalid_response())?
+        .tokens;
+    if tokens <= MAX_DIFF_TOKENS {
+        return Ok(text.to_owned());
+    }
+    *truncated = true;
+    let mut low = 0;
+    let mut high = text.len();
+    while low < high {
+        let middle = low + (high - low).div_ceil(2);
+        let candidate = clip_utf8(text, middle);
+        let candidate_tokens = crate::report::measure(&candidate, "o200k_base")
+            .map_err(|_| invalid_response())?
+            .tokens;
+        if candidate_tokens <= MAX_DIFF_TOKENS {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    let mut clipped = clip_utf8(text, low);
+    while !clipped.is_empty()
+        && crate::report::measure(&clipped, "o200k_base")
+            .map_err(|_| invalid_response())?
+            .tokens
+            > MAX_DIFF_TOKENS
+    {
+        clipped = clip_utf8(&clipped, clipped.len() - 1);
+    }
+    Ok(clipped)
 }

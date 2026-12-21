@@ -9,11 +9,11 @@ In plain language: this is the helper for the project folder already on your com
 | `workspace_info` | Root name, whether Git is present, and the current branch. |
 | `list_files` | One directory. `.git` and secret-like names are omitted. |
 | `read_file` | A UTF-8 file, bounded to 64 KiB. Check `truncated` and `incomplete`. |
-| `search_files` | Up to 50 name or content hits. `.git`, `target`, `node_modules` and `dist` are skipped. |
+| `search_files` | Up to 50 name or content hits. `.git`, `target`, `node_modules` and `dist` are skipped. Content search skips files over 256 KiB, binary files and unreadable files, then sets `skipped_files` and `incomplete`. |
 | `git_status` | Branch, upstream and compact status rows. |
-| `git_log` | Up to 50 commits with SHA, author, date and subject. Pass `path` to limit the history to one file. |
-| `git_diff` | A bounded diff. Pass `path` or `staged`. |
-| `git_show` | One commit subject and a bounded patch. |
+| `git_log` | Up to 50 commits with SHA, author, date and subject. Pass `path` to limit the history to one file, including a path that is no longer in the working tree. |
+| `git_diff` | A bounded diff. Pass `path` or `staged`. A deleted path can still be diffed. The response stays within 12,000 `o200k_base` tokens. |
+| `git_show` | One commit subject and a bounded patch. The response stays within 12,000 `o200k_base` tokens. |
 | `git_branches` | Local branches, with the current branch marked. |
 | `git_blame` | Up to 80 lines of blame for one file. |
 | `file_info` | Kind, byte size and line count, without the file body. |

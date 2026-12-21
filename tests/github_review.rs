@@ -34,6 +34,30 @@ async fn issue_filters_search_and_brief_detail_stay_inside_the_fixture() {
     );
     assert_eq!(issues["kind_filtered"], true);
 
+    let page = service
+        .list_issues_query(&IssueListQuery {
+            page: 2,
+            per_page: 3,
+            state: "all".into(),
+            kind: "issue".into(),
+            brief: true,
+            ..IssueListQuery::default()
+        })
+        .await
+        .unwrap();
+    assert_eq!(page["source_rows"], 3);
+    assert_eq!(page["items"].as_array().unwrap().len(), 2);
+    assert_eq!(page["items"][0]["number"], 5);
+    assert_eq!(page["next_page"], 3);
+    assert_eq!(
+        service
+            .search_issues("Unicode", 11, 100, true)
+            .await
+            .unwrap_err()
+            .code,
+        "invalid_arguments"
+    );
+
     let labeled = service
         .list_issues_query(&IssueListQuery {
             per_page: 50,

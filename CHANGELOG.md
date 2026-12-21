@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed large Git reads that could stall until the 15-second timeout, review-comment reads that stopped at the first 100 comments, and pull-request diffs that stopped after 300 files without saying so.
+- Recounted diff tokens after clipping, allowed Git history for a deleted path, and reported content-search files that were skipped.
+- Made fixture `kind` paging follow the same post-page filter as a live GitHub page, and stopped issue search at GitHub's 1,000-result ceiling.
+- Compared GitHub comment benchmarks with the newest comments, and recounted the five-question payload total as 327 Toolpack tokens after `search_files` began reporting skipped files.
 - Explained the recorded benchmarks in plain language in the README, the browser guide, and [PLAIN.md](docs/PLAIN.md). The guide now shows the GitHub replay, the 20-commit history, and the five-question coding-agent run, including the case where Toolpack used more tokens.
 - Added `toolpack mcp local --root` with read-only workspace and Git tools: file listing, bounded reads, search, status, log, diff, commit show, branches, blame, file info and a shallow tree.
 - Recorded a [coding-agent benchmark](docs/AGENT_BENCHMARK.md) for five fixture questions. On that small fixture the Toolpack responses used 321 tokens against 190 for the matching shell commands, and both conditions answered every question.

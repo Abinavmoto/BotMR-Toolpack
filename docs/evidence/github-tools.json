@@ -1,6 +1,6 @@
 {
   "encoding": "o200k_base",
-  "binary_sha256": "f405812ad780afd236ac77eae3d5fb8b4d211b77534dcbcabb3c9e68d5749cb3",
+  "binary_sha256": "b153db4deba32fc9319a68fee9b1927ee36cb056014f25d19b190abda1c8fc26",
   "offline": {
     "mode": "offline_fixture",
     "repository": "demo/toolpack",
@@ -49,8 +49,8 @@
         }
       },
       {
-        "bytes": 401,
-        "tokens": 104,
+        "bytes": 430,
+        "tokens": 111,
         "tool": "search_issues",
         "arguments": {
           "query": "Unicode",
@@ -118,8 +118,8 @@
         }
       },
       {
-        "bytes": 237,
-        "tokens": 79,
+        "bytes": 276,
+        "tokens": 90,
         "tool": "get_pull_diff",
         "arguments": {
           "number": 4,
@@ -212,8 +212,8 @@
         }
       },
       {
-        "bytes": 1832,
-        "tokens": 515,
+        "bytes": 1863,
+        "tokens": 528,
         "tool": "list_pull_requests",
         "arguments": {
           "state": "open",
@@ -231,7 +231,7 @@
         }
       },
       {
-        "bytes": 18601,
+        "bytes": 18599,
         "tokens": 5235,
         "tool": "get_pull_request",
         "arguments": {
@@ -248,8 +248,8 @@
         }
       },
       {
-        "bytes": 2362,
-        "tokens": 701,
+        "bytes": 2545,
+        "tokens": 737,
         "tool": "get_check_runs",
         "arguments": {
           "number": 167954
@@ -265,8 +265,8 @@
         }
       },
       {
-        "bytes": 2147,
-        "tokens": 535,
+        "bytes": 2175,
+        "tokens": 542,
         "tool": "search_issues",
         "arguments": {
           "query": "unicode",
@@ -284,8 +284,8 @@
         }
       },
       {
-        "bytes": 26168,
-        "tokens": 8264,
+        "bytes": 26026,
+        "tokens": 8213,
         "tool": "list_issues",
         "arguments": {
           "state": "open",
@@ -293,8 +293,8 @@
         }
       },
       {
-        "bytes": 9349,
-        "tokens": 2480,
+        "bytes": 9384,
+        "tokens": 2487,
         "tool": "list_issues",
         "arguments": {
           "state": "open",
@@ -303,8 +303,8 @@
         }
       },
       {
-        "bytes": 2498,
-        "tokens": 820,
+        "bytes": 2536,
+        "tokens": 831,
         "tool": "get_pull_diff",
         "arguments": {
           "number": 167954,
@@ -339,29 +339,29 @@
       }
     ],
     "raw_baselines": {
-      "note": "Minified GitHub response text for the same live sample. Diffs stay as unified text. Toolpack responses include wrappers.",
+      "note": "Minified GitHub response text for the same live sample. Comment baselines are the newest three comments, matching Toolpack. Diffs stay as unified text. Toolpack responses include wrappers.",
       "open_issues_per_page_20": {
-        "bytes": 147445,
-        "tokens": 44490
+        "bytes": 148002,
+        "tokens": 44549
       },
       "issue": {
         "bytes": 5634,
         "tokens": 1691
       },
-      "issue_comments_per_page_3": {
+      "issue_comments_newest_3": {
         "bytes": 2,
         "tokens": 1
       },
-      "issue_1_comments_per_page_3": {
-        "bytes": 4819,
-        "tokens": 1428
+      "issue_1_comments_newest_3": {
+        "bytes": 5092,
+        "tokens": 1523
       },
       "open_pull_requests_per_page_10": {
-        "bytes": 200819,
-        "tokens": 57723
+        "bytes": 201177,
+        "tokens": 57712
       },
       "pull_request": {
-        "bytes": 18524,
+        "bytes": 18522,
         "tokens": 5213
       },
       "pull_files_per_page_20": {
@@ -372,17 +372,17 @@
         "bytes": 39383,
         "tokens": 11005
       },
-      "review_comments_per_page_3": {
+      "review_comments_newest_3": {
         "bytes": 2,
         "tokens": 1
       },
-      "review_comments_167856_per_page_3": {
-        "bytes": 9226,
-        "tokens": 2710
+      "review_comments_167856_newest_3": {
+        "bytes": 9049,
+        "tokens": 2627
       },
       "check_runs": {
-        "bytes": 39589,
-        "tokens": 10532
+        "bytes": 42759,
+        "tokens": 11408
       },
       "search_unicode_per_page_10": {
         "bytes": 60590,
@@ -398,12 +398,12 @@
       },
       "pull_files_rows": 17,
       "open_issues_per_page_50": {
-        "tokens": 94013,
-        "bytes": 320041,
+        "tokens": 93706,
+        "bytes": 318878,
         "rows": 50
       }
     },
-    "authenticated": true
+    "authenticated": false
   },
-  "captured_utc": "2026-12-21T02:31:04Z"
+  "captured_utc": "2026-12-21T04:01:06Z"
 }

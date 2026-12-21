@@ -257,6 +257,23 @@ def github_json(path, accept="application/vnd.github+json"):
     return body
 
 
+def newest_comments(record_path, comments_path, count_field, limit=3):
+    record = json.loads(github_json(record_path))
+    count = int(record[count_field])
+    if count == 0:
+        return b"[]"
+    size = limit
+    first = (count - size) // size + 1 if count > size else 1
+    last = (count + size - 1) // size
+    rows = []
+    for page in range(first, last + 1):
+        query = urllib.parse.urlencode({"page": page, "per_page": size})
+        rows.extend(json.loads(github_json(f"{comments_path}?{query}")))
+    rows.sort(key=lambda row: row["id"])
+    newest = list(reversed(rows[-limit:]))
+    return json.dumps(newest, separators=(",", ":"), ensure_ascii=False).encode()
+
+
 def live_raw_baselines(binary, issue_number, pull_number, path, sha, head_sha):
     owner, repo = LIVE_REPO.split("/")
     query = urllib.parse.urlencode({"q": f"repo:{LIVE_REPO} unicode", "per_page": 10})
@@ -265,11 +282,15 @@ def live_raw_baselines(binary, issue_number, pull_number, path, sha, head_sha):
             f"/repos/{owner}/{repo}/issues?state=open&per_page=20&sort=created&direction=desc"
         ),
         "issue": github_json(f"/repos/{owner}/{repo}/issues/{issue_number}"),
-        "issue_comments_per_page_3": github_json(
-            f"/repos/{owner}/{repo}/issues/{issue_number}/comments?per_page=3"
+        "issue_comments_newest_3": newest_comments(
+            f"/repos/{owner}/{repo}/issues/{issue_number}",
+            f"/repos/{owner}/{repo}/issues/{issue_number}/comments",
+            "comments",
         ),
-        "issue_1_comments_per_page_3": github_json(
-            f"/repos/{owner}/{repo}/issues/1/comments?per_page=3"
+        "issue_1_comments_newest_3": newest_comments(
+            f"/repos/{owner}/{repo}/issues/1",
+            f"/repos/{owner}/{repo}/issues/1/comments",
+            "comments",
         ),
         "open_pull_requests_per_page_10": github_json(
             f"/repos/{owner}/{repo}/pulls?state=open&per_page=10"
@@ -282,11 +303,15 @@ def live_raw_baselines(binary, issue_number, pull_number, path, sha, head_sha):
             f"/repos/{owner}/{repo}/pulls/{pull_number}",
             accept="application/vnd.github.diff",
         ),
-        "review_comments_per_page_3": github_json(
-            f"/repos/{owner}/{repo}/pulls/{pull_number}/comments?per_page=3"
+        "review_comments_newest_3": newest_comments(
+            f"/repos/{owner}/{repo}/pulls/{pull_number}",
+            f"/repos/{owner}/{repo}/pulls/{pull_number}/comments",
+            "review_comments",
         ),
-        "review_comments_167856_per_page_3": github_json(
-            f"/repos/{owner}/{repo}/pulls/167856/comments?per_page=3"
+        "review_comments_167856_newest_3": newest_comments(
+            f"/repos/{owner}/{repo}/pulls/167856",
+            f"/repos/{owner}/{repo}/pulls/167856/comments",
+            "review_comments",
         ),
         "check_runs": github_json(
             f"/repos/{owner}/{repo}/commits/{urllib.parse.quote(head_sha)}/check-runs?per_page=50"

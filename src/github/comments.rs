@@ -115,12 +115,12 @@ impl GithubService {
 }
 
 // A window of at most 'limit' entries spans at most two pages of that size.
-fn tail_pages(count: u64, limit: u32) -> RangeInclusive<u64> {
+pub(crate) fn tail_pages(count: u64, limit: u32) -> RangeInclusive<u64> {
     let size = u64::from(limit);
     (count.saturating_sub(size) / size + 1)..=count.div_ceil(size)
 }
 
-fn check_page(
+pub(crate) fn check_page(
     headers: &HeaderMap,
     len: usize,
     count: u64,
