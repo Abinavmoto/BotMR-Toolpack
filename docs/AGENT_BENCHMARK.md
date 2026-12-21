@@ -1,5 +1,7 @@
 # Coding-agent benchmark
 
+In plain language: the agent had five short questions. Ordinary commands answered them in 190 tokens. Toolpack answered them in 321 tokens. Both runs got every question right. Toolpack did not save text on this small practice project. The [plain-language guide](PLAIN.md) puts this next to the larger GitHub and Git measurements.
+
 On 21 December 2026 at 08:25 IST, one coding agent answered five questions about a temporary Git fixture. The same agent used raw command output first, then Toolpack local tools. No external model API was available, so this is one agent run, not a multi-model study. Counts are `o200k_base` tokens in the text the agent read. The fixture directory is named `checkout` and the initial branch is `main`, so a rerun keeps the same counts. [Evidence](evidence/agent-benchmark.json).
 
 ## Tasks

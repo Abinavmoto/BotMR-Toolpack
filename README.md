@@ -1,12 +1,14 @@
 <h1><img src="docs/site/mark.svg" width="34" height="34" alt="" align="absmiddle"> BotMR Toolpack</h1>
 
-**BotMR Toolpack lets coding agents scan GitHub issues without reading every issue body.**
+**BotMR Toolpack is a local helper that lets a coding agent read less text when the full answer is large.**
 
 **Which issue mentions Unicode?** In the demo, the title of issue 1 gives it away. **Which filename was affected?** Open that issue to find `café_தமிழ்.txt`. **When should I retry?** The newest comment on issue 2 says to wait for the reset time.
 
-Toolpack runs locally as a read-only GitHub MCP server and as a read-only local workspace server for Git and files. It checks the rows on each page and exposes issue details, comments, pull requests, diffs, checks and commits through separate tools. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
+A coding agent reads text before it answers. Toolpack runs on your machine and hands the agent a shorter, checked reply when that reply still answers the question. It can scan GitHub issues without opening every issue body. It can also read one project folder: files, search, Git status, history, blame, and a shallow tree. It does not write to GitHub or change your files. The same Rust library powers a CLI for testing your own JSON responses. Field selection needs no model call.
 
-[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) · [Local workspace tools](docs/LOCAL.md)
+[**Try the browser demo**](https://abinavmoto.github.io/BotMR-Toolpack/#demo) · [Plain-language guide](docs/PLAIN.md) · [Download](https://github.com/Abinavmoto/BotMR-Toolpack/releases) · [Connect your agent](#connect-your-agent) · [CLI reference](docs/CLI.md) · [50-issue benchmark](docs/TRIAGE.md) · [GitHub tool benchmark](docs/GITHUB_BENCHMARK.md) · [Local workspace tools](docs/LOCAL.md) · [Coding-agent benchmark](docs/AGENT_BENCHMARK.md)
+
+[![Three recorded comparisons. A 50-issue GitHub scan drops from 105,659 tokens to 12,237. A 20-commit history drops from 1,616 to 900. Five short coding questions rise from 190 to 321.](docs/site/benchmark.gif)](https://abinavmoto.github.io/BotMR-Toolpack/#results)
 
 [![On 12 synthetic records, the raw array takes 4,397 tokens, the list takes 1,203 and the list plus issue 1 takes 1,600.](docs/assets/comparison.svg)](https://abinavmoto.github.io/BotMR-Toolpack/#demo)
 
@@ -18,6 +20,12 @@ These are `o200k_base` counts for response text in a [synthetic example](example
 with repetitive issue bodies. **The 72.64% figure compares the default list with a minified raw GitHub-style array.** An existing client may already strip issue bodies. A simple field selector can produce an even shorter list. The list includes paging and verification metadata. Asking for many
 details can erase the difference. The experiment excludes prompts, tool
 definitions, model output and provider billing.
+
+## What the measurements mean
+
+A token is a small piece of text. Toolpack helps when the original answer is large. A 50-issue GitHub replay used 12,237 tokens for the brief list and five full issues, against 105,659 tokens for the raw records. A 20-commit history used 900 tokens, against 1,616 for the ordinary `git log`.
+
+Short answers can go the other way. One coding agent answered five short questions about a tiny practice project. Ordinary commands used 190 tokens. Toolpack used 321. Both runs answered all five questions. The [plain-language guide](docs/PLAIN.md) explains the same results without the tool names.
 
 ## How many tokens did a 50-issue replay use?
 
@@ -138,6 +146,16 @@ The server reads one repository per process. Your agent must call Toolpack
 explicitly. Public reads are subject to GitHub rate limits. For private
 repositories, set `GITHUB_TOKEN` in the server environment with read access
 limited to that repository. Keep credentials out of prompts and committed files.
+
+### Read one project folder
+
+Start a second local server for the checkout you want the agent to read.
+
+```json
+["mcp", "local", "--root", "/absolute/path/to/your/project"]
+```
+
+The twelve workspace tools are listed in [LOCAL.md](docs/LOCAL.md). Paths stay inside that folder. `.env` files and private keys are refused. The server does not run a shell.
 
 - **Paging.** A default page holds up to 20 open records. Try `{"state":"open","page":1,"per_page":50}` on a large queue. Follow `next_page` and check `page_limit_reached` before claiming a complete list. Use `kind` to distinguish pull requests.
 - **Comments.** The default is three, newest first. Ask for up to ten. If `incomplete` is true, check `has_more` for older comments and `truncated` for clipped text. Open GitHub for the complete conversation.

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BotMR Toolpack · GitHub MCP and CLI guide</title>
-  <meta name="description" content="Compare GitHub issue payloads, run BotMR Toolpack offline, and connect its read-only MCP tools to a local coding agent.">
+  <title>BotMR Toolpack · Read less text when the answer is large</title>
+  <meta name="description" content="A plain guide to BotMR Toolpack: shorter GitHub lists, local project reads, and the recorded token results, including the cases where Toolpack used more text.">
   <link rel="canonical" href="https://abinavmoto.github.io/BotMR-Toolpack/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://abinavmoto.github.io/BotMR-Toolpack/">
-  <meta property="og:title" content="BotMR Toolpack · List issues. Fetch details on demand.">
-  <meta property="og:description" content="Compare GitHub issue lists, look up a body or recent comments on demand, and try the separate local JSON policy checks.">
+  <meta property="og:title" content="BotMR Toolpack · Read less text when the answer is large">
+  <meta property="og:description" content="See the recorded token results in plain language, including the short tasks where Toolpack used more text.">
   <meta property="og:image" content="https://abinavmoto.github.io/BotMR-Toolpack/preview.png">
   <meta property="og:image:alt" content="Toolpack demo showing 1,203 tokens for a checked list of 12 synthetic records.">
   <meta name="twitter:card" content="summary_large_image">
@@ -23,6 +23,7 @@
     <div class="wrap row">
       <a class="brand" href="#demo"><img width="34" height="34" src="mark.svg" alt="">BotMR Toolpack</a>
       <nav aria-label="Usage guide">
+        <a href="#results">Results</a>
         <a href="#install">Install</a>
         <a href="#connect">Connect</a>
         <a href="#usage">Usage</a>
@@ -35,11 +36,11 @@
     <section class="intro" id="demo" aria-labelledby="title">
       <div>
         <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.2.0-beta.1</a></p>
-        <h1 id="title">List issues.<br>Fetch details<br>on demand<span>.</span></h1>
-        <p class="lead">Give your agent a compact list of GitHub issues. Toolpack checks every row. Ask for a body or recent comments only when you need them.</p>
+        <h1 id="title">Read less.<br>Open details<br>when needed<span>.</span></h1>
+        <p class="lead">Toolpack is a local helper for a coding agent. It hands back a shorter, checked answer when the full GitHub record or project file is larger than the question needs.</p>
         <div class="actions">
           <a class="button" href="#install">Get started <span aria-hidden="true">↓</span></a>
-          <a href="#triage">Compare approaches</a>
+          <a href="#results">See the results</a>
         </div>
       </div>
       <div class="panel">
@@ -65,6 +66,42 @@
           </div>
         </div>
         <p class="note">Synthetic data with repeated issue text. Counts use <code>o200k_base</code> for response text only. We did not measure billing. <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">Method</a></p>
+      </div>
+    </section>
+
+    <section class="step" id="results" aria-labelledby="results-title">
+      <div>
+        <span class="eyebrow">Plain results / Recorded runs</span>
+        <h2 id="results-title">Did the agent read less?</h2>
+        <p>A token is a small piece of text. These bars show how much response text each recorded run returned. Shorter is less to read. A shorter bar is useful only when the answer is still complete.</p>
+        <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/PLAIN.md">Plain-language guide</a>
+      </div>
+      <div>
+        <div class="switch" id="scenes" role="group" aria-label="Choose a recorded comparison">
+          <button type="button" data-scene="issues" aria-pressed="true">50 issues</button>
+          <button type="button" data-scene="history" aria-pressed="false">20 commits</button>
+          <button type="button" data-scene="questions" aria-pressed="false">5 questions</button>
+        </div>
+        <div class="film" aria-live="polite">
+          <p class="film-kicker" id="scene-kicker">GitHub replay</p>
+          <h3 id="scene-title">50 open issues, then five full issues</h3>
+          <p id="scene-plain">The agent needed a short list, then five full letters. The raw GitHub records were the long pile.</p>
+          <div class="bars">
+            <div class="bar-row">
+              <span>Without Toolpack</span>
+              <div class="track"><div class="bar raw" id="raw-bar"></div></div>
+              <strong id="raw-count">105,659</strong>
+            </div>
+            <div class="bar-row">
+              <span>With Toolpack</span>
+              <div class="track"><div class="bar tool" id="tool-bar"></div></div>
+              <strong id="tool-count">12,237</strong>
+            </div>
+          </div>
+          <p class="film-note" id="scene-note">Toolpack returned much less text, and the five requested issues were still available in full.</p>
+        </div>
+        <p class="hint">Counts are <code>o200k_base</code> response text. They exclude prompts, tool definitions and model usage. The five-question run used one coding agent on a tiny practice project. No outside model service was available.</p>
+        <p><img class="film-gif" src="benchmark.gif" width="960" height="540" alt="Animated bars for the three recorded comparisons: 50 issues, 20 commits, and five short questions."></p>
       </div>
     </section>
 
@@ -149,6 +186,10 @@ chmod +x toolpack
         <p id="register">Run this in the same terminal to register the synthetic fixture with Codex.</p>
         <div class="snippet"><pre><code id="config">codex mcp add toolpack -- "$PWD/toolpack" mcp github --repo demo/toolpack --fixture "$PWD/examples/github-demo.json"</code></pre></div>
         <p>Reconnect and check for the twelve GitHub tools, including <code>list_issues</code>, <code>get_issue</code>, <code>list_pull_requests</code> and <code>get_commit</code>. Each tool reads from one repository. See the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/EVALUATION.md">client test results and limits</a> before relying on a particular setup.</p>
+        <h3>Read one project folder</h3>
+        <p>Start a second server for a checkout on your computer. Replace the path with that folder.</p>
+        <div class="snippet"><pre><code>["mcp", "local", "--root", "/absolute/path/to/your/project"]</code></pre></div>
+        <p>The agent can then list files, read a bounded file, search, and inspect Git status, history and blame. The server stays inside that folder, refuses <code>.env</code> files, and does not run a shell. The tool list is in the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/LOCAL.md">local workspace guide</a>.</p>
         <details>
           <summary>The terminal appears to hang</summary>
           <p>Running <code>toolpack mcp github</code> with a repository starts a server that waits for protocol messages. Use the offline Python test above or let the MCP client launch the server.</p>
