@@ -58,7 +58,7 @@ button { color: inherit; font: inherit; border: none; background: transparent; c
 .scale { text-align: right; }
 .meter { margin: 15px 0 8px; background: #393d36; height: 34px; position: relative; }
 .meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right, transparent 0 6px, var(--ink) 6px 9px); }
-#fill { background: var(--orange); width: 35.05%; height: 100%; }
+#fill { background: var(--orange); width: 27.36%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) { #fill { transition: width .24s ease-out; } }
 .excerpt { border-top: 1px solid #3a3e36; padding-top: 20px; margin-top: 24px; }
 .excerpt code { color: #ff9366; font-size: 14px; }
@@ -134,6 +134,26 @@ footer .brand { font-size: 17px; }
   header .row { min-height: 68px; }
   .intro { padding: 40px 0; }
   .panel { padding: 27px; }
+}
+.film { margin-top: 8px; }
+.film-kicker { margin: 0; font: 600 12px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #ac3500; }
+.film h3 { margin-top: 8px; }
+.bars { display: grid; gap: 16px; margin: 22px 0; }
+.bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: 12px; align-items: center; }
+.bar-row span { font-size: 14px; font-weight: 600; }
+.bar-row strong { font: 600 15px/1 var(--mono); text-align: right; }
+.track { background: #e7e8e2; height: 28px; border-radius: 4px; overflow: hidden; }
+.bar { height: 100%; width: 0; border-radius: 4px; }
+.bar.raw { background: var(--ink); }
+.bar.tool { background: var(--orange); }
+.film-note { color: var(--ink); font-weight: 600; }
+.film-gif { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #f8f8f5; }
+@media (prefers-reduced-motion: no-preference) {
+  .bar { transition: width .7s ease-out; }
+}
+@media (max-width: 760px) {
+  .bar-row { grid-template-columns: 1fr; gap: 6px; }
+  .bar-row strong { text-align: left; }
 }
 .slider-label { font-weight: 600; }
 #requested { color: #ac3500; font: 600 15px var(--mono); }

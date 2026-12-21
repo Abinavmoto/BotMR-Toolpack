@@ -14,9 +14,9 @@ const targets = {
 const views = {
   raw: [4397, "Minified GitHub-style array",
     "The raw array includes all 12 records with their bodies, author profiles and reactions."],
-  list: [1541, "list_issues",
+  list: [1203, "list_issues",
     "All 12 rows stay in order, including one pull request. The list keeps titles and links and omits bodies."],
-  detail: [1938, "list_issues + get_issue(1)",
+  detail: [1600, "list_issues + get_issue(1)",
     "Reading issue #1 adds 397 tokens and reveals the resolution code FIX-001. The other 11 bodies stay out."]
 };
 
@@ -33,12 +33,12 @@ function showView(view) {
 // Exact cumulative get_issue token counts in docs/evidence/triage.json replay order.
 // Keep these inline so the guide also works when opened from an extracted ZIP.
 const cumulativeTokens = [
-  0, 1393, 2652, 3845, 4736, 6386, 7658, 9195, 10420, 11661,
-  13421, 15362, 21826, 23942, 25093, 27059, 28831, 30953, 32644, 34414,
-  35877, 37473, 39014, 40846, 42387, 46213, 48003, 49456, 52688, 54723,
-  56537, 59285, 60982, 62629, 68464, 71446, 74010, 75260, 76564, 78901,
-  80490, 82082, 83827, 87699, 90520, 92196, 98330, 99478, 101582, 103087,
-  104705
+  0, 1713, 3070, 4644, 7270, 9311, 15701, 19440, 20931, 22432,
+  24968, 27522, 30087, 32170, 35018, 36669, 40058, 41451, 42696, 43989,
+  44990, 46640, 47912, 49449, 50674, 51915, 53675, 55616, 57732, 59698,
+  61470, 63592, 65283, 67053, 68516, 70112, 71653, 73485, 75026, 78852,
+  80642, 82095, 85327, 87362, 89176, 91924, 93621, 95268, 101103, 104085,
+  106649
 ];
 
 function updateTriage() {
@@ -152,7 +152,72 @@ function addCopy(snippet) {
   snippet.append(button);
 }
 
+const scenes = {
+  issues: {
+    kicker: "GitHub replay",
+    title: "50 open issues, then five full issues",
+    plain: "The agent needed a short list, then five full letters. The raw GitHub records were the long pile.",
+    raw: 105659,
+    tool: 12237,
+    note: "Toolpack returned much less text, and the five requested issues were still available in full."
+  },
+  history: {
+    kicker: "Local Git history",
+    title: "The last 20 commits",
+    plain: "The agent asked for recent history. The ordinary log repeated more of the same details.",
+    raw: 1616,
+    tool: 900,
+    note: "The compact history used 900 tokens. The ordinary git log used 1,616."
+  },
+  questions: {
+    kicker: "Coding-agent check",
+    title: "Five short questions on a tiny project",
+    plain: "The ordinary answers were already a few lines. Toolpack wrapped those answers in labeled fields.",
+    raw: 190,
+    tool: 321,
+    note: "Toolpack used more text here. Both runs still answered all five questions."
+  }
+};
+
+function showScene(name) {
+  const scene = scenes[name];
+  const scale = Math.max(scene.raw, scene.tool);
+  el("scene-kicker").textContent = scene.kicker;
+  el("scene-title").textContent = scene.title;
+  el("scene-plain").textContent = scene.plain;
+  el("scene-note").textContent = scene.note;
+  el("raw-count").textContent = scene.raw.toLocaleString("en-US");
+  el("tool-count").textContent = scene.tool.toLocaleString("en-US");
+  el("raw-bar").style.width = "0%";
+  el("tool-bar").style.width = "0%";
+  requestAnimationFrame(() => {
+    el("raw-bar").style.width = (scene.raw / scale) * 100 + "%";
+    el("tool-bar").style.width = (scene.tool / scale) * 100 + "%";
+  });
+}
+
+switchGroup("scenes", "scene", showScene);
+showScene("issues");
+let scenePaused = false;
+for (const button of el("scenes").querySelectorAll("button")) {
+  button.addEventListener("click", () => { scenePaused = true; });
+}
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const order = ["issues", "history", "questions"];
+  let index = 0;
+  setInterval(() => {
+    if (document.hidden || scenePaused) return;
+    index = (index + 1) % order.length;
+    const name = order[index];
+    for (const button of el("scenes").querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.scene === name));
+    }
+    showScene(name);
+  }, 4200);
+}
+
 switchGroup("views", "view", showView);
+showView("list");
 switchGroup("platforms", "os", commands);
 switchGroup("clients", "client", commands);
 commands();
