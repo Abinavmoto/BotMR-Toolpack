@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BotMR Toolpack · Read less text when the answer is large</title>
+  <title>BotMR Toolpack · Local MCP server and CLI for coding agents</title>
   <meta name="description" content="A plain guide to BotMR Toolpack: shorter GitHub lists, local project reads, and the recorded token results, including the cases where Toolpack used more text.">
   <link rel="canonical" href="https://abinavmoto.github.io/BotMR-Toolpack/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://abinavmoto.github.io/BotMR-Toolpack/">
-  <meta property="og:title" content="BotMR Toolpack · Read less text when the answer is large">
+  <meta property="og:title" content="BotMR Toolpack · Local MCP server and CLI for coding agents">
   <meta property="og:description" content="See the recorded token results in plain language, including the short tasks where Toolpack used more text.">
   <meta property="og:image" content="https://abinavmoto.github.io/BotMR-Toolpack/preview.png">
   <meta property="og:image:alt" content="Toolpack demo showing 1,203 tokens for a checked list of 12 synthetic records.">
@@ -17,41 +17,39 @@
   <link rel="stylesheet" href="style.css">
   <script src="guide.js" defer></script>
 </head>
-<body>
+<body class="op overprint-pop" id="top">
   <a class="skip" href="#install">Skip to installation</a>
   <header>
     <div class="wrap row">
-      <a class="brand" href="#demo"><img width="34" height="34" src="mark.svg" alt="">BotMR Toolpack</a>
-      <nav aria-label="Usage guide">
-        <a href="#results">Results</a>
-        <a href="#install">Install</a>
-        <a href="#connect">Connect</a>
-        <a href="#usage">Usage</a>
-        <a href="#cli">CLI</a>
-      </nav>
-      <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack">GitHub</a>
-    </div>
+      <a class="brand" href="#top"><img width="34" height="34" src="mark.svg" alt="">BotMR Toolpack</a>
+      <nav aria-label="Developer guide"><a href="#demo">Demo</a><a href="#results">Benchmarks</a><a href="#connect">MCP setup</a><a href="#cli">CLI</a></nav>
+<a class="external op-button" href="https://github.com/Abinavmoto/BotMR-Toolpack">GitHub ↗</a></div>
   </header>
   <main class="wrap">
-    <section class="intro" id="demo" aria-labelledby="title">
-      <div>
-        <p class="eyebrow">Developer guide <span>/</span> <a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.3.0-beta.1</a></p>
-        <h1 id="title">Read less.<br>Open details<br>when needed<span>.</span></h1>
-        <p class="lead">Toolpack is a local helper for a coding agent. It hands back a shorter, checked answer when the full GitHub record or project file is larger than the question needs.</p>
-        <div class="actions">
-          <a class="button" href="#install">Get started <span aria-hidden="true">↓</span></a>
-          <a href="#results">See the results</a>
-        </div>
-      </div>
-      <div class="panel">
+    <section class="hero" aria-labelledby="title"><div>
+<p class="eyebrow"><a href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">v0.3.0-beta.1</a> &nbsp; / &nbsp; Open source</p>
+<h1 id="title">Give your agent<br><em>less to read.</em></h1>
+<p class="lead">BotMR Toolpack is a local MCP server and CLI. Let your coding agent scan GitHub issues and local files, then fetch full details on demand.</p>
+<div class="actions"><a class="op-button start" href="#install">Install Toolpack <span>↓</span></a><a class="op-button" href="#demo">Try the demo <span>→</span></a></div>
+</div><svg class="diagram" viewBox="0 0 540 430" role="img" aria-label="Toolpack selects compact rows from full records" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c4c3bb"/></pattern>
+<pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#282824" stroke-width="1"/></pattern></defs>
+<rect width="540" height="430" fill="url(#dots)"/>
+<g stroke="#20201d" stroke-width="1.5" stroke-linejoin="round">
+<path d="M22 15v14m-7-7h14M518 15v14m-7-7h14M22 401v14m-7-7h14M518 401v14m-7-7h14"/>
+<path stroke-dasharray="4 5" fill="none" d="M96 113V295M444 113V295M270 200V399"/>
+<path d="M96 313l174 87 174-87-174-87Z" fill="url(#lines)"/><g transform="translate(270 300)"><path fill="#fffef8" d="M-174 0v11l174 87 174-87V0Z"/><path fill="url(#lines)" d="M0 87v11l174-87V0Z"/><path fill="#fffef8" d="M-174 0L0-87 174 0 0 87Z"/><g transform="matrix(1 .5 -1 .5 0 -87)"></g></g><g transform="translate(270 288)"><path fill="#fffef8" d="M-174 0v11l174 87 174-87V0Z"/><path fill="url(#lines)" d="M0 87v11l174-87V0Z"/><path fill="#fffef8" d="M-174 0L0-87 174 0 0 87Z"/><g transform="matrix(1 .5 -1 .5 0 -87)"></g></g><g transform="translate(270 276)"><path fill="#fffef8" d="M-174 0v11l174 87 174-87V0Z"/><path fill="url(#lines)" d="M0 87v11l174-87V0Z"/><path fill="#fffef8" d="M-174 0L0-87 174 0 0 87Z"/><g transform="matrix(1 .5 -1 .5 0 -87)"><path stroke-width="4" d="M16 16h18"/><path stroke-width="4" d="M40 16h45"/><path stroke-width="4" d="M115 16h32"/><path stroke-width="4" d="M16 26h18"/><path stroke-width="4" d="M40 26h51"/><path stroke-width="4" d="M115 26h27"/><path stroke-width="4" d="M16 36h18"/><path stroke-width="4" d="M40 36h57"/><path stroke-width="4" d="M115 36h22"/><path stroke-width="4" d="M16 46h18"/><path stroke-width="4" d="M40 46h63"/><path stroke-width="4" d="M115 46h17"/><path stroke-width="4" d="M16 56h18"/><path stroke-width="4" d="M40 56h69"/><path stroke-width="4" d="M115 56h32"/><path stroke-width="4" d="M16 66h18"/><path stroke-width="4" d="M40 66h45"/><path stroke-width="4" d="M115 66h27"/><path stroke-width="4" d="M16 76h18"/><path stroke-width="4" d="M40 76h51"/><path stroke-width="4" d="M115 76h22"/><path stroke-width="4" d="M16 86h18"/><path stroke-width="4" d="M40 86h57"/><path stroke-width="4" d="M115 86h17"/><path stroke-width="4" d="M16 96h18"/><path stroke-width="4" d="M40 96h63"/><path stroke-width="4" d="M115 96h32"/><path stroke-width="4" d="M16 106h18"/><path stroke-width="4" d="M40 106h69"/><path stroke-width="4" d="M115 106h27"/><path stroke-width="4" d="M16 116h18"/><path stroke-width="4" d="M40 116h45"/><path stroke-width="4" d="M115 116h22"/><path stroke-width="4" d="M16 126h18"/><path stroke-width="4" d="M40 126h51"/><path stroke-width="4" d="M115 126h17"/><path stroke-width="4" d="M16 136h18"/><path stroke-width="4" d="M40 136h57"/><path stroke-width="4" d="M115 136h32"/><path stroke-width="4" d="M16 146h18"/><path stroke-width="4" d="M40 146h63"/><path stroke-width="4" d="M115 146h27"/><path stroke-width="4" d="M16 156h18"/><path stroke-width="4" d="M40 156h69"/><path stroke-width="4" d="M115 156h22"/></g></g><g transform="translate(270 192)"><path fill="#ff6422" d="M-174 0v11l174 87 174-87V0Z"/><path fill="url(#lines)" d="M0 87v11l174-87V0Z"/><path fill="#ff6422" d="M-174 0L0-87 174 0 0 87Z"/><g transform="matrix(1 .5 -1 .5 0 -87)"><path fill="#191916" stroke="none" d="M38 43h98v18H38zm0 32h76v18H38zm0 32h54v18H38z"/></g></g><g transform="translate(270 106)"><path fill="#fffef8" d="M-174 0v11l174 87 174-87V0Z"/><path fill="url(#lines)" d="M0 87v11l174-87V0Z"/><path fill="#fffef8" d="M-174 0L0-87 174 0 0 87Z"/><g transform="matrix(1 .5 -1 .5 0 -87)"><g transform="translate(19 21)"><rect width="135" height="26" fill="#faf9f4"/><rect x="7" y="6" width="14" height="14" fill="#ff6422"/><path stroke-width="5" d="M31 13h67"/><path d="M117 13h10m-5-5v10"/></g><g transform="translate(19 56)"><rect width="135" height="26" fill="#faf9f4"/><rect x="7" y="6" width="14" height="14" fill="#ff6422"/><path stroke-width="5" d="M31 13h45"/><path d="M117 13h10m-5-5v10"/></g><g transform="translate(19 91)"><rect width="135" height="26" fill="#faf9f4"/><rect x="7" y="6" width="14" height="14" fill="#ff6422"/><path stroke-width="5" d="M31 13h79"/><path d="M117 13h10m-5-5v10"/></g><g transform="translate(19 126)"><rect width="135" height="26" fill="#faf9f4"/><rect x="7" y="6" width="14" height="14" fill="#ff6422"/><path stroke-width="5" d="M31 13h57"/><path d="M117 13h10m-5-5v10"/></g></g></g><g fill="none"><path d="M375 75l29-30h102M161 195l-45-35H34M388 304l30 31h90"/></g></g>
+<g fill="#20201d" font-family="monospace" font-size="13" font-weight="bold"><text x="409" y="38">LIST_ISSUES</text><text x="34" y="152">TOOLPACK</text><text x="422" y="352">RAW JSON</text></g></svg></section>
+<section id="demo" class="step"><div><span class="eyebrow">Interactive demo</span><h2>What does the agent see?</h2><p>Compare the same 12 records three ways. Start with the titles, then open issue #1 to find the resolution code.</p><a href="#triage">Try the 50-issue replay →</a></div>
+<div class="panel overprint-night">
         <div class="row topline">
-          <span class="terminal">toolpack demo</span>
+          <span class="terminal">$ toolpack demo</span>
           <span>12 synthetic records</span>
         </div>
         <div class="switch" role="group" aria-label="Compare response payloads" id="views">
-          <button type="button" data-view="raw" aria-pressed="false">Raw array</button>
-          <button type="button" data-view="list" aria-pressed="true">List only</button>
-          <button type="button" data-view="detail" aria-pressed="false">List + #1</button>
+          <button class="op-button" type="button" data-view="raw" aria-pressed="false">Raw array</button>
+          <button class="op-button" type="button" data-view="list" aria-pressed="true">List only</button>
+          <button class="op-button" type="button" data-view="detail" aria-pressed="false">List + #1</button>
         </div>
         <div aria-live="polite" aria-atomic="true">
           <div class="reading">
@@ -69,72 +67,6 @@
       </div>
     </section>
 
-    <section class="step" id="results" aria-labelledby="results-title">
-      <div>
-        <span class="eyebrow">Plain results / Recorded runs</span>
-        <h2 id="results-title">Did the agent read less?</h2>
-        <p>A token is a small piece of text. These bars show how much response text each recorded run returned. Shorter is less to read. A shorter bar is useful only when the answer is still complete.</p>
-        <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/PLAIN.md">Plain-language guide</a>
-      </div>
-      <div>
-        <div class="switch" id="scenes" role="group" aria-label="Choose a recorded comparison">
-          <button type="button" data-scene="issues" aria-pressed="true">50 issues</button>
-          <button type="button" data-scene="history" aria-pressed="false">20 commits</button>
-          <button type="button" data-scene="questions" aria-pressed="false">5 questions</button>
-        </div>
-        <div class="film" aria-live="polite">
-          <p class="film-kicker" id="scene-kicker">GitHub replay</p>
-          <h3 id="scene-title">50 open issues, then five full issues</h3>
-          <p id="scene-plain">The agent needed a short list, then five full letters. The raw GitHub records were the long pile.</p>
-          <div class="bars">
-            <div class="bar-row">
-              <span>Without Toolpack</span>
-              <div class="track"><div class="bar raw" id="raw-bar"></div></div>
-              <strong id="raw-count">105,659</strong>
-            </div>
-            <div class="bar-row">
-              <span>With Toolpack</span>
-              <div class="track"><div class="bar tool" id="tool-bar"></div></div>
-              <strong id="tool-count">12,237</strong>
-            </div>
-          </div>
-          <p class="film-note" id="scene-note">Toolpack returned much less text, and the five requested issues were still available in full.</p>
-        </div>
-        <p class="hint">Counts are <code>o200k_base</code> response text. They exclude prompts, tool definitions and model usage. The five-question run used one coding agent on a tiny practice project. No outside model service was available.</p>
-        <p><img class="film-gif" src="benchmark.gif" width="960" height="540" alt="Animated bars for the three recorded comparisons: 50 issues, 20 commits, and five short questions."></p>
-      </div>
-    </section>
-
-    <section class="step" id="triage" aria-labelledby="triage-title">
-      <div>
-        <span class="eyebrow">Public data / Local replay</span>
-        <h2 id="triage-title">Compare 50 real issues</h2>
-        <p>We replayed 50 open issues from <a href="https://github.com/rust-lang/rust/issues">rust-lang/rust</a> in five pages of ten. Move the slider to read more bodies in the recorded order.</p>
-        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/TRIAGE.md">Method and data</a>
-      </div>
-      <div>
-        <div class="row slider-label">
-          <label for="bodies">Issue bodies needed</label>
-          <output for="bodies" id="requested">5 of 50</output>
-        </div>
-        <input id="bodies" type="range" min="0" max="50" value="5" step="1" aria-describedby="scope">
-        <table>
-          <caption class="sr-only">Response tokens and calls for each list format</caption>
-          <thead><tr><th scope="col">List format</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
-          <tbody>
-            <tr id="raw" data-tokens="105659"><th scope="row">Raw arrays</th><td>5</td><td>105,659</td></tr>
-            <tr id="four_fields" data-tokens="2456"><th scope="row">Four fields</th><td>10</td><td>11,767</td></tr>
-            <tr id="default" data-tokens="7453"><th scope="row">Toolpack default</th><td>10</td><td>16,764</td></tr>
-            <tr id="brief" data-tokens="2926"><th scope="row">Toolpack brief</th><td>10</td><td>12,237</td></tr>
-          </tbody>
-        </table>
-        <p id="comparison" aria-live="polite">The brief view uses 93,422 fewer response tokens than the raw arrays.</p>
-        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The labeled view in this replay also keeps compact label names, assignee logins and dates.</p>
-        <p>One brief page of 50 used 2,698 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
-        <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
-      </div>
-    </section>
-
     <noscript>For platform instructions without JavaScript, see the <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/INSTALL.md">installation guide</a> and <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/AGENT_INTEGRATION.md">MCP examples</a>.</noscript>
     <section class="step" id="install" aria-labelledby="install-title">
       <div>
@@ -145,10 +77,10 @@
       </div>
       <div>
         <div class="switch" id="platforms" role="group" aria-label="Choose installation platform">
-          <button type="button" data-os="linux" aria-pressed="true">Linux</button>
-          <button type="button" data-os="mac" aria-pressed="false">macOS</button>
-          <button type="button" data-os="windows" aria-pressed="false">Windows</button>
-          <button type="button" data-os="source" aria-pressed="false">Source</button>
+          <button class="op-button" type="button" data-os="linux" aria-pressed="true">Linux</button>
+          <button class="op-button" type="button" data-os="mac" aria-pressed="false">macOS</button>
+          <button class="op-button" type="button" data-os="windows" aria-pressed="false">Windows</button>
+          <button class="op-button" type="button" data-os="source" aria-pressed="false">Source</button>
         </div>
         <div id="archive">
           <p>Download the <a id="download" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">Linux x86-64 ZIP</a> and compare its hash with the matching entry in <a id="checksums" href="https://github.com/Abinavmoto/BotMR-Toolpack/releases">SHA256SUMS</a>. The binaries are unsigned.</p>
@@ -179,9 +111,9 @@ chmod +x toolpack
       </div>
       <div>
         <div class="switch" id="clients" role="group" aria-label="Choose an MCP client">
-          <button type="button" data-client="codex" aria-pressed="true">Codex CLI</button>
-          <button type="button" data-client="claude" aria-pressed="false">Claude Code</button>
-          <button type="button" data-client="gemini" aria-pressed="false">Gemini CLI</button>
+          <button class="op-button" type="button" data-client="codex" aria-pressed="true">Codex CLI</button>
+          <button class="op-button" type="button" data-client="claude" aria-pressed="false">Claude Code</button>
+          <button class="op-button" type="button" data-client="gemini" aria-pressed="false">Gemini CLI</button>
         </div>
         <p id="register">Run this in the same terminal to register the synthetic fixture with Codex.</p>
         <div class="snippet"><pre><code id="config">codex mcp add toolpack -- "$PWD/toolpack" mcp github --repo demo/toolpack --fixture "$PWD/examples/github-demo.json"</code></pre></div>
@@ -263,14 +195,81 @@ chmod +x toolpack
         </details>
       </div>
     </section>
-  </main>
+  <section class="step" id="results" aria-labelledby="results-title">
+      <div>
+        <span class="eyebrow">Benchmarks</span>
+        <h2 id="results-title">When does it help?</h2>
+        <p>Large issue queues benefit from selective reads. For short answers, metadata can add overhead. Compare all three recorded runs in response tokens.</p>
+        <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/PLAIN.md">Plain-language guide</a>
+      </div>
+      <div>
+        <div class="switch" id="scenes" role="group" aria-label="Choose a recorded comparison">
+          <button class="op-button" type="button" data-scene="issues" aria-pressed="true">50 issues</button>
+          <button class="op-button" type="button" data-scene="history" aria-pressed="false">20 commits</button>
+          <button class="op-button" type="button" data-scene="questions" aria-pressed="false">5 questions</button>
+        </div>
+        <div class="film" aria-live="polite">
+          <p class="film-kicker" id="scene-kicker">GitHub replay</p>
+          <h3 id="scene-title">50 open issues, then five full issues</h3>
+          <p id="scene-plain">The agent needed a short list, then five full letters. The raw GitHub records were the long pile.</p>
+          <div class="bars">
+            <div class="bar-row">
+              <span>Without Toolpack</span>
+              <div class="track"><div class="bar raw" id="raw-bar"></div></div>
+              <strong id="raw-count">105,659</strong>
+            </div>
+            <div class="bar-row">
+              <span>With Toolpack</span>
+              <div class="track"><div class="bar tool" id="tool-bar"></div></div>
+              <strong id="tool-count">12,237</strong>
+            </div>
+          </div>
+          <p class="film-note" id="scene-note">Toolpack returned much less text, and the five requested issues were still available in full.</p>
+        </div>
+        <p class="hint">Counts are <code>o200k_base</code> response text. They exclude prompts, tool definitions and model usage. The five-question run used one coding agent on a tiny practice project. No outside model service was available.</p>
+        
+      </div>
+    </section>
+
+    <section class="step" id="triage" aria-labelledby="triage-title">
+      <div>
+        <span class="eyebrow">Public data / Local replay</span>
+        <h2 id="triage-title">Compare 50 real issues</h2>
+        <p>We replayed 50 open issues from <a href="https://github.com/rust-lang/rust/issues">rust-lang/rust</a> in five pages of ten. Move the slider to read more bodies in the recorded order.</p>
+        <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/docs/TRIAGE.md">Method and data</a>
+      </div>
+      <div>
+        <div class="row slider-label">
+          <label for="bodies">Issue bodies needed</label>
+          <output for="bodies" id="requested">5 of 50</output>
+        </div>
+        <input id="bodies" type="range" min="0" max="50" value="5" step="1" aria-describedby="scope">
+        <table>
+          <caption class="sr-only">Response tokens and calls for each list format</caption>
+          <thead><tr><th scope="col">List format</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+          <tbody>
+            <tr id="raw" data-tokens="105659"><th scope="row">Raw arrays</th><td>5</td><td>105,659</td></tr>
+            <tr id="four_fields" data-tokens="2456"><th scope="row">Four fields</th><td>10</td><td>11,767</td></tr>
+            <tr id="default" data-tokens="7453"><th scope="row">Toolpack default</th><td>10</td><td>16,764</td></tr>
+            <tr id="brief" data-tokens="2926"><th scope="row">Toolpack brief</th><td>10</td><td>12,237</td></tr>
+          </tbody>
+        </table>
+        <p id="comparison" aria-live="polite">The brief view uses 93,422 fewer response tokens than the raw arrays.</p>
+        <p>The raw arrays already include every body. Each shorter format adds one full issue per follow-up call. Four fields alone give the smallest list when you only need number, title, link and state. Toolpack’s brief view spends 470 extra tokens across all five pages to keep record kind, paging and verification metadata. The labeled view in this replay also keeps compact label names, assignee logins and dates.</p>
+        <p>One brief page of 50 used 2,698 tokens. Splitting the same list into five pages cost 228 more tokens and four more calls. Use smaller pages when rich rows hit the response limit.</p>
+        <p class="hint" id="scope">Counts cover <code>o200k_base</code> response text in this replay. They exclude tool definitions, protocol overhead and model usage. The replay measures neither cost nor task accuracy.</p>
+      </div>
+    </section>
+
+    </main>
   <footer>
     <div class="wrap row">
-      <a class="brand" href="#demo"><img src="mark.svg" width="26" height="26" alt="">BotMR Toolpack</a>
-      <a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/LICENSE">Apache-2.0</a>
+      <a class="brand" href="#top"><img src="mark.svg" width="26" height="26" alt="">BotMR Toolpack</a>
+      <a href="https://github.com/vincentkoc/overprint">Built with Overprint</a><a href="https://github.com/Abinavmoto/BotMR-Toolpack/blob/main/LICENSE">Apache-2.0</a>
       <a class="external" href="https://github.com/Abinavmoto/BotMR-Toolpack/issues/new/choose">Report a problem</a>
     </div>
   </footer>
   <span id="feedback" class="sr-only" role="status"></span>
 </body>
 </html>
+
