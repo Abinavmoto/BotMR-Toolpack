@@ -156,10 +156,10 @@ const scenes = {
   issues: {
     kicker: "GitHub replay",
     title: "50 open issues, then five full issues",
-    plain: "The agent needed a short list, then five full letters. The raw GitHub records were the long pile.",
+    plain: "Five pages of ten rust-lang/rust issues, followed by five full records in brief mode.",
     raw: 105659,
     tool: 12237,
-    note: "Toolpack returned much less text, and the five requested issues were still available in full."
+    note: "Brief mode used 2,926 tokens for the list and 9,311 for details."
   },
   history: {
     kicker: "Local Git history",
@@ -198,27 +198,10 @@ function showScene(name) {
 
 switchGroup("scenes", "scene", showScene);
 showScene("issues");
-let scenePaused = false;
-for (const button of el("scenes").querySelectorAll("button")) {
-  button.addEventListener("click", () => { scenePaused = true; });
-}
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const order = ["issues", "history", "questions"];
-  let index = 0;
-  setInterval(() => {
-    if (document.hidden || scenePaused) return;
-    index = (index + 1) % order.length;
-    const name = order[index];
-    for (const button of el("scenes").querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.scene === name));
-    }
-    showScene(name);
-  }, 4200);
-}
-
 switchGroup("views", "view", showView);
 showView("list");
 switchGroup("platforms", "os", commands);
 switchGroup("clients", "client", commands);
 commands();
 document.querySelectorAll(".snippet").forEach(addCopy);
+
